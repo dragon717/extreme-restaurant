@@ -3,7 +3,7 @@ extends Control
 signal landmark_pressed(id: String)
 const Plan = preload("res://scripts/visuals/canyon_plan.gd")
 # Label the frontage rather than occluding the painted roof.
-const ANCHORS = {"tavern":Vector2(553,628),"freight":Vector2(320,300),"supply":Vector2(1023,427),"workshop":Vector2(1261,317),"gallery":Vector2(1425,485),"dock":Vector2(1440,846)}
+const ANCHORS = {"heroes":Vector2(310,488),"tavern":Vector2(553,628),"freight":Vector2(320,300),"supply":Vector2(1023,427),"workshop":Vector2(1261,317),"gallery":Vector2(1425,485),"dock":Vector2(1440,846)}
 
 func _ready() -> void:
 	for button: TextureButton in get_children():

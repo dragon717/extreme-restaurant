@@ -1,5 +1,6 @@
 extends Control
 
+const Crew = preload("res://scripts/core/crew_roster.gd")
 const Actor = preload("res://scripts/visuals/actor_view.gd")
 const Sim = preload("res://scripts/core/simulation.gd")
 const Seasons = preload("res://scripts/core/seasons.gd")
@@ -35,6 +36,9 @@ const TrophyBox = preload("res://scripts/ui/trophy_box.gd")
 const ManagementCard = preload("res://scripts/ui/management_card.gd")
 
 signal return_to_title
+var returning_to_door := false
+var skill_roster: Array = []
+var active_buttons := {}
 
 var chapter_id = Catalog.DEFAULT_CHAPTER
 var starting_crew: Array = []
@@ -92,6 +96,7 @@ const SIM_FRAME_BUDGET_US := 4800
 var special_notice_motion: Tween
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	get_window().title = tr("峡谷餐厅")
 	theme = Style.theme()
 	if not OS.has_feature("web") and not OS.has_feature("mobile"):
@@ -195,6 +200,7 @@ func _build_interface() -> void:
 		_sync_build_tools()
 	)
 	world.inspect_requested.connect(_inspect)
+	world.return_to_door_requested.connect(_request_door)
 	world.follow_changed.connect(_sync_follow_button)
 	var hud = CanvasLayer.new()
 	hud.layer = 1
@@ -210,10 +216,12 @@ func _build_interface() -> void:
 	ui.rent_card = Style.card()
 	ui.rent_card.add_theme_stylebox_override("panel", Style.surface(Style.GREEN, 8))
 	overlay.add_child(ui.rent_card)
-	_rect(ui.rent_card, 14, 83, 184, 124)
+	_rect(ui.rent_card, 14, 78, 310, 120)
 	var rent_row = HBoxContainer.new()
 	ui.rent_card.add_child(rent_row)
-	ui.rent_label = Style.readout(rent_row, "rent", "", tr("下次房租"))
+	rent_row.add_theme_constant_override("separation", 10)
+	rent_row.add_child(Style.text(tr("房租目标"), 15, Style.INK))
+	ui.rent_label = Style.readout(rent_row, "coins", "", tr("下次房租"), Style.GOLD, 18)
 	ui.rent_days = Style.readout(rent_row, "clock", "", tr("离下次缴租的天数"), Style.MUTED, 14)
 	ui.peak_card = Style.card()
 	ui.peak_card.add_theme_stylebox_override("panel", Style.surface(Style.GOLD, 8))
@@ -309,7 +317,6 @@ func _build_interface() -> void:
 			command.add_theme_stylebox_override(state,StyleBoxEmpty.new())
 	_rect(ui.history, -66, 82, -18, 126, 1, 0)
 	_rect(ui.shift, -120, 82, -72, 126, 1, 0)
-	ui.rent_card.hide()
 	ui.history.hide()
 	ui.shift.hide()
 	ui.open = Style.button(tr("开店"),true)
@@ -319,17 +326,13 @@ func _build_interface() -> void:
 	ui.open.pressed.connect(_open_day)
 	ui.skills = preload("res://scenes/service_skills.tscn").instantiate()
 	overlay.add_child(ui.skills)
-	_rect(ui.skills, -255, -67, 255, -19, .5, 1)
-	ui.linked_fire = ui.skills.get_node("LinkedFire")
-	ui.linked_fire.pressed.connect(func():
-		if guide.blocks_clock or not modal_kind.is_empty(): return
-		if sim.call_linked_fire(): _update_hud()
-	)
+	_rect(ui.skills,-340,-111,340,-12,.5,1)
 	ui.rush = ui.skills.get_node("Rush")
-	ui.rush.pressed.connect(func():
-		if guide.blocks_clock or not modal_kind.is_empty(): return
-		if sim.call_current(): _update_hud()
-	)
+	ui.linked_fire = ui.skills.get_node("LinkedFire")
+	for pair in [["ferrier",ui.rush],["kilnkeeper",ui.linked_fire]]:
+		pair[1].configure(pair[0])
+		pair[1].pressed.connect(_use_ultimate.bind(pair[0]))
+		active_buttons[pair[0]]=pair[1]
 	ui.menu = _icon_button("recipe", tr("菜谱"))
 	overlay.add_child(ui.menu)
 	_rect(ui.menu, -65, -67, -18, -19, 1, 1)
@@ -441,7 +444,7 @@ func _process(delta: float) -> void:
 	if status_timer > 0: status_timer -= delta
 	_advance_major_event_popup(delta)
 	var tick_seconds = float(sim.tick_ms) / 1000.0
-	var clock_held = sim.paused or guide.blocks_clock or modal_kind in ["settings", "key_settings", "handbook", "restart", "report_history"]
+	var clock_held = sim.paused or guide.blocks_clock or modal_kind in ["settings", "key_settings", "handbook", "restart", "report_history", "return_to_door", "heroes"]
 	if sim.phase == "DAY" and not clock_held:
 		var speed = float(sim.chapter.fast_forward_multiplier) if fast_forward else 1.0
 		accumulator = minf(accumulator + delta * speed, tick_seconds * MAX_SIM_TICKS_PER_FRAME)
@@ -486,19 +489,8 @@ func _update_hud() -> void:
 	ui.open.disabled = sim.phase != "NIGHT" or not opening_issue.is_empty()
 	ui.skills.visible = sim.phase == "DAY"
 	ui.shift.visible = false
-	ui.rent_card.visible = sim.phase == "NIGHT" and int(sim.next_rent().get("day",99))-sim.day <= 1
 	ui.hub.get_node("Service/Phase").text = tr("夜间规划") if sim.phase == "NIGHT" else (tr("营业中") if sim.phase == "DAY" else tr("营业复盘"))
-	ui.rush.visible = sim.crew_lineup.is_empty() or sim.crew_on_duty("ferrier", "waiter")
-	ui.linked_fire.visible = sim.crew_on_duty("kilnkeeper", "chef")
-	if ui.skills.visible:
-		var remaining := maxi(0, sim.current_ready - sim.tick)
-		ui.rush.disabled = remaining > 0 or sim.paused or guide.blocks_clock or not modal_kind.is_empty()
-		ui.rush.text = tr("河道急送") if remaining == 0 else tr("急送 · %d秒") % ceili(remaining * sim.tick_ms / 1000.0)
-		if ui.linked_fire.visible:
-			var ready_count: int = sim.linked_fire_targets().size()
-			var cooldown := maxi(0, sim.linked_fire_ready - sim.tick)
-			ui.linked_fire.disabled = cooldown > 0 or ready_count == 0 or sim.paused or guide.blocks_clock or not modal_kind.is_empty()
-			ui.linked_fire.text = tr("飞火 · %d秒") % ceili(cooldown * sim.tick_ms / 1000.0) if cooldown > 0 else tr("连灶飞火 · %d 锅") % ready_count
+	_sync_ultimates()
 	ui.history.disabled = sim.reports.is_empty()
 	ui.history.tooltip_text = tr("历史日报") if not ui.history.disabled else tr("完成首日营业后可查看历史日报")
 	if sim.phase == "NIGHT":
@@ -517,9 +509,12 @@ func _update_hud() -> void:
 	service_feedback.show_resource(ui.rep_label, int(sim.reputation))
 	service_feedback.show_resource(ui.star_label, int(sim.stars))
 	var rent = sim.next_rent()
-	ui.rent_label.text = "$%d" % int(rent.amount) if not rent.is_empty() else tr("已付清")
+	if sim.phase == "REPORT" and not sim.last_report.get("rent_ok", true):
+		rent = {"day":sim.day, "amount":sim.last_report.rent_amount}
+	ui.rent_label.text = tr("%d 金币") % int(rent.amount) if not rent.is_empty() else tr("已付清")
 	ui.rent_days.get_parent().visible = not rent.is_empty()
-	ui.rent_days.text = tr("%d天") % maxi(0, int(rent.get("day", sim.day)) - sim.day)
+	var days_left := maxi(0, int(rent.get("day", sim.day)) - sim.day)
+	ui.rent_days.text = tr("今天缴租") if days_left == 0 else (tr("剩 1 天") if days_left == 1 else tr("剩 %d 天") % days_left)
 	var event_names = []
 	for event in sim.events_for(): event_names.append(tr(str(event.name)))
 	_sync_major_notice()
@@ -567,6 +562,51 @@ func _update_hud() -> void:
 		ui.toast_card.hide()
 	if not inspected.is_empty() and ui.info_panel.visible:
 		_update_inspector()
+
+func _passive_note(profile_id: String, role: String) -> String:
+	var details: Array[String] = []
+	if role=="chef": details.append(tr("三锅旺火")+tr(" · 每做完两锅，下一锅用时减半。"))
+	var personal: String = Crew.PROFILES.get(profile_id,{}).get("passive","")
+	if not personal.is_empty(): details.append(tr(personal))
+	return ("\n"+tr("被动")+" · "+"\n".join(details)) if not details.is_empty() else ""
+
+func _use_ultimate(id: String) -> void:
+	if guide.blocks_clock or not modal_kind.is_empty(): return
+	if sim.cast_ultimate(id): _update_hud()
+	elif sim.ultimate_cooldown(id)==0: _notice(tr("当前没有可作用的订单或客人"))
+
+func _sync_ultimates() -> void:
+	var today: Array = ["ferrier"] if sim.crew_lineup.is_empty() else []
+	for employee in sim.crew_lineup:
+		if Crew.PROFILES.get(employee.id,{}).has("ability"): today.append(str(employee.id))
+	if skill_roster != today:
+		skill_roster=today.duplicate()
+		for id in active_buttons.keys():
+			if not id in today and id not in ["ferrier","kilnkeeper"]:
+				active_buttons[id].queue_free()
+				active_buttons.erase(id)
+		for id in today:
+			if not active_buttons.has(id):
+				var slot = preload("res://scenes/ui/ultimate_slot.tscn").instantiate()
+				ui.skills.add_child(slot)
+				slot.configure(id)
+				slot.pressed.connect(_use_ultimate.bind(id))
+				active_buttons[id]=slot
+	var count := maxi(1,today.size())
+	var slot_width := clampf((size.x-20.-6.*(count-1))/count,52.,124.)
+	var bar_width := slot_width*count+6.*(count-1)
+	ui.skills.offset_left = -bar_width*.5
+	ui.skills.offset_right = bar_width*.5
+	ui.skills.offset_bottom = -68. if size.x<760. else -12.
+	ui.skills.offset_top = ui.skills.offset_bottom-99.
+	for id in active_buttons:
+		var button = active_buttons[id]
+		button.custom_minimum_size.x=slot_width
+		button.visible=id in today
+		if not button.visible or not ui.skills.visible: continue
+		var blocked: bool = sim.paused or guide.blocks_clock or not modal_kind.is_empty()
+		if id=="kilnkeeper" and sim.ultimate_cooldown(id)==0: blocked=blocked or sim.linked_fire_targets().is_empty()
+		button.refresh(sim.ultimate_cooldown(id),ceili(float(Crew.PROFILES[id].cooldown)*1000./sim.tick_ms),sim.tick_ms,blocked)
 
 func _build_special_notice(overlay: Control) -> void:
 	var notice = Style.card()
@@ -816,6 +856,7 @@ func _update_inspector(reveal := false) -> void:
 			ui.info_title.text = "%s #%d" % [tr("厨师") if chef else tr("服务员"), person.id]
 			var actions = {"ORDER":tr("给客人点单"),"SUBMIT":tr("送订单到厨房"),"COOK":tr("正在烹饪"),"COLLECT":tr("领取灶台食物"),"TRANSFER":tr("搬运到出餐口"),"PICKUP":tr("取餐"),"DELIVER":tr("给客人上菜"),"RETURN":tr("返还食物")}
 			ui.info_body.text = tr("当前：%s\n手持食物：%d 份") % [tr(str(person.reason)) if person.task.is_empty() else actions.get(person.task.kind,tr("正在工作")), person.carry_food.size()]
+			ui.info_body.text += _passive_note(str(person.get("crew_id","")),str(person.role))
 			var species := str(person.get("minion",""))
 			if not species.is_empty(): ui.info_body.text += "\n"+tr(sim.Minions.NAMES[species])+" · "+tr(sim.Minions.TRAITS[person.role][species])
 		"customer":
@@ -1040,6 +1081,11 @@ func _show_major_event() -> void:
 	var notice = EVENT_PANEL.instantiate()
 	box.add_child(notice)
 	notice.populate(event, sim.event_challenge(event), event.id in sim.major_event_claims, sim.guest_defs.get(event.get("special_guest", ""), {}))
+	modal_frame.pin_event_action(notice.get_node("%ConfirmMajorEvent"))
+	# Let the scroll viewport receive wheel and drag gestures anywhere on the poster.
+	notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for item: Control in notice.find_children("*","Control",true,false):
+		item.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	notice.confirmed.connect(_confirm_major_event.bind(str(event.id)))
 
 func _confirm_major_event(id: String) -> void:
@@ -1246,6 +1292,9 @@ func _show_trophy_shop() -> void:
 	trophy_box = TrophyBox.new()
 	box.add_child(trophy_box)
 	trophy_box.configure(sim)
+	if world.district_3d != null:
+		trophy_box.coffer_unsealed.connect(world.district_3d.open_gallery_coffer)
+		trophy_box.coffer_charged.connect(world.district_3d.charge_gallery_coffer)
 	trophy_box.draw_requested.connect(_open_trophy_box)
 	trophy_box.bag_requested.connect(_show_trophy_bag)
 	trophy_box.place_requested.connect(_pick_pending)
@@ -1266,7 +1315,6 @@ func _open_trophy_box() -> void:
 		return
 	if modal_frame != null: modal_frame.show_error("")
 	_refresh_all()
-	if world.district_3d!=null: world.district_3d.open_gallery_coffer()
 	trophy_box.animate_opening(result, offer)
 
 func _show_trophy_bag() -> void:
@@ -1659,12 +1707,30 @@ func _reset_key_bindings() -> void:
 	for action in binding_buttons: binding_buttons[action].text = keys.text(action)
 	_update_hud()
 
-func _return_to_title() -> void:
-	if sim != null and modal_kind != "restore_error": _save()
+func _request_door() -> void:
+	if modal_layer != null or returning_to_door: return
+	if sim.phase == "DAY":
+		var box = _new_modal("return_to_door", tr("回到门口"), 480)
+		box.add_child(Style.text(tr("本日尚未打烊。返回后可从开店前的存档继续，或另开新局。"),16,Style.INK,true))
+		var stay = Style.button(tr("继续营业"),true)
+		stay.pressed.connect(_dismiss_modal)
+		box.add_child(stay)
+		var leave = Style.button(tr("回到门口"))
+		leave.pressed.connect(_return_to_title.bind(true))
+		box.add_child(leave)
+	else:
+		_return_to_title(true)
+
+func _return_to_title(at_door := false) -> void:
+	if sim != null and modal_kind != "restore_error" and sim.phase in ["NIGHT","REPORT"]:
+		if not _save(): return
+	returning_to_door = at_door
 	if return_to_title.has_connections():
 		return_to_title.emit()
 	else:
-		get_tree().change_scene_to_file("res://scenes/title.tscn")
+		var tree := get_tree()
+		if tree.change_scene_to_file("res://scenes/title.tscn") == OK and at_door:
+			tree.scene_changed.connect(func(): tree.current_scene._select_place("tavern"), CONNECT_ONE_SHOT)
 
 func _new_modal(kind: String, title: String, width: int = 780) -> VBoxContainer:
 	if world != null: world.stop_follow()
@@ -1690,6 +1756,12 @@ func _new_modal(kind: String, title: String, width: int = 780) -> VBoxContainer:
 	dark.color = Color("101820", .26 if feature != null else .68)
 	modal_layer.add_child(dark)
 	_fill(dark)
+	if kind == "heroes":
+		var hall = preload("res://scenes/ui/hero_tavern.tscn").instantiate()
+		modal_layer.add_child(hall)
+		_fill(hall)
+		hall.cancelled.connect(_dismiss_modal)
+		return hall
 	modal_frame = MODAL_FRAME.instantiate()
 	modal_frame.theme = theme
 	modal_layer.add_child(modal_frame)
@@ -1708,6 +1780,8 @@ func _visit_landmark(id: String) -> void:
 		return
 	landmark_context = id
 	match id:
+		"heroes":
+			_new_modal("heroes",tr("英雄酒馆"))
 		"freight":
 			if sim.phase == "NIGHT": _show_shift_roster()
 			else: _show_settings()
@@ -1771,7 +1845,7 @@ func _close_modal(restore_focus := true, animate := false, preserve_feature := f
 	if modal_layer != null:
 		binding_action = ""
 		binding_buttons.clear()
-		if animate:
+		if animate and modal_frame != null:
 			_discard_fading_modal()
 			fading_modal = modal_layer
 			modal_frame.animate_out(fading_modal.get_child(0), _discard_fading_modal)

@@ -5,6 +5,8 @@ const Trophies = preload("res://scripts/core/trophies.gd")
 const TrophyArt = preload("res://scripts/visuals/trophy_art.gd")
 const Grid = preload("res://scripts/core/layout.gd")
 
+signal coffer_unsealed
+signal coffer_charged(tier: int)
 signal draw_requested
 signal bag_requested
 signal place_requested(facility_id: String)
@@ -36,6 +38,8 @@ func _ready() -> void:
 	reel.clip_contents = true
 	add_child(reel)
 	reel.opened.connect(_finish_opening)
+	reel.unsealed.connect(coffer_unsealed.emit)
+	reel.tier_reached.connect(coffer_charged.emit)
 	var probabilities := HBoxContainer.new()
 	probabilities.add_theme_constant_override("separation", 6)
 	add_child(probabilities)
@@ -131,6 +135,8 @@ func _place() -> void:
 
 class Reel extends Control:
 	signal opened
+	signal unsealed
+	signal tier_reached(tier: int)
 
 	static var tick_sound: AudioStreamWAV
 	static var award_sounds: Dictionary = {}
@@ -143,6 +149,13 @@ class Reel extends Control:
 	var click := AudioStreamPlayer.new()
 	var chime := AudioStreamPlayer.new()
 	const CASE = preload("res://assets/interface/hextech-coffer.webp")
+	var case_art := TextureRect.new()
+	var core_material := ShaderMaterial.new()
+	var released := false
+	var charge := 0.0:
+		set(value):
+			charge = value
+			queue_redraw()
 	var stage_box: StyleBox
 	var lid_phase := 0.0:
 		set(value):
@@ -157,6 +170,12 @@ class Reel extends Control:
 		name = "TrophyReel"
 		font = Style.font()
 		stage_box = Style.art_plate()
+		core_material.shader = preload("res://scripts/ui/hextech_core.gdshader")
+		case_art.material = core_material
+		case_art.texture = CASE
+		case_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		case_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(case_art)
 		resized.connect(queue_redraw)
 		click.volume_db = -21.0
 		chime.volume_db = -13.0
@@ -165,6 +184,8 @@ class Reel extends Control:
 
 	func show_reward(item: Dictionary) -> void:
 		reward = item
+		charge = float(item.rarity)
+		lid_phase = 3.
 		shine = 1.0
 
 	func open_coffer(item: Dictionary) -> void:
@@ -173,19 +194,40 @@ class Reel extends Control:
 		pending_reward = item
 		reward = {}
 		rolling = true
-		lid_phase = 0.0
+		released = false
+		lid_phase = 0.
+		charge = 0.
 		if tick_sound == null: tick_sound = _tone(0)
 		click.stream = tick_sound
 		motion = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		motion.tween_property(self, "lid_phase", 1.0, .46)
-		motion.tween_callback(click.play)
-		motion.tween_property(self, "lid_phase", 2.0, .57)
-		motion.tween_property(self, "lid_phase", 3.0, .49)
-		motion.tween_interval(.20)
+		for grade in range(1, int(item.rarity)+1):
+			motion.tween_callback(_charge_tier.bind(grade))
+			motion.tween_property(self, "charge", float(grade), .38)
+			motion.parallel().tween_property(self, "lid_phase", .72+.05*grade, .38)
+			motion.tween_interval(.10+.025*grade)
+		motion.tween_interval(.27)
+		motion.tween_callback(_release_latch)
+		motion.tween_property(self, "lid_phase", 3., .49).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 		motion.tween_callback(finish)
+
+	func _charge_tier(tier: int) -> void:
+		click.pitch_scale = .78 + tier*.15
+		click.play()
+		tier_reached.emit(tier)
+
+	func _release_latch() -> void:
+		if released: return
+		released = true
+		unsealed.emit()
+
+	func _charge_color() -> Color:
+		var level := clampf(charge,1.,5.)
+		return Trophies.grade_color(floori(level)).lerp(Trophies.grade_color(ceili(level)),smoothstep(0.,1.,fmod(level,1.)))
 
 	func finish() -> void:
 		if not rolling: return
+		tier_reached.emit(int(pending_reward.rarity))
+		_release_latch()
 		rolling = false
 		if motion != null and motion.is_valid(): motion.kill()
 		show_reward(pending_reward)
@@ -223,20 +265,36 @@ class Reel extends Control:
 	func _draw() -> void:
 		if font==null or size.x<2.:return
 		draw_style_box(stage_box,Rect2(Vector2.ZERO,size))
-		var selection := lid_phase/3.0 if rolling else (0. if reward.is_empty() else 1.)
-		var phase := clampf(selection*3.,0.,3.)
-		var low := floori(phase)
-		var high := mini(3,low+1)
-		var blend := smoothstep(.12,.86,phase-low)
-		var h:=minf(size.y*.94,size.x*.44)
-		var reveal := 0.0 if reward.is_empty() else smoothstep(0.0, .53, shine)
-		var xpos := size.x * lerpf(.49, .36, reveal)
-		var center:=Vector2(xpos,size.y*.51)
-		var dst:=Rect2(center-Vector2.ONE*h*.5,Vector2.ONE*h)
-		draw_texture_rect_region(CASE,dst,Rect2(low*256,0,256,256),Color(1,1,1,1.-blend))
-		if high!=low and blend>0.:
-			draw_texture_rect_region(CASE,dst,Rect2(high*256,0,256,256),Color(1,1,1,blend))
-		if not reward.is_empty(): _draw_reward(Vector2(size.x*.69,size.y*.53))
+		var h := minf(size.y*.94,size.x*.44)
+		var reveal := 0. if reward.is_empty() else smoothstep(0.,.53,shine)
+		var center := Vector2(size.x*lerpf(.49,.36,reveal),size.y*.51)
+		var tint := _charge_color()
+		var beat := sin(PI*fmod(charge,1.)) if rolling else 0.
+		var scale_bump := 1. + .026*beat
+		case_art.size = Vector2.ONE*h*scale_bump
+		case_art.position = center-case_art.size*.5
+		core_material.set_shader_parameter("lid_phase", lid_phase)
+		core_material.set_shader_parameter("charged",1. if rolling or not reward.is_empty() else 0.)
+		core_material.set_shader_parameter("core_color",tint)
+		core_material.set_shader_parameter("prismatic",charge>=4.96)
+		if rolling:
+			var radius := h*(.43+.022*beat)
+			for i in 6:
+				var angle := TAU*float(i)/6.+charge*.40
+				var color := Color(Trophies.PRISM[i]) if charge>=4.96 else tint
+				draw_arc(center,radius,angle,angle+.74,14,Color(color,.49+.28*beat),2.,true)
+				for spark in 3:
+					var u := fposmod(charge*.89+spark*.33+i*.17,1.)
+					var p := center+Vector2.from_angle(angle+u*.66)*radius*lerpf(1.42,.46,u)
+					_diamond(p,1.3+u*2.3,Color(color,sin(PI*u)*.82))
+		if not reward.is_empty():
+			var prize_at := Vector2(size.x*.69,size.y*.53)
+			var impact := sin(PI*minf(1.,shine*2.))
+			if impact>.001:
+				draw_circle(prize_at, h*(.20+.33*shine),Color(tint,impact*.21))
+				draw_arc(prize_at,h*(.20+.64*shine),0.,TAU,48,Color(tint,.82*impact),1.+4.*impact,true)
+			_draw_reward(prize_at)
+
 	func _draw_reward(center: Vector2) -> void:
 		var grade = int(reward.rarity)
 		var tint = Trophies.grade_color(grade)

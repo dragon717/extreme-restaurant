@@ -14,6 +14,14 @@ func check(ok: bool, description: String) -> void:
 		failures += 1
 		push_error(description)
 
+func solid_map_matches(layout: Dictionary) -> bool:
+	var solid := Grid.solid_cells(layout)
+	for y in range(int(layout.height)):
+		for x in range(int(layout.width)):
+			var cell := Vector2i(x, y)
+			if solid.has(cell) != Grid.blocked(layout, cell): return false
+	return true
+
 func _initialize() -> void:
 	for chapter in ["street_corner", "market_lane"]:
 		check(Catalog.load_all(chapter).errors.is_empty(), "章节配置有效 " + chapter)
@@ -21,6 +29,7 @@ func _initialize() -> void:
 	if not sim.catalog.errors.is_empty():
 		quit(1)
 		return
+	check(solid_map_matches(sim.layout), "小屋、门洞和未解锁地块与逐格判定一致")
 	check(sim.opening_errors().is_empty() and sim.layout.plots.size() == 7, "小地图可直接开店，且只开放起始区域")
 	check(not sim.buy_offer(0).ok and not sim.buy_decoration("meal_bell").ok, "锁定商店无法交易")
 	sim.gold = 10000
@@ -36,6 +45,7 @@ func _initialize() -> void:
 			check(plot.id == first_four[i], "系统扩建顺序 " + str(plot.id))
 		sim.day = int(plot.unlock_day)
 		var result = sim.unlock_land_plot(plot.id)
+		check(solid_map_matches(sim.layout), "扩建后可走格与设施占位一致 " + str(plot.id))
 		check(result.ok and sim.opening_errors().is_empty(), "扩建时通路有效 " + str(plot.id) + " " + str(result))
 	check(sim.purchase_unlocked() and sim.trophy_shop_unlocked() and sim.decoration_shop_unlocked(), "三个商店随各自地块开放")
 	for id in ["slot", "trophy_shop", "decor_shop"]:

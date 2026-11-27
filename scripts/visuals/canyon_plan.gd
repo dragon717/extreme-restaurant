@@ -9,11 +9,11 @@ const ART_SIZE := Vector2(1585,992)
 const LANDMARKS := {
 	"tavern":Vector2(558,582), "freight":Vector2(328,257), "supply":Vector2(1040,377),
 	"workshop":Vector2(1264,275), "gallery":Vector2(1400,420), "dock":Vector2(1420,777),
-	"wood_bridge":Vector2(916,634), "stone_bridge":Vector2(807,183)
+	"heroes":Vector2(310,461), "wood_bridge":Vector2(916,634), "stone_bridge":Vector2(807,183)
 }
 const GUEST_PATH := [Vector2(1280,580),Vector2(1170,575),Vector2(1132,603),Vector2(1090,651),Vector2(996,629),Vector2(937,628),Vector2(885,634),Vector2(826,649),Vector2(773,674),Vector2(725,694),Vector2(678,716),Vector2(623,679),Vector2(552,658),Vector2(512,646)]
 const CARGO_PATH := [Vector2(225,286),Vector2(336,257),Vector2(455,238),Vector2(559,218),Vector2(658,214)]
-const LABELS := {"tavern":"峡谷餐厅","freight":"货运驿站","supply":"采购处","workshop":"装饰工坊","gallery":"奖杯展廊","dock":"下游河埠"}
+const LABELS := {"heroes":"英雄酒馆","tavern":"峡谷餐厅","freight":"货运驿站","supply":"采购处","workshop":"装饰工坊","gallery":"奖杯展廊","dock":"下游河埠"}
 
 static func from_art(point: Vector2) -> Vector2:
 	return (point - MAP_ORIGIN) / PIXELS - Vector2(.5,.5)
@@ -34,17 +34,22 @@ static func route(points: Array, progress: float) -> Vector2:
 		left -= distance
 	return points[-1]
 
+static var bridges: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/architecture/bridges.json"))
+
 static func walk_height(cell: Vector2) -> float:
-	var p:=MAP_ORIGIN+(cell+Vector2(.5,.5))*PIXELS
-	# Same cross-sections as the arched mesh in tools/build_canyon.py.
-	const XS := [678.,725.,773.,826.,885.,937.,994.,1041.,1092.]
-	const YS := [716.,694.,674.,649.,634.,628.,629.,637.,653.]
-	if p.x<XS[0] or p.x>XS[-1]:return 0.
-	for i in range(1,XS.size()):
-		if p.x>XS[i]:continue
-		var blend: float=(p.x-XS[i-1])/(XS[i]-XS[i-1])
-		if absf(p.y-lerpf(YS[i-1],YS[i],blend))>16.5:return 0.
-		return .35+3.1*lerpf(sin(PI*(i-1)/8.),sin(PI*i/8.),blend)
+	var art := MAP_ORIGIN + (cell + Vector2(.5,.5)) * PIXELS
+	for bridge in bridges.values():
+		var p := art - Vector2(bridge.origin[0],bridge.origin[1])
+		var rows: Array = bridge.sections
+		if p.x < rows[0][0] or p.x > rows[-1][0]: continue
+		for i in range(1,rows.size()):
+			var b: Array = rows[i]
+			if p.x > b[0]: continue
+			var a: Array = rows[i-1]
+			var t := inverse_lerp(float(a[0]),float(b[0]),p.x)
+			if p.y >= lerpf(a[1],b[1],t) and p.y <= lerpf(a[2],b[2],t):
+				return lerpf(a[4],b[4],t)
+			break
 	return 0.
 
 static func from_world(x: float,z: float) -> Vector2:

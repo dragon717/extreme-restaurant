@@ -152,7 +152,7 @@ func run() -> void:
 	check(world._unit() < before,"触控板纵向双指滚动可拉远")
 	world.zoom_at(pin,100)
 	world._process(1.0)
-	check(is_equal_approx(world.zoom,world._roof_zoom_limit()) and shell.visible and stage.exterior_amount == 1., "拉到最大仍显示与当前占地配套的大屋顶")
+	check(is_equal_approx(world.zoom,world._zoom_limit()) and shell.visible and stage.exterior_amount == 1., "拉到最大仍显示与当前占地配套的大屋顶")
 	await capture("largest-roof")
 	game.ui.roof.pressed.emit()
 	world._process(1.0)
@@ -170,6 +170,14 @@ func run() -> void:
 	while game.sim.tick < arrival-22: game.sim.step()
 	world._process(.1)
 	check(world.actors.has("g_1") and game.sim.customers.is_empty(),"入场演出提前沿河道接近，经营时钟保持原计划")
+	var approach_cell: Vector2 = world.actor_cells["g_1"]
+	var original_pan: Vector2 = world.camera_pan
+	world.camera_pan += Vector2(world.size.x * 2., 0.)
+	world._process(0.)
+	check(not world.actors.has("g_1") and world.street_arrivals.has(1), "离开镜头只释放来客画面，保留到店计划")
+	world.camera_pan = original_pan
+	world._process(0.)
+	check(world.actors.has("g_1") and world.actor_cells["g_1"].is_equal_approx(approach_cell), "移回镜头后从同一经营时刻的路点继续")
 	while game.sim.tick < arrival: game.sim.step()
 	world._process(.1)
 	check(game.sim.stats.arrived==1 and game.sim.customers.has(1),"一位客人只交接一次")

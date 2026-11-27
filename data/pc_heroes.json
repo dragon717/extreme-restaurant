@@ -1,0 +1,2951 @@
+{
+ "pc_aatrox": {
+  "asset": "Aatrox",
+  "name": "亚托克斯",
+  "title": "暗裔剑魔",
+  "reference_skill": "大灭",
+  "skill": "大灭",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Aatrox-R.webp",
+  "portrait_icon": "res://assets/league/icons/Aatrox.webp"
+ },
+ "pc_ahri": {
+  "asset": "Ahri",
+  "name": "阿狸",
+  "title": "九尾妖狐",
+  "reference_skill": "灵魄突袭",
+  "skill": "灵魄突袭",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 41,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Ahri-R.webp",
+  "portrait_icon": "res://assets/league/icons/Ahri.webp"
+ },
+ "pc_akali": {
+  "asset": "Akali",
+  "name": "阿卡丽",
+  "title": "离群之刺",
+  "reference_skill": "我流秘奥义！表里杀缭乱",
+  "skill": "我流秘奥义！表里杀缭乱",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Akali-R.webp",
+  "portrait_icon": "res://assets/league/icons/Akali.webp"
+ },
+ "pc_akshan": {
+  "asset": "Akshan",
+  "name": "阿克尚",
+  "title": "影哨",
+  "reference_skill": "恩怨相抵",
+  "skill": "恩怨相抵",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 29,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Akshan-R.webp",
+  "portrait_icon": "res://assets/league/icons/Akshan.webp"
+ },
+ "pc_alistar": {
+  "asset": "Alistar",
+  "name": "阿利斯塔",
+  "title": "牛头酋长",
+  "reference_skill": "坚定意志",
+  "skill": "坚定意志",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Alistar-R.webp",
+  "portrait_icon": "res://assets/league/icons/Alistar.webp"
+ },
+ "pc_ambessa": {
+  "asset": "Ambessa",
+  "name": "安蓓萨",
+  "title": "铁血狼母",
+  "reference_skill": "公开处刑",
+  "skill": "公开处刑",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 38,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Ambessa-R.webp",
+  "portrait_icon": "res://assets/league/icons/Ambessa.webp"
+ },
+ "pc_amumu": {
+  "asset": "Amumu",
+  "name": "阿木木",
+  "title": "殇之木乃伊",
+  "reference_skill": "木乃伊之咒",
+  "skill": "木乃伊之咒",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 44,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Amumu-R.webp",
+  "portrait_icon": "res://assets/league/icons/Amumu.webp"
+ },
+ "pc_anivia": {
+  "asset": "Anivia",
+  "name": "艾尼维亚",
+  "title": "冰晶凤凰",
+  "reference_skill": "冰川风暴",
+  "skill": "冰川风暴",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 24,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Anivia-R.webp",
+  "portrait_icon": "res://assets/league/icons/Anivia.webp"
+ },
+ "hearthling": {
+  "asset": "Annie",
+  "name": "安妮",
+  "title": "黑暗之女",
+  "reference_skill": "提伯斯之怒",
+  "skill": "提伯斯之怒",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 38,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Annie-R.webp",
+  "portrait_icon": "res://assets/league/icons/Annie.webp"
+ },
+ "pc_aphelios": {
+  "asset": "Aphelios",
+  "name": "厄斐琉斯",
+  "title": "残月之肃",
+  "reference_skill": "清辉夜凝",
+  "skill": "清辉夜凝",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Aphelios-R.webp",
+  "portrait_icon": "res://assets/league/icons/Aphelios.webp"
+ },
+ "pc_ashe": {
+  "asset": "Ashe",
+  "name": "艾希",
+  "title": "寒冰射手",
+  "reference_skill": "魔法水晶箭",
+  "skill": "魔法水晶箭",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 29,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Ashe-R.webp",
+  "portrait_icon": "res://assets/league/icons/Ashe.webp"
+ },
+ "pc_aurelionsol": {
+  "asset": "AurelionSol",
+  "name": "奥瑞利安·索尔",
+  "title": "铸星龙王",
+  "reference_skill": "星天落瀑",
+  "skill": "星天落瀑",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/AurelionSol-R.webp",
+  "portrait_icon": "res://assets/league/icons/AurelionSol.webp"
+ },
+ "pc_aurora": {
+  "asset": "Aurora",
+  "name": "阿萝拉",
+  "title": "双界灵兔",
+  "reference_skill": "双界合一",
+  "skill": "双界合一",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 41,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Aurora-R.webp",
+  "portrait_icon": "res://assets/league/icons/Aurora.webp"
+ },
+ "pc_azir": {
+  "asset": "Azir",
+  "name": "阿兹尔",
+  "title": "沙漠皇帝",
+  "reference_skill": "禁军之墙",
+  "skill": "禁军之墙",
+  "short": "支援搬运和送餐",
+  "copy": "接下来 8 秒，正搬运成菜或送餐的员工移速提高 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "deliver",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Azir-R.webp",
+  "portrait_icon": "res://assets/league/icons/Azir.webp"
+ },
+ "pc_bard": {
+  "asset": "Bard",
+  "name": "巴德",
+  "title": "星界游神",
+  "reference_skill": "调和命运",
+  "skill": "调和命运",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 32,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Bard-R.webp",
+  "portrait_icon": "res://assets/league/icons/Bard.webp"
+ },
+ "pc_belveth": {
+  "asset": "Belveth",
+  "name": "卑尔维斯",
+  "title": "虚空女皇",
+  "reference_skill": "万载豪筵",
+  "skill": "万载豪筵",
+  "short": "加快完餐腾桌",
+  "copy": "最多三位已用餐客人的剩余用餐时间缩短 25%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "host",
+  "cooldown": 24,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Belveth-R.webp",
+  "portrait_icon": "res://assets/league/icons/Belveth.webp"
+ },
+ "pc_blitzcrank": {
+  "asset": "Blitzcrank",
+  "name": "布里茨",
+  "title": "蒸汽机器人",
+  "reference_skill": "静电力场",
+  "skill": "静电力场",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 24,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Blitzcrank-R.webp",
+  "portrait_icon": "res://assets/league/icons/Blitzcrank.webp"
+ },
+ "kilnkeeper": {
+  "asset": "Brand",
+  "name": "布兰德",
+  "title": "复仇焰魂",
+  "reference_skill": "烈焰风暴",
+  "skill": "烈焰风暴",
+  "short": "点燃已备锅的邻灶",
+  "copy": "最多同时点燃三口已有订单的灶。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "fire",
+  "cooldown": 26,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Brand-R.webp",
+  "portrait_icon": "res://assets/league/icons/Brand.webp"
+ },
+ "pc_braum": {
+  "asset": "Braum",
+  "name": "布隆",
+  "title": "弗雷尔卓德之心",
+  "reference_skill": "冰川裂隙",
+  "skill": "冰川裂隙",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 38,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Braum-R.webp",
+  "portrait_icon": "res://assets/league/icons/Braum.webp"
+ },
+ "pc_briar": {
+  "asset": "Briar",
+  "name": "贝蕾亚",
+  "title": "狂厄蔷薇",
+  "reference_skill": "毙除",
+  "skill": "毙除",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Briar-R.webp",
+  "portrait_icon": "res://assets/league/icons/Briar.webp"
+ },
+ "pc_caitlyn": {
+  "asset": "Caitlyn",
+  "name": "凯特琳",
+  "title": "皮城女警",
+  "reference_skill": "让子弹飞",
+  "skill": "让子弹飞",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 26,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Caitlyn-R.webp",
+  "portrait_icon": "res://assets/league/icons/Caitlyn.webp"
+ },
+ "pc_camille": {
+  "asset": "Camille",
+  "name": "卡蜜尔",
+  "title": "青钢影",
+  "reference_skill": "海克斯最后通牒",
+  "skill": "海克斯最后通牒",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 41,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Camille-R.webp",
+  "portrait_icon": "res://assets/league/icons/Camille.webp"
+ },
+ "pc_cassiopeia": {
+  "asset": "Cassiopeia",
+  "name": "卡西奥佩娅",
+  "title": "魔蛇之拥",
+  "reference_skill": "石化凝视",
+  "skill": "石化凝视",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Cassiopeia-R.webp",
+  "portrait_icon": "res://assets/league/icons/Cassiopeia.webp"
+ },
+ "pc_chogath": {
+  "asset": "Chogath",
+  "name": "科加斯",
+  "title": "虚空恐惧",
+  "reference_skill": "盛宴",
+  "skill": "盛宴",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 24,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Chogath-R.webp",
+  "portrait_icon": "res://assets/league/icons/Chogath.webp"
+ },
+ "pc_corki": {
+  "asset": "Corki",
+  "name": "库奇",
+  "title": "英勇投弹手",
+  "reference_skill": "火箭轰击",
+  "skill": "火箭轰击",
+  "short": "支援搬运和送餐",
+  "copy": "接下来 8 秒，正搬运成菜或送餐的员工移速提高 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "deliver",
+  "cooldown": 24,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Corki-R.webp",
+  "portrait_icon": "res://assets/league/icons/Corki.webp"
+ },
+ "pc_darius": {
+  "asset": "Darius",
+  "name": "德莱厄斯",
+  "title": "诺克萨斯之手",
+  "reference_skill": "诺克萨斯断头台",
+  "skill": "诺克萨斯断头台",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Darius-R.webp",
+  "portrait_icon": "res://assets/league/icons/Darius.webp"
+ },
+ "pc_diana": {
+  "asset": "Diana",
+  "name": "黛安娜",
+  "title": "皎月女神",
+  "reference_skill": "月之降临",
+  "skill": "月之降临",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 29,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Diana-R.webp",
+  "portrait_icon": "res://assets/league/icons/Diana.webp"
+ },
+ "pc_draven": {
+  "asset": "Draven",
+  "name": "德莱文",
+  "title": "荣耀行刑官",
+  "reference_skill": "冷血追命",
+  "skill": "冷血追命",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 29,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Draven-R.webp",
+  "portrait_icon": "res://assets/league/icons/Draven.webp"
+ },
+ "pc_drmundo": {
+  "asset": "DrMundo",
+  "name": "蒙多医生",
+  "title": "祖安狂人",
+  "reference_skill": "极限剂量",
+  "skill": "极限剂量",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/DrMundo-R.webp",
+  "portrait_icon": "res://assets/league/icons/DrMundo.webp"
+ },
+ "pc_ekko": {
+  "asset": "Ekko",
+  "name": "艾克",
+  "title": "时间刺客",
+  "reference_skill": "时空断裂",
+  "skill": "时空断裂",
+  "short": "支援搬运和送餐",
+  "copy": "接下来 8 秒，正搬运成菜或送餐的员工移速提高 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "deliver",
+  "cooldown": 32,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Ekko-R.webp",
+  "portrait_icon": "res://assets/league/icons/Ekko.webp"
+ },
+ "pc_elise": {
+  "asset": "Elise",
+  "name": "伊莉丝",
+  "title": "蜘蛛女皇",
+  "reference_skill": "蜘蛛形态",
+  "skill": "蜘蛛形态",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "chef",
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 24,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Elise-R.webp",
+  "portrait_icon": "res://assets/league/icons/Elise.webp"
+ },
+ "pc_evelynn": {
+  "asset": "Evelynn",
+  "name": "伊芙琳",
+  "title": "痛苦之拥",
+  "reference_skill": "最终抚慰",
+  "skill": "最终抚慰",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Evelynn-R.webp",
+  "portrait_icon": "res://assets/league/icons/Evelynn.webp"
+ },
+ "pc_ezreal": {
+  "asset": "Ezreal",
+  "name": "伊泽瑞尔",
+  "title": "探险家",
+  "reference_skill": "精准弹幕",
+  "skill": "精准弹幕",
+  "short": "支援搬运和送餐",
+  "copy": "接下来 8 秒，正搬运成菜或送餐的员工移速提高 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "deliver",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Ezreal-R.webp",
+  "portrait_icon": "res://assets/league/icons/Ezreal.webp"
+ },
+ "pc_fiddlesticks": {
+  "asset": "Fiddlesticks",
+  "name": "费德提克",
+  "title": "远古恐惧",
+  "reference_skill": "群鸦风暴",
+  "skill": "群鸦风暴",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 41,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Fiddlesticks-R.webp",
+  "portrait_icon": "res://assets/league/icons/Fiddlesticks.webp"
+ },
+ "pc_fiora": {
+  "asset": "Fiora",
+  "name": "菲奥娜",
+  "title": "无双剑姬",
+  "reference_skill": "无双挑战",
+  "skill": "无双挑战",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 32,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Fiora-R.webp",
+  "portrait_icon": "res://assets/league/icons/Fiora.webp"
+ },
+ "pc_fizz": {
+  "asset": "Fizz",
+  "name": "菲兹",
+  "title": "潮汐海灵",
+  "reference_skill": "巨鲨强袭",
+  "skill": "巨鲨强袭",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Fizz-R.webp",
+  "portrait_icon": "res://assets/league/icons/Fizz.webp"
+ },
+ "pc_galio": {
+  "asset": "Galio",
+  "name": "加里奥",
+  "title": "正义巨像",
+  "reference_skill": "英雄登场",
+  "skill": "英雄登场",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 48,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Galio-R.webp",
+  "portrait_icon": "res://assets/league/icons/Galio.webp"
+ },
+ "pc_gangplank": {
+  "asset": "Gangplank",
+  "name": "普朗克",
+  "title": "海洋之灾",
+  "reference_skill": "加农炮幕",
+  "skill": "加农炮幕",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 46,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Gangplank-R.webp",
+  "portrait_icon": "res://assets/league/icons/Gangplank.webp"
+ },
+ "pc_garen": {
+  "asset": "Garen",
+  "name": "盖伦",
+  "title": "德玛西亚之力",
+  "reference_skill": "德玛西亚正义",
+  "skill": "德玛西亚正义",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Garen-R.webp",
+  "portrait_icon": "res://assets/league/icons/Garen.webp"
+ },
+ "pc_gnar": {
+  "asset": "Gnar",
+  "name": "纳尔",
+  "title": "迷失之牙",
+  "reference_skill": "呐啊！",
+  "skill": "呐啊！",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef",
+   "waiter"
+  ],
+  "ability": "finish",
+  "cooldown": 26,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Gnar-R.webp",
+  "portrait_icon": "res://assets/league/icons/Gnar.webp"
+ },
+ "pc_gragas": {
+  "asset": "Gragas",
+  "name": "古拉加斯",
+  "title": "酒桶",
+  "reference_skill": "爆破酒桶",
+  "skill": "爆破酒桶",
+  "short": "加快完餐腾桌",
+  "copy": "最多三位已用餐客人的剩余用餐时间缩短 25%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "host",
+  "cooldown": 29,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Gragas-R.webp",
+  "portrait_icon": "res://assets/league/icons/Gragas.webp"
+ },
+ "pc_graves": {
+  "asset": "Graves",
+  "name": "格雷福斯",
+  "title": "法外狂徒",
+  "reference_skill": "终极爆弹",
+  "skill": "终极爆弹",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 29,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Graves-R.webp",
+  "portrait_icon": "res://assets/league/icons/Graves.webp"
+ },
+ "pc_gwen": {
+  "asset": "Gwen",
+  "name": "格温",
+  "title": "灵罗娃娃",
+  "reference_skill": "引针簇射",
+  "skill": "引针簇射",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Gwen-R.webp",
+  "portrait_icon": "res://assets/league/icons/Gwen.webp"
+ },
+ "pc_hecarim": {
+  "asset": "Hecarim",
+  "name": "赫卡里姆",
+  "title": "战争之影",
+  "reference_skill": "暗影冲击",
+  "skill": "暗影冲击",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 41,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Hecarim-R.webp",
+  "portrait_icon": "res://assets/league/icons/Hecarim.webp"
+ },
+ "pc_heimerdinger": {
+  "asset": "Heimerdinger",
+  "name": "黑默丁格",
+  "title": "大发明家",
+  "reference_skill": "升级！！！",
+  "skill": "升级！！！",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 29,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Heimerdinger-R.webp",
+  "portrait_icon": "res://assets/league/icons/Heimerdinger.webp"
+ },
+ "pc_hwei": {
+  "asset": "Hwei",
+  "name": "彗",
+  "title": "异画师",
+  "reference_skill": "焚心绚华绘",
+  "skill": "焚心绚华绘",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Hwei-R.webp",
+  "portrait_icon": "res://assets/league/icons/Hwei.webp"
+ },
+ "pc_illaoi": {
+  "asset": "Illaoi",
+  "name": "俄洛伊",
+  "title": "海兽祭司",
+  "reference_skill": "过界信仰",
+  "skill": "过界信仰",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Illaoi-R.webp",
+  "portrait_icon": "res://assets/league/icons/Illaoi.webp"
+ },
+ "pc_irelia": {
+  "asset": "Irelia",
+  "name": "艾瑞莉娅",
+  "title": "刀锋舞者",
+  "reference_skill": "先锋之刃",
+  "skill": "先锋之刃",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 36,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Irelia-R.webp",
+  "portrait_icon": "res://assets/league/icons/Irelia.webp"
+ },
+ "pc_ivern": {
+  "asset": "Ivern",
+  "name": "艾翁",
+  "title": "翠神",
+  "reference_skill": "小菊！",
+  "skill": "小菊！",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 41,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Ivern-R.webp",
+  "portrait_icon": "res://assets/league/icons/Ivern.webp"
+ },
+ "pc_janna": {
+  "asset": "Janna",
+  "name": "迦娜",
+  "title": "风暴之怒",
+  "reference_skill": "复苏季风",
+  "skill": "复苏季风",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 38,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Janna-R.webp",
+  "portrait_icon": "res://assets/league/icons/Janna.webp"
+ },
+ "pc_jarvaniv": {
+  "asset": "JarvanIV",
+  "name": "嘉文四世",
+  "title": "德玛西亚皇子",
+  "reference_skill": "天崩地裂",
+  "skill": "天崩地裂",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/JarvanIV-R.webp",
+  "portrait_icon": "res://assets/league/icons/JarvanIV.webp"
+ },
+ "pc_jax": {
+  "asset": "Jax",
+  "name": "贾克斯",
+  "title": "武器大师",
+  "reference_skill": "武器大师",
+  "skill": "武器大师",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 32,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Jax-R.webp",
+  "portrait_icon": "res://assets/league/icons/Jax.webp"
+ },
+ "pc_jayce": {
+  "asset": "Jayce",
+  "name": "杰斯",
+  "title": "未来守护者",
+  "reference_skill": "墨丘利之炮 / 墨丘利之锤",
+  "skill": "墨丘利之炮 / 墨丘利之锤",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef",
+   "waiter"
+  ],
+  "ability": "heat",
+  "cooldown": 24,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Jayce-R.webp",
+  "portrait_icon": "res://assets/league/icons/Jayce.webp"
+ },
+ "pc_jhin": {
+  "asset": "Jhin",
+  "name": "烬",
+  "title": "戏命师",
+  "reference_skill": "完美谢幕",
+  "skill": "完美谢幕",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Jhin-R.webp",
+  "portrait_icon": "res://assets/league/icons/Jhin.webp"
+ },
+ "pc_jinx": {
+  "asset": "Jinx",
+  "name": "金克丝",
+  "title": "暴走萝莉",
+  "reference_skill": "超究极死神飞弹！",
+  "skill": "超究极死神飞弹！",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 25,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Jinx-R.webp",
+  "portrait_icon": "res://assets/league/icons/Jinx.webp"
+ },
+ "pc_kaisa": {
+  "asset": "Kaisa",
+  "name": "卡莎",
+  "title": "虚空之女",
+  "reference_skill": "猎手本能",
+  "skill": "猎手本能",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 38,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Kaisa-R.webp",
+  "portrait_icon": "res://assets/league/icons/Kaisa.webp"
+ },
+ "pc_kalista": {
+  "asset": "Kalista",
+  "name": "卡莉丝塔",
+  "title": "复仇之矛",
+  "reference_skill": "命运的召唤",
+  "skill": "命运的召唤",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 46,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Kalista-R.webp",
+  "portrait_icon": "res://assets/league/icons/Kalista.webp"
+ },
+ "pc_karma": {
+  "asset": "Karma",
+  "name": "卡尔玛",
+  "title": "天启者",
+  "reference_skill": "梵咒",
+  "skill": "梵咒",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 24,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Karma-R.webp",
+  "portrait_icon": "res://assets/league/icons/Karma.webp"
+ },
+ "pc_karthus": {
+  "asset": "Karthus",
+  "name": "卡尔萨斯",
+  "title": "死亡颂唱者",
+  "reference_skill": "安魂曲",
+  "skill": "安魂曲",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 48,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Karthus-R.webp",
+  "portrait_icon": "res://assets/league/icons/Karthus.webp"
+ },
+ "pc_kassadin": {
+  "asset": "Kassadin",
+  "name": "卡萨丁",
+  "title": "虚空行者",
+  "reference_skill": "虚空行走",
+  "skill": "虚空行走",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 24,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Kassadin-R.webp",
+  "portrait_icon": "res://assets/league/icons/Kassadin.webp"
+ },
+ "pc_katarina": {
+  "asset": "Katarina",
+  "name": "卡特琳娜",
+  "title": "不祥之刃",
+  "reference_skill": "死亡莲华",
+  "skill": "死亡莲华",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 24,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Katarina-R.webp",
+  "portrait_icon": "res://assets/league/icons/Katarina.webp"
+ },
+ "pc_kayle": {
+  "asset": "Kayle",
+  "name": "凯尔",
+  "title": "正义天使",
+  "reference_skill": "圣裁之刻",
+  "skill": "圣裁之刻",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 41,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Kayle-R.webp",
+  "portrait_icon": "res://assets/league/icons/Kayle.webp"
+ },
+ "pc_kayn": {
+  "asset": "Kayn",
+  "name": "凯隐",
+  "title": "影流之镰",
+  "reference_skill": "裂舍影",
+  "skill": "裂舍影",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Kayn-R.webp",
+  "portrait_icon": "res://assets/league/icons/Kayn.webp"
+ },
+ "pc_kennen": {
+  "asset": "Kennen",
+  "name": "凯南",
+  "title": "狂暴之心",
+  "reference_skill": "秘奥义！万雷天牢引",
+  "skill": "秘奥义！万雷天牢引",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Kennen-R.webp",
+  "portrait_icon": "res://assets/league/icons/Kennen.webp"
+ },
+ "pc_khazix": {
+  "asset": "Khazix",
+  "name": "卡兹克",
+  "title": "虚空掠夺者",
+  "reference_skill": "虚空来袭",
+  "skill": "虚空来袭",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 29,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Khazix-R.webp",
+  "portrait_icon": "res://assets/league/icons/Khazix.webp"
+ },
+ "pc_kindred": {
+  "asset": "Kindred",
+  "name": "千珏",
+  "title": "永猎双子",
+  "reference_skill": "羊灵生息",
+  "skill": "羊灵生息",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 46,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Kindred-R.webp",
+  "portrait_icon": "res://assets/league/icons/Kindred.webp"
+ },
+ "pc_kled": {
+  "asset": "Kled",
+  "name": "克烈",
+  "title": "暴怒骑士",
+  "reference_skill": "冲啊——！！",
+  "skill": "冲啊——！！",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 41,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Kled-R.webp",
+  "portrait_icon": "res://assets/league/icons/Kled.webp"
+ },
+ "pc_kogmaw": {
+  "asset": "KogMaw",
+  "name": "克格莫",
+  "title": "深渊巨口",
+  "reference_skill": "活体大炮",
+  "skill": "活体大炮",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 24,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/KogMaw-R.webp",
+  "portrait_icon": "res://assets/league/icons/KogMaw.webp"
+ },
+ "pc_ksante": {
+  "asset": "KSante",
+  "name": "奎桑提",
+  "title": "纳祖芒荣耀",
+  "reference_skill": "傲岸雄姿",
+  "skill": "傲岸雄姿",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "chef",
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/KSante-R.webp",
+  "portrait_icon": "res://assets/league/icons/KSante.webp"
+ },
+ "pc_leblanc": {
+  "asset": "Leblanc",
+  "name": "乐芙兰",
+  "title": "诡术妖姬",
+  "reference_skill": "故技重施",
+  "skill": "故技重施",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 24,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Leblanc-R.webp",
+  "portrait_icon": "res://assets/league/icons/Leblanc.webp"
+ },
+ "pc_leesin": {
+  "asset": "LeeSin",
+  "name": "李青",
+  "title": "盲僧",
+  "reference_skill": "猛龙摆尾",
+  "skill": "猛龙摆尾",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 32,
+  "icon": "move",
+  "badge": "res://assets/league/icons/LeeSin-R.webp",
+  "portrait_icon": "res://assets/league/icons/LeeSin.webp"
+ },
+ "pc_leona": {
+  "asset": "Leona",
+  "name": "蕾欧娜",
+  "title": "曙光女神",
+  "reference_skill": "日炎耀斑",
+  "skill": "日炎耀斑",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 26,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Leona-R.webp",
+  "portrait_icon": "res://assets/league/icons/Leona.webp"
+ },
+ "pc_lillia": {
+  "asset": "Lillia",
+  "name": "莉莉娅",
+  "title": "含羞蓓蕾",
+  "reference_skill": "夜阑谣",
+  "skill": "夜阑谣",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 44,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Lillia-R.webp",
+  "portrait_icon": "res://assets/league/icons/Lillia.webp"
+ },
+ "pc_lissandra": {
+  "asset": "Lissandra",
+  "name": "丽桑卓",
+  "title": "冰霜女巫",
+  "reference_skill": "冰封陵墓",
+  "skill": "冰封陵墓",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Lissandra-R.webp",
+  "portrait_icon": "res://assets/league/icons/Lissandra.webp"
+ },
+ "pc_locke": {
+  "asset": "Locke",
+  "name": "洛克",
+  "title": "灰烬驱魔人",
+  "reference_skill": "万魔狱",
+  "skill": "万魔狱",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Locke-R.webp",
+  "portrait_icon": "res://assets/league/icons/Locke.webp"
+ },
+ "pc_lucian": {
+  "asset": "Lucian",
+  "name": "卢锡安",
+  "title": "圣枪游侠",
+  "reference_skill": "圣枪洗礼",
+  "skill": "圣枪洗礼",
+  "short": "支援搬运和送餐",
+  "copy": "接下来 8 秒，正搬运成菜或送餐的员工移速提高 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "deliver",
+  "cooldown": 32,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Lucian-R.webp",
+  "portrait_icon": "res://assets/league/icons/Lucian.webp"
+ },
+ "pc_lulu": {
+  "asset": "Lulu",
+  "name": "璐璐",
+  "title": "仙灵女巫",
+  "reference_skill": "狂野生长",
+  "skill": "狂野生长",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Lulu-R.webp",
+  "portrait_icon": "res://assets/league/icons/Lulu.webp"
+ },
+ "pc_lux": {
+  "asset": "Lux",
+  "name": "拉克丝",
+  "title": "光辉女郎",
+  "reference_skill": "终极闪光",
+  "skill": "终极闪光",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 24,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Lux-R.webp",
+  "portrait_icon": "res://assets/league/icons/Lux.webp"
+ },
+ "pc_malphite": {
+  "asset": "Malphite",
+  "name": "墨菲特",
+  "title": "熔岩巨兽",
+  "reference_skill": "势不可挡",
+  "skill": "势不可挡",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 38,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Malphite-R.webp",
+  "portrait_icon": "res://assets/league/icons/Malphite.webp"
+ },
+ "pc_malzahar": {
+  "asset": "Malzahar",
+  "name": "玛尔扎哈",
+  "title": "虚空先知",
+  "reference_skill": "冥府之握",
+  "skill": "冥府之握",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 41,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Malzahar-R.webp",
+  "portrait_icon": "res://assets/league/icons/Malzahar.webp"
+ },
+ "pc_maokai": {
+  "asset": "Maokai",
+  "name": "茂凯",
+  "title": "扭曲树精",
+  "reference_skill": "自然之握",
+  "skill": "自然之握",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 38,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Maokai-R.webp",
+  "portrait_icon": "res://assets/league/icons/Maokai.webp"
+ },
+ "pc_masteryi": {
+  "asset": "MasterYi",
+  "name": "易",
+  "title": "无极剑圣",
+  "reference_skill": "高原血统",
+  "skill": "高原血统",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 25,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/MasterYi-R.webp",
+  "portrait_icon": "res://assets/league/icons/MasterYi.webp"
+ },
+ "pc_mel": {
+  "asset": "Mel",
+  "name": "梅尔",
+  "title": "流光镜影",
+  "reference_skill": "鎏金蚀日",
+  "skill": "鎏金蚀日",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Mel-R.webp",
+  "portrait_icon": "res://assets/league/icons/Mel.webp"
+ },
+ "pc_milio": {
+  "asset": "Milio",
+  "name": "米利欧",
+  "title": "明烛",
+  "reference_skill": "生生不息",
+  "skill": "生生不息",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 46,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Milio-R.webp",
+  "portrait_icon": "res://assets/league/icons/Milio.webp"
+ },
+ "pc_missfortune": {
+  "asset": "MissFortune",
+  "name": "厄运小姐",
+  "title": "赏金猎人",
+  "reference_skill": "弹幕时间",
+  "skill": "弹幕时间",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/MissFortune-R.webp",
+  "portrait_icon": "res://assets/league/icons/MissFortune.webp"
+ },
+ "pc_monkeyking": {
+  "asset": "MonkeyKing",
+  "name": "孙悟空",
+  "title": "齐天大圣",
+  "reference_skill": "大闹天宫",
+  "skill": "大闹天宫",
+  "short": "加快完餐腾桌",
+  "copy": "最多三位已用餐客人的剩余用餐时间缩短 25%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "host",
+  "cooldown": 38,
+  "icon": "move",
+  "badge": "res://assets/league/icons/MonkeyKing-R.webp",
+  "portrait_icon": "res://assets/league/icons/MonkeyKing.webp"
+ },
+ "pc_mordekaiser": {
+  "asset": "Mordekaiser",
+  "name": "莫德凯撒",
+  "title": "铁铠冥魂",
+  "reference_skill": "轮回绝境",
+  "skill": "轮回绝境",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Mordekaiser-R.webp",
+  "portrait_icon": "res://assets/league/icons/Mordekaiser.webp"
+ },
+ "pc_morgana": {
+  "asset": "Morgana",
+  "name": "莫甘娜",
+  "title": "堕落天使",
+  "reference_skill": "灵魂镣铐",
+  "skill": "灵魂镣铐",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Morgana-R.webp",
+  "portrait_icon": "res://assets/league/icons/Morgana.webp"
+ },
+ "pc_naafiri": {
+  "asset": "Naafiri",
+  "name": "纳亚菲利",
+  "title": "百裂冥犬",
+  "reference_skill": "猎狗血性",
+  "skill": "猎狗血性",
+  "short": "支援搬运和送餐",
+  "copy": "接下来 8 秒，正搬运成菜或送餐的员工移速提高 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "deliver",
+  "cooldown": 32,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Naafiri-R.webp",
+  "portrait_icon": "res://assets/league/icons/Naafiri.webp"
+ },
+ "pc_nami": {
+  "asset": "Nami",
+  "name": "娜美",
+  "title": "唤潮鲛姬",
+  "reference_skill": "怒涛之啸",
+  "skill": "怒涛之啸",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Nami-R.webp",
+  "portrait_icon": "res://assets/league/icons/Nami.webp"
+ },
+ "pc_nasus": {
+  "asset": "Nasus",
+  "name": "内瑟斯",
+  "title": "沙漠死神",
+  "reference_skill": "死神降临",
+  "skill": "死神降临",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Nasus-R.webp",
+  "portrait_icon": "res://assets/league/icons/Nasus.webp"
+ },
+ "pc_nautilus": {
+  "asset": "Nautilus",
+  "name": "诺提勒斯",
+  "title": "深海泰坦",
+  "reference_skill": "深海冲击",
+  "skill": "深海冲击",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Nautilus-R.webp",
+  "portrait_icon": "res://assets/league/icons/Nautilus.webp"
+ },
+ "pc_neeko": {
+  "asset": "Neeko",
+  "name": "妮蔻",
+  "title": "万花通灵",
+  "reference_skill": "怒放",
+  "skill": "怒放",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Neeko-R.webp",
+  "portrait_icon": "res://assets/league/icons/Neeko.webp"
+ },
+ "pc_nidalee": {
+  "asset": "Nidalee",
+  "name": "奈德丽",
+  "title": "狂野女猎手",
+  "reference_skill": "美洲狮形态",
+  "skill": "美洲狮形态",
+  "short": "支援搬运和送餐",
+  "copy": "接下来 8 秒，正搬运成菜或送餐的员工移速提高 35%。",
+  "roles": [
+   "chef",
+   "waiter"
+  ],
+  "ability": "deliver",
+  "cooldown": 24,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Nidalee-R.webp",
+  "portrait_icon": "res://assets/league/icons/Nidalee.webp"
+ },
+ "pc_nilah": {
+  "asset": "Nilah",
+  "name": "尼菈",
+  "title": "不羁之悦",
+  "reference_skill": "神恩激荡",
+  "skill": "神恩激荡",
+  "short": "加快完餐腾桌",
+  "copy": "最多三位已用餐客人的剩余用餐时间缩短 25%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "host",
+  "cooldown": 32,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Nilah-R.webp",
+  "portrait_icon": "res://assets/league/icons/Nilah.webp"
+ },
+ "pc_nocturne": {
+  "asset": "Nocturne",
+  "name": "魔腾",
+  "title": "永恒梦魇",
+  "reference_skill": "鬼影重重",
+  "skill": "鬼影重重",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 46,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Nocturne-R.webp",
+  "portrait_icon": "res://assets/league/icons/Nocturne.webp"
+ },
+ "pc_nunu": {
+  "asset": "Nunu",
+  "name": "努努和威朗普",
+  "title": "雪原双子",
+  "reference_skill": "绝对零度",
+  "skill": "绝对零度",
+  "short": "加快完餐腾桌",
+  "copy": "最多三位已用餐客人的剩余用餐时间缩短 25%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "host",
+  "cooldown": 32,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Nunu-R.webp",
+  "portrait_icon": "res://assets/league/icons/Nunu.webp"
+ },
+ "pc_olaf": {
+  "asset": "Olaf",
+  "name": "奥拉夫",
+  "title": "狂战士",
+  "reference_skill": "诸神黄昏",
+  "skill": "诸神黄昏",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 29,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Olaf-R.webp",
+  "portrait_icon": "res://assets/league/icons/Olaf.webp"
+ },
+ "pc_orianna": {
+  "asset": "Orianna",
+  "name": "奥莉安娜",
+  "title": "发条魔灵",
+  "reference_skill": "指令：冲击波",
+  "skill": "指令：冲击波",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 32,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Orianna-R.webp",
+  "portrait_icon": "res://assets/league/icons/Orianna.webp"
+ },
+ "pc_ornn": {
+  "asset": "Ornn",
+  "name": "奥恩",
+  "title": "山隐之焰",
+  "reference_skill": "熔铸之神的召唤",
+  "skill": "熔铸之神的召唤",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 41,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Ornn-R.webp",
+  "portrait_icon": "res://assets/league/icons/Ornn.webp"
+ },
+ "ovenhand": {
+  "asset": "Pantheon",
+  "name": "潘森",
+  "title": "不屈之枪",
+  "reference_skill": "大荒星陨",
+  "skill": "大荒星陨",
+  "short": "支援搬运和送餐",
+  "copy": "接下来 8 秒，正搬运成菜或送餐的员工移速提高 35%。",
+  "roles": [
+   "chef",
+   "waiter"
+  ],
+  "ability": "deliver",
+  "cooldown": 48,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Pantheon-R.webp",
+  "portrait_icon": "res://assets/league/icons/Pantheon.webp"
+ },
+ "pc_poppy": {
+  "asset": "Poppy",
+  "name": "波比",
+  "title": "圣锤之毅",
+  "reference_skill": "持卫的裁决",
+  "skill": "持卫的裁决",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 41,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Poppy-R.webp",
+  "portrait_icon": "res://assets/league/icons/Poppy.webp"
+ },
+ "pc_pyke": {
+  "asset": "Pyke",
+  "name": "派克",
+  "title": "血港鬼影",
+  "reference_skill": "涌泉之恨",
+  "skill": "涌泉之恨",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 29,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Pyke-R.webp",
+  "portrait_icon": "res://assets/league/icons/Pyke.webp"
+ },
+ "pc_qiyana": {
+  "asset": "Qiyana",
+  "name": "奇亚娜",
+  "title": "元素女皇",
+  "reference_skill": "惊才绝景",
+  "skill": "惊才绝景",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Qiyana-R.webp",
+  "portrait_icon": "res://assets/league/icons/Qiyana.webp"
+ },
+ "pc_quinn": {
+  "asset": "Quinn",
+  "name": "奎因",
+  "title": "德玛西亚之翼",
+  "reference_skill": "深入敌后",
+  "skill": "深入敌后",
+  "short": "支援搬运和送餐",
+  "copy": "接下来 8 秒，正搬运成菜或送餐的员工移速提高 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "deliver",
+  "cooldown": 24,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Quinn-R.webp",
+  "portrait_icon": "res://assets/league/icons/Quinn.webp"
+ },
+ "pc_rakan": {
+  "asset": "Rakan",
+  "name": "洛",
+  "title": "幻翎",
+  "reference_skill": "惊鸿过隙",
+  "skill": "惊鸿过隙",
+  "short": "支援搬运和送餐",
+  "copy": "接下来 8 秒，正搬运成菜或送餐的员工移速提高 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "deliver",
+  "cooldown": 38,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Rakan-R.webp",
+  "portrait_icon": "res://assets/league/icons/Rakan.webp"
+ },
+ "pc_rammus": {
+  "asset": "Rammus",
+  "name": "拉莫斯",
+  "title": "披甲龙龟",
+  "reference_skill": "冲天猛撞",
+  "skill": "冲天猛撞",
+  "short": "支援搬运和送餐",
+  "copy": "接下来 8 秒，正搬运成菜或送餐的员工移速提高 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "deliver",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Rammus-R.webp",
+  "portrait_icon": "res://assets/league/icons/Rammus.webp"
+ },
+ "pc_reksai": {
+  "asset": "RekSai",
+  "name": "雷克塞",
+  "title": "虚空遁地兽",
+  "reference_skill": "虚空猛冲",
+  "skill": "虚空猛冲",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/RekSai-R.webp",
+  "portrait_icon": "res://assets/league/icons/RekSai.webp"
+ },
+ "pc_rell": {
+  "asset": "Rell",
+  "name": "芮尔",
+  "title": "镕铁少女",
+  "reference_skill": "极涌",
+  "skill": "极涌",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Rell-R.webp",
+  "portrait_icon": "res://assets/league/icons/Rell.webp"
+ },
+ "pc_renata": {
+  "asset": "Renata",
+  "name": "烈娜塔 · 戈拉斯克",
+  "title": "炼金男爵",
+  "reference_skill": "恶意收购",
+  "skill": "恶意收购",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 44,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Renata-R.webp",
+  "portrait_icon": "res://assets/league/icons/Renata.webp"
+ },
+ "pc_renekton": {
+  "asset": "Renekton",
+  "name": "雷克顿",
+  "title": "荒漠屠夫",
+  "reference_skill": "终极统治",
+  "skill": "终极统治",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Renekton-R.webp",
+  "portrait_icon": "res://assets/league/icons/Renekton.webp"
+ },
+ "pc_rengar": {
+  "asset": "Rengar",
+  "name": "雷恩加尔",
+  "title": "傲之追猎者",
+  "reference_skill": "狩猎律动",
+  "skill": "狩猎律动",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 29,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Rengar-R.webp",
+  "portrait_icon": "res://assets/league/icons/Rengar.webp"
+ },
+ "pc_riven": {
+  "asset": "Riven",
+  "name": "锐雯",
+  "title": "放逐之刃",
+  "reference_skill": "放逐之锋",
+  "skill": "放逐之锋",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Riven-R.webp",
+  "portrait_icon": "res://assets/league/icons/Riven.webp"
+ },
+ "pc_rumble": {
+  "asset": "Rumble",
+  "name": "兰博",
+  "title": "机械公敌",
+  "reference_skill": "恒温灼烧",
+  "skill": "恒温灼烧",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 38,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Rumble-R.webp",
+  "portrait_icon": "res://assets/league/icons/Rumble.webp"
+ },
+ "pc_ryze": {
+  "asset": "Ryze",
+  "name": "瑞兹",
+  "title": "符文法师",
+  "reference_skill": "曲境折跃",
+  "skill": "曲境折跃",
+  "short": "支援搬运和送餐",
+  "copy": "接下来 8 秒，正搬运成菜或送餐的员工移速提高 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "deliver",
+  "cooldown": 48,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Ryze-R.webp",
+  "portrait_icon": "res://assets/league/icons/Ryze.webp"
+ },
+ "pc_samira": {
+  "asset": "Samira",
+  "name": "莎弥拉",
+  "title": "沙漠玫瑰",
+  "reference_skill": "炼狱扳机",
+  "skill": "炼狱扳机",
+  "short": "加快完餐腾桌",
+  "copy": "最多三位已用餐客人的剩余用餐时间缩短 25%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "host",
+  "cooldown": 24,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Samira-R.webp",
+  "portrait_icon": "res://assets/league/icons/Samira.webp"
+ },
+ "pc_sejuani": {
+  "asset": "Sejuani",
+  "name": "瑟庄妮",
+  "title": "北地之怒",
+  "reference_skill": "极冰寒狱",
+  "skill": "极冰寒狱",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Sejuani-R.webp",
+  "portrait_icon": "res://assets/league/icons/Sejuani.webp"
+ },
+ "pc_senna": {
+  "asset": "Senna",
+  "name": "赛娜",
+  "title": "涤魂圣枪",
+  "reference_skill": "暗影燎原",
+  "skill": "暗影燎原",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 41,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Senna-R.webp",
+  "portrait_icon": "res://assets/league/icons/Senna.webp"
+ },
+ "pc_seraphine": {
+  "asset": "Seraphine",
+  "name": "萨勒芬妮",
+  "title": "星籁歌姬",
+  "reference_skill": "炫音返场",
+  "skill": "炫音返场",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 46,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Seraphine-R.webp",
+  "portrait_icon": "res://assets/league/icons/Seraphine.webp"
+ },
+ "pc_sett": {
+  "asset": "Sett",
+  "name": "瑟提",
+  "title": "腕豪",
+  "reference_skill": "叹为观止",
+  "skill": "叹为观止",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Sett-R.webp",
+  "portrait_icon": "res://assets/league/icons/Sett.webp"
+ },
+ "pc_shaco": {
+  "asset": "Shaco",
+  "name": "萨科",
+  "title": "恶魔小丑",
+  "reference_skill": "幻像",
+  "skill": "幻像",
+  "short": "加快完餐腾桌",
+  "copy": "最多三位已用餐客人的剩余用餐时间缩短 25%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "host",
+  "cooldown": 29,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Shaco-R.webp",
+  "portrait_icon": "res://assets/league/icons/Shaco.webp"
+ },
+ "pc_shen": {
+  "asset": "Shen",
+  "name": "慎",
+  "title": "暮光之眼",
+  "reference_skill": "秘奥义！慈悲度魂落",
+  "skill": "秘奥义！慈悲度魂落",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 48,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Shen-R.webp",
+  "portrait_icon": "res://assets/league/icons/Shen.webp"
+ },
+ "pc_shyvana": {
+  "asset": "Shyvana",
+  "name": "希瓦娜",
+  "title": "龙血武姬",
+  "reference_skill": "魔龙降世",
+  "skill": "魔龙降世",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 24,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Shyvana-R.webp",
+  "portrait_icon": "res://assets/league/icons/Shyvana.webp"
+ },
+ "pc_singed": {
+  "asset": "Singed",
+  "name": "辛吉德",
+  "title": "炼金术士",
+  "reference_skill": "疯狂药剂",
+  "skill": "疯狂药剂",
+  "short": "加快完餐腾桌",
+  "copy": "最多三位已用餐客人的剩余用餐时间缩短 25%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "host",
+  "cooldown": 29,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Singed-R.webp",
+  "portrait_icon": "res://assets/league/icons/Singed.webp"
+ },
+ "pc_sion": {
+  "asset": "Sion",
+  "name": "赛恩",
+  "title": "亡灵战神",
+  "reference_skill": "蛮横冲撞",
+  "skill": "蛮横冲撞",
+  "short": "支援搬运和送餐",
+  "copy": "接下来 8 秒，正搬运成菜或送餐的员工移速提高 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "deliver",
+  "cooldown": 41,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Sion-R.webp",
+  "portrait_icon": "res://assets/league/icons/Sion.webp"
+ },
+ "ferrier": {
+  "asset": "Sivir",
+  "name": "希维尔",
+  "title": "战争女神",
+  "reference_skill": "狩猎",
+  "skill": "狩猎",
+  "short": "出餐口配送加速",
+  "copy": "出餐口开启 8 秒加速区，途经员工移速提高 50%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "rush",
+  "cooldown": 28,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Sivir-R.webp",
+  "portrait_icon": "res://assets/league/icons/Sivir.webp"
+ },
+ "pc_skarner": {
+  "asset": "Skarner",
+  "name": "斯卡纳",
+  "title": "上古领主",
+  "reference_skill": "毒刺贯体",
+  "skill": "毒刺贯体",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Skarner-R.webp",
+  "portrait_icon": "res://assets/league/icons/Skarner.webp"
+ },
+ "pc_smolder": {
+  "asset": "Smolder",
+  "name": "斯莫德",
+  "title": "炽炎雏龙",
+  "reference_skill": "妈----！",
+  "skill": "妈----！",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Smolder-R.webp",
+  "portrait_icon": "res://assets/league/icons/Smolder.webp"
+ },
+ "pc_sona": {
+  "asset": "Sona",
+  "name": "娑娜",
+  "title": "琴瑟仙女",
+  "reference_skill": "狂舞终乐章",
+  "skill": "狂舞终乐章",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 41,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Sona-R.webp",
+  "portrait_icon": "res://assets/league/icons/Sona.webp"
+ },
+ "pc_soraka": {
+  "asset": "Soraka",
+  "name": "索拉卡",
+  "title": "众星之子",
+  "reference_skill": "祈愿",
+  "skill": "祈愿",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 44,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Soraka-R.webp",
+  "portrait_icon": "res://assets/league/icons/Soraka.webp"
+ },
+ "pc_swain": {
+  "asset": "Swain",
+  "name": "斯维因",
+  "title": "诺克萨斯统领",
+  "reference_skill": "恶魔升华",
+  "skill": "恶魔升华",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Swain-R.webp",
+  "portrait_icon": "res://assets/league/icons/Swain.webp"
+ },
+ "pc_sylas": {
+  "asset": "Sylas",
+  "name": "塞拉斯",
+  "title": "解脱者",
+  "reference_skill": "其人之道",
+  "skill": "其人之道",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 24,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Sylas-R.webp",
+  "portrait_icon": "res://assets/league/icons/Sylas.webp"
+ },
+ "pc_syndra": {
+  "asset": "Syndra",
+  "name": "辛德拉",
+  "title": "暗黑元首",
+  "reference_skill": "能量倾泻",
+  "skill": "能量倾泻",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Syndra-R.webp",
+  "portrait_icon": "res://assets/league/icons/Syndra.webp"
+ },
+ "pc_tahmkench": {
+  "asset": "TahmKench",
+  "name": "塔姆",
+  "title": "河流之王",
+  "reference_skill": "大快朵颐",
+  "skill": "大快朵颐",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "chef",
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 24,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/TahmKench-R.webp",
+  "portrait_icon": "res://assets/league/icons/TahmKench.webp"
+ },
+ "pc_taliyah": {
+  "asset": "Taliyah",
+  "name": "塔莉垭",
+  "title": "岩雀",
+  "reference_skill": "墙幔",
+  "skill": "墙幔",
+  "short": "支援搬运和送餐",
+  "copy": "接下来 8 秒，正搬运成菜或送餐的员工移速提高 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "deliver",
+  "cooldown": 48,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Taliyah-R.webp",
+  "portrait_icon": "res://assets/league/icons/Taliyah.webp"
+ },
+ "pc_talon": {
+  "asset": "Talon",
+  "name": "泰隆",
+  "title": "刀锋之影",
+  "reference_skill": "暗影突袭",
+  "skill": "暗影突袭",
+  "short": "支援搬运和送餐",
+  "copy": "接下来 8 秒，正搬运成菜或送餐的员工移速提高 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "deliver",
+  "cooldown": 29,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Talon-R.webp",
+  "portrait_icon": "res://assets/league/icons/Talon.webp"
+ },
+ "pc_taric": {
+  "asset": "Taric",
+  "name": "塔里克",
+  "title": "瓦洛兰之盾",
+  "reference_skill": "宇宙之辉",
+  "skill": "宇宙之辉",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 48,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Taric-R.webp",
+  "portrait_icon": "res://assets/league/icons/Taric.webp"
+ },
+ "pc_teemo": {
+  "asset": "Teemo",
+  "name": "提莫",
+  "title": "迅捷斥候",
+  "reference_skill": "种蘑菇",
+  "skill": "种蘑菇",
+  "short": "加快完餐腾桌",
+  "copy": "最多三位已用餐客人的剩余用餐时间缩短 25%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "host",
+  "cooldown": 24,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Teemo-R.webp",
+  "portrait_icon": "res://assets/league/icons/Teemo.webp"
+ },
+ "pc_thresh": {
+  "asset": "Thresh",
+  "name": "锤石",
+  "title": "魂锁典狱长",
+  "reference_skill": "幽冥监牢",
+  "skill": "幽冥监牢",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Thresh-R.webp",
+  "portrait_icon": "res://assets/league/icons/Thresh.webp"
+ },
+ "pc_tristana": {
+  "asset": "Tristana",
+  "name": "崔丝塔娜",
+  "title": "麦林炮手",
+  "reference_skill": "毁灭射击",
+  "skill": "毁灭射击",
+  "short": "支援搬运和送餐",
+  "copy": "接下来 8 秒，正搬运成菜或送餐的员工移速提高 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "deliver",
+  "cooldown": 29,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Tristana-R.webp",
+  "portrait_icon": "res://assets/league/icons/Tristana.webp"
+ },
+ "pc_trundle": {
+  "asset": "Trundle",
+  "name": "特朗德尔",
+  "title": "巨魔之王",
+  "reference_skill": "强权至上",
+  "skill": "强权至上",
+  "short": "加快完餐腾桌",
+  "copy": "最多三位已用餐客人的剩余用餐时间缩短 25%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "host",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Trundle-R.webp",
+  "portrait_icon": "res://assets/league/icons/Trundle.webp"
+ },
+ "pc_tryndamere": {
+  "asset": "Tryndamere",
+  "name": "泰达米尔",
+  "title": "蛮族之王",
+  "reference_skill": "无尽怒火",
+  "skill": "无尽怒火",
+  "short": "加快完餐腾桌",
+  "copy": "最多三位已用餐客人的剩余用餐时间缩短 25%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "host",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Tryndamere-R.webp",
+  "portrait_icon": "res://assets/league/icons/Tryndamere.webp"
+ },
+ "pc_twistedfate": {
+  "asset": "TwistedFate",
+  "name": "崔斯特",
+  "title": "卡牌大师",
+  "reference_skill": "命运",
+  "skill": "命运",
+  "short": "支援搬运和送餐",
+  "copy": "接下来 8 秒，正搬运成菜或送餐的员工移速提高 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "deliver",
+  "cooldown": 48,
+  "icon": "move",
+  "badge": "res://assets/league/icons/TwistedFate-R.webp",
+  "portrait_icon": "res://assets/league/icons/TwistedFate.webp"
+ },
+ "pc_twitch": {
+  "asset": "Twitch",
+  "name": "图奇",
+  "title": "瘟疫之源",
+  "reference_skill": "火力全开",
+  "skill": "火力全开",
+  "short": "支援搬运和送餐",
+  "copy": "接下来 8 秒，正搬运成菜或送餐的员工移速提高 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "deliver",
+  "cooldown": 26,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Twitch-R.webp",
+  "portrait_icon": "res://assets/league/icons/Twitch.webp"
+ },
+ "pc_udyr": {
+  "asset": "Udyr",
+  "name": "乌迪尔",
+  "title": "兽灵行者",
+  "reference_skill": "极凌飓风",
+  "skill": "极凌飓风",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef",
+   "waiter"
+  ],
+  "ability": "heat",
+  "cooldown": 24,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Udyr-R.webp",
+  "portrait_icon": "res://assets/league/icons/Udyr.webp"
+ },
+ "pc_urgot": {
+  "asset": "Urgot",
+  "name": "厄加特",
+  "title": "无畏战车",
+  "reference_skill": "超越死亡的恐惧",
+  "skill": "超越死亡的恐惧",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 29,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Urgot-R.webp",
+  "portrait_icon": "res://assets/league/icons/Urgot.webp"
+ },
+ "pc_varus": {
+  "asset": "Varus",
+  "name": "韦鲁斯",
+  "title": "惩戒之箭",
+  "reference_skill": "腐败锁链",
+  "skill": "腐败锁链",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 29,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Varus-R.webp",
+  "portrait_icon": "res://assets/league/icons/Varus.webp"
+ },
+ "pc_vayne": {
+  "asset": "Vayne",
+  "name": "薇恩",
+  "title": "暗夜猎手",
+  "reference_skill": "终极时刻",
+  "skill": "终极时刻",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 29,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Vayne-R.webp",
+  "portrait_icon": "res://assets/league/icons/Vayne.webp"
+ },
+ "pc_veigar": {
+  "asset": "Veigar",
+  "name": "维迦",
+  "title": "邪恶小法师",
+  "reference_skill": "能量爆裂",
+  "skill": "能量爆裂",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Veigar-R.webp",
+  "portrait_icon": "res://assets/league/icons/Veigar.webp"
+ },
+ "pc_velkoz": {
+  "asset": "Velkoz",
+  "name": "维克兹",
+  "title": "虚空之眼",
+  "reference_skill": "生命形态瓦解射线",
+  "skill": "生命形态瓦解射线",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 29,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Velkoz-R.webp",
+  "portrait_icon": "res://assets/league/icons/Velkoz.webp"
+ },
+ "pc_vex": {
+  "asset": "Vex",
+  "name": "薇古丝",
+  "title": "愁云使者",
+  "reference_skill": "愁煞",
+  "skill": "愁煞",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 41,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Vex-R.webp",
+  "portrait_icon": "res://assets/league/icons/Vex.webp"
+ },
+ "pc_vi": {
+  "asset": "Vi",
+  "name": "蔚",
+  "title": "皮城执法官",
+  "reference_skill": "天霸横空烈轰",
+  "skill": "天霸横空烈轰",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 41,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Vi-R.webp",
+  "portrait_icon": "res://assets/league/icons/Vi.webp"
+ },
+ "pc_viego": {
+  "asset": "Viego",
+  "name": "佛耶戈",
+  "title": "破败之王",
+  "reference_skill": "痛贯天灵",
+  "skill": "痛贯天灵",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Viego-R.webp",
+  "portrait_icon": "res://assets/league/icons/Viego.webp"
+ },
+ "pc_viktor": {
+  "asset": "Viktor",
+  "name": "维克托",
+  "title": "奥术先驱",
+  "reference_skill": "奥术风暴",
+  "skill": "奥术风暴",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Viktor-R.webp",
+  "portrait_icon": "res://assets/league/icons/Viktor.webp"
+ },
+ "pc_vladimir": {
+  "asset": "Vladimir",
+  "name": "弗拉基米尔",
+  "title": "猩红收割者",
+  "reference_skill": "血之瘟疫",
+  "skill": "血之瘟疫",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Vladimir-R.webp",
+  "portrait_icon": "res://assets/league/icons/Vladimir.webp"
+ },
+ "pc_volibear": {
+  "asset": "Volibear",
+  "name": "沃利贝尔",
+  "title": "不灭狂雷",
+  "reference_skill": "天声震落",
+  "skill": "天声震落",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 46,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Volibear-R.webp",
+  "portrait_icon": "res://assets/league/icons/Volibear.webp"
+ },
+ "pc_warwick": {
+  "asset": "Warwick",
+  "name": "沃里克",
+  "title": "祖安怒兽",
+  "reference_skill": "无尽束缚",
+  "skill": "无尽束缚",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 32,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Warwick-R.webp",
+  "portrait_icon": "res://assets/league/icons/Warwick.webp"
+ },
+ "pc_xayah": {
+  "asset": "Xayah",
+  "name": "霞",
+  "title": "逆羽",
+  "reference_skill": "暴风羽刃",
+  "skill": "暴风羽刃",
+  "short": "支援搬运和送餐",
+  "copy": "接下来 8 秒，正搬运成菜或送餐的员工移速提高 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "deliver",
+  "cooldown": 41,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Xayah-R.webp",
+  "portrait_icon": "res://assets/league/icons/Xayah.webp"
+ },
+ "pc_xerath": {
+  "asset": "Xerath",
+  "name": "泽拉斯",
+  "title": "远古巫灵",
+  "reference_skill": "奥术仪式",
+  "skill": "奥术仪式",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 38,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Xerath-R.webp",
+  "portrait_icon": "res://assets/league/icons/Xerath.webp"
+ },
+ "pc_xinzhao": {
+  "asset": "XinZhao",
+  "name": "赵信",
+  "title": "德邦总管",
+  "reference_skill": "新月护卫",
+  "skill": "新月护卫",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/XinZhao-R.webp",
+  "portrait_icon": "res://assets/league/icons/XinZhao.webp"
+ },
+ "pc_yasuo": {
+  "asset": "Yasuo",
+  "name": "亚索",
+  "title": "疾风剑豪",
+  "reference_skill": "狂风绝息斩",
+  "skill": "狂风绝息斩",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 24,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Yasuo-R.webp",
+  "portrait_icon": "res://assets/league/icons/Yasuo.webp"
+ },
+ "pc_yone": {
+  "asset": "Yone",
+  "name": "永恩",
+  "title": "封魔剑魂",
+  "reference_skill": "封尘绝念斩",
+  "skill": "封尘绝念斩",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Yone-R.webp",
+  "portrait_icon": "res://assets/league/icons/Yone.webp"
+ },
+ "pc_yorick": {
+  "asset": "Yorick",
+  "name": "约里克",
+  "title": "牧魂人",
+  "reference_skill": "海屿悼词",
+  "skill": "海屿悼词",
+  "short": "加快完餐腾桌",
+  "copy": "最多三位已用餐客人的剩余用餐时间缩短 25%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "host",
+  "cooldown": 46,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Yorick-R.webp",
+  "portrait_icon": "res://assets/league/icons/Yorick.webp"
+ },
+ "pc_yunara": {
+  "asset": "Yunara",
+  "name": "芸阿娜",
+  "title": "不破之誓",
+  "reference_skill": "定圣诀",
+  "skill": "定圣诀",
+  "short": "支援搬运和送餐",
+  "copy": "接下来 8 秒，正搬运成菜或送餐的员工移速提高 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "deliver",
+  "cooldown": 29,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Yunara-R.webp",
+  "portrait_icon": "res://assets/league/icons/Yunara.webp"
+ },
+ "pc_yuumi": {
+  "asset": "Yuumi",
+  "name": "悠米",
+  "title": "魔法猫咪",
+  "reference_skill": "魔典终章",
+  "skill": "魔典终章",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Yuumi-R.webp",
+  "portrait_icon": "res://assets/league/icons/Yuumi.webp"
+ },
+ "pc_zaahen": {
+  "asset": "Zaahen",
+  "name": "亚恒",
+  "title": "不落魔锋",
+  "reference_skill": "大赦",
+  "skill": "大赦",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 32,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Zaahen-R.webp",
+  "portrait_icon": "res://assets/league/icons/Zaahen.webp"
+ },
+ "pc_zac": {
+  "asset": "Zac",
+  "name": "扎克",
+  "title": "生化魔人",
+  "reference_skill": "动感弹球",
+  "skill": "动感弹球",
+  "short": "加快完餐腾桌",
+  "copy": "最多三位已用餐客人的剩余用餐时间缩短 25%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "host",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Zac-R.webp",
+  "portrait_icon": "res://assets/league/icons/Zac.webp"
+ },
+ "pc_zed": {
+  "asset": "Zed",
+  "name": "劫",
+  "title": "影流之主",
+  "reference_skill": "禁奥义！瞬狱影杀阵",
+  "skill": "禁奥义！瞬狱影杀阵",
+  "short": "催熟最早开火的锅",
+  "copy": "为最早开火的一口锅缩短剩余烹饪时间的 45%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "finish",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Zed-R.webp",
+  "portrait_icon": "res://assets/league/icons/Zed.webp"
+ },
+ "pc_zeri": {
+  "asset": "Zeri",
+  "name": "泽丽",
+  "title": "祖安花火",
+  "reference_skill": "超限爆闪",
+  "skill": "超限爆闪",
+  "short": "支援搬运和送餐",
+  "copy": "接下来 8 秒，正搬运成菜或送餐的员工移速提高 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "deliver",
+  "cooldown": 24,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Zeri-R.webp",
+  "portrait_icon": "res://assets/league/icons/Zeri.webp"
+ },
+ "pc_ziggs": {
+  "asset": "Ziggs",
+  "name": "吉格斯",
+  "title": "爆破鬼才",
+  "reference_skill": "科学的地狱火炮",
+  "skill": "科学的地狱火炮",
+  "short": "短时加快炉火",
+  "copy": "接下来 8 秒新开火的锅，烹饪用时减少 25%。",
+  "roles": [
+   "chef"
+  ],
+  "ability": "heat",
+  "cooldown": 35,
+  "icon": "stove",
+  "badge": "res://assets/league/icons/Ziggs-R.webp",
+  "portrait_icon": "res://assets/league/icons/Ziggs.webp"
+ },
+ "pc_zilean": {
+  "asset": "Zilean",
+  "name": "基兰",
+  "title": "时光守护者",
+  "reference_skill": "时光倒流",
+  "skill": "时光倒流",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 35,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Zilean-R.webp",
+  "portrait_icon": "res://assets/league/icons/Zilean.webp"
+ },
+ "pc_zoe": {
+  "asset": "Zoe",
+  "name": "佐伊",
+  "title": "暮光星灵",
+  "reference_skill": "折返跃迁",
+  "skill": "折返跃迁",
+  "short": "加快点单和传单",
+  "copy": "接下来 8 秒开始的点单和交单，用时减少 35%。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "serve",
+  "cooldown": 24,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Zoe-R.webp",
+  "portrait_icon": "res://assets/league/icons/Zoe.webp"
+ },
+ "pc_zyra": {
+  "asset": "Zyra",
+  "name": "婕拉",
+  "title": "荆棘之兴",
+  "reference_skill": "绞杀之藤",
+  "skill": "绞杀之藤",
+  "short": "安抚久等客桌",
+  "copy": "为等点单或等餐最久的三位客人各延长 6 秒耐心。",
+  "roles": [
+   "waiter"
+  ],
+  "ability": "calm",
+  "cooldown": 32,
+  "icon": "move",
+  "badge": "res://assets/league/icons/Zyra-R.webp",
+  "portrait_icon": "res://assets/league/icons/Zyra.webp"
+ }
+}

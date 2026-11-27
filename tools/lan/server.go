@@ -2,6 +2,7 @@
 package main
 
 import (
+	"compress/gzip"
 	"crypto/sha256"
 	"crypto/tls"
 	"flag"
@@ -71,8 +72,71 @@ func sameHost(port int, id string) bool {
 	return err == nil && response.StatusCode == http.StatusOK && string(data) == id
 }
 
+// Compress large complete transfers as they are read. A fresh or rebuilt site
+// can be served immediately without a second copy of its game data on disk.
+func acceptsGzip(header string) bool {
+	wildcard := false
+	for _, token := range strings.Split(header, ",") {
+		fields := strings.Split(token, ";")
+		coding := strings.ToLower(strings.TrimSpace(fields[0]))
+		if coding != "gzip" && coding != "*" {
+			continue
+		}
+		quality := 1.0
+		for _, param := range fields[1:] {
+			key, value, found := strings.Cut(param, "=")
+			if found && strings.EqualFold(strings.TrimSpace(key), "q") {
+				quality, _ = strconv.ParseFloat(strings.TrimSpace(value), 64)
+			}
+		}
+		allowed := quality > 0 && quality <= 1
+		if coding == "gzip" {
+			return allowed
+		}
+		wildcard = allowed
+	}
+	return wildcard
+}
+
+type gzipResponse struct {
+	http.ResponseWriter
+	stream *gzip.Writer
+}
+
+func (w *gzipResponse) WriteHeader(code int) {
+	if code == http.StatusOK {
+		w.Header().Del("Content-Length")
+		w.Header().Del("Accept-Ranges")
+	} else if code != http.StatusNotModified {
+		w.Header().Del("Content-Encoding")
+	}
+	w.ResponseWriter.WriteHeader(code)
+}
+
+func (w *gzipResponse) Write(data []byte) (int, error) {
+	if w.Header().Get("Content-Encoding") != "gzip" {
+		return w.ResponseWriter.Write(data)
+	}
+	if w.stream == nil {
+		w.stream, _ = gzip.NewWriterLevel(w.ResponseWriter, gzip.BestSpeed)
+	}
+	return w.stream.Write(data)
+}
+
+func validHeroID(id string) bool {
+	if len(id) == 0 || len(id) > 32 {
+		return false
+	}
+	for _, r := range id {
+		if !(r >= 'A' && r <= 'Z' || r >= 'a' && r <= 'z' || r >= '0' && r <= '9') {
+			return false
+		}
+	}
+	return true
+}
+
 func serveGame(site, id string) http.Handler {
-	types := map[string]string{".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".wasm": "application/wasm", ".pck": "application/octet-stream", ".png": "image/png", ".ico": "image/x-icon"}
+	types := map[string]string{".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".wasm": "application/wasm", ".pck": "application/octet-stream", ".png": "image/png", ".ico": "image/x-icon", ".webp": "image/webp"}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			w.Header().Set("Allow", "GET, HEAD")
@@ -89,7 +153,9 @@ func serveGame(site, id string) http.Handler {
 			name = "index.html"
 		}
 		mime, supported := types[filepath.Ext(name)]
-		if !supported || strings.ContainsAny(name, "/\\:") || !(strings.HasPrefix(name, "index.") || name == "favicon.ico") {
+		hero := strings.Split(name, "/")
+		heroAsset := len(hero) == 3 && hero[0] == "champion-art" && validHeroID(hero[1]) && (hero[2] == "atlas.webp" || hero[2] == "normal.webp" || hero[2] == "portrait.webp")
+		if !supported || (!heroAsset && (strings.ContainsAny(name, "/\\:") || !(strings.HasPrefix(name, "index.") || name == "favicon.ico"))) {
 			http.NotFound(w, r)
 			return
 		}
@@ -106,6 +172,18 @@ func serveGame(site, id string) http.Handler {
 		}
 		w.Header().Set("Content-Type", mime)
 		w.Header().Set("Cache-Control", "no-cache")
+		if name == "index.wasm" || name == "index.pck" || name == "index.js" {
+			w.Header().Set("Vary", "Accept-Encoding")
+			if r.Header.Get("Range") == "" && acceptsGzip(r.Header.Get("Accept-Encoding")) {
+				w.Header().Set("Content-Encoding", "gzip")
+				encoded := &gzipResponse{ResponseWriter: w}
+				http.ServeContent(encoded, r, name, info.ModTime(), file)
+				if encoded.stream != nil {
+					encoded.stream.Close()
+				}
+				return
+			}
+		}
 		http.ServeContent(w, r, name, info.ModTime(), file)
 	})
 }

@@ -1,5 +1,5 @@
 {
-  "description": "为角色种类设置 SpriteFrames .tres 路径；空字符串使用程序生成像素占位。动画状态由 ActorView 映射，不驱动游戏计时。",
+  "description": "角色与兵种共用已绘制的 SpriteFrames；客人按到店编号和岗位阵容选取外观。",
   "font": "",
   "chef": {
     "frames": "res://assets/crew/blue-melee.tres",
@@ -51,51 +51,6 @@
       "wave": "work",
       "eat": "work"
     }
-  },
-  "blogger": {
-    "frames": "",
-    "scale": 1.55,
-    "offset": [
-      0,
-      -6
-    ],
-    "animation_map": {}
-  },
-  "big_eater": {
-    "frames": "",
-    "scale": 1.55,
-    "offset": [
-      0,
-      -6
-    ],
-    "animation_map": {}
-  },
-  "freeloader": {
-    "frames": "",
-    "scale": 1.55,
-    "offset": [
-      0,
-      -6
-    ],
-    "animation_map": {}
-  },
-  "elder": {
-    "frames": "",
-    "scale": 1.55,
-    "offset": [
-      0,
-      -6
-    ],
-    "animation_map": {}
-  },
-  "thug": {
-    "frames": "",
-    "scale": 1.55,
-    "offset": [
-      0,
-      -6
-    ],
-    "animation_map": {}
   },
   "animations": [
     "idle",

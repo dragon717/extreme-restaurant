@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+[ext_resource type="Shader" path="res://scripts/visuals/dining_floor.gdshader" id="surface"]
+[ext_resource type="Texture2D" path="res://assets/materials/inn-oak.jpg" id="oak"]
+[ext_resource type="Texture2D" path="res://assets/materials/inn-oak-normal.png" id="relief"]
+[resource]
+shader = ExtResource("surface")
+shader_parameter/grain = ExtResource("oak")
+shader_parameter/relief = ExtResource("relief")

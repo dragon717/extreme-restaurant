@@ -26,6 +26,9 @@ signal inspect_requested(kind: String, id: String)
 signal selection_changed(facility_id: String)
 signal drag_started
 signal follow_changed(actor_id: String)
+signal return_to_door_requested
+
+var door_action: Button = preload("res://scenes/ui/return_to_door.tscn").instantiate()
 
 var chatter = GuestChatter.new()
 var guide_voice
@@ -45,6 +48,7 @@ var sim:
 		cancel_drag()
 		wall_preview.clear()
 		reset_scene_time()
+		stage_revision = -1
 		shadow_revision = -1
 		accessibility_revision = -1
 		trophy_placement_revision = -1
@@ -62,6 +66,7 @@ var wall_brush_rotation = 0
 var wall_axis_locked = false
 var camera_input_enabled = true
 var selected_id = ""
+var seat_border := Style.frame(Color.TRANSPARENT, Style.GOLD, 2, 5)
 var trophy_placement_id := ""
 var trophy_placement_revision := -1
 var trophy_cells := {}
@@ -112,6 +117,7 @@ var flight: Tween
 signal roof_view_changed(closed: bool)
 var inspect_roof := false
 var keep_cutaway := false
+var zoomed_to_door := false
 var roof_blend := 0.
 var entering_canyon := false
 var threshold_approach := false
@@ -145,6 +151,7 @@ var pressed_plot := ""
 var home_bounds := Rect2()
 var home_target := Rect2()
 var home_signature := 0
+var stage_revision := -1
 var shadow_revision = -1
 var shadow_layout_hash
 var lamp_positions: Array[Vector2] = []
@@ -195,6 +202,9 @@ func release_stage():
 	return stage
 
 func _ready() -> void:
+	add_child(door_action)
+	door_action.z_index = 102
+	door_action.pressed.connect(return_to_door_requested.emit)
 	font = Style.font()
 	light_mask = 2
 	if DisplayServer.get_name() != "headless":
@@ -498,6 +508,7 @@ func play_construction(id: String) -> void:
 	if district_3d == null: return
 	_sync_street_bounds()
 	district_3d.sync_layout(sim.layout, street, pressed_entity if drag_active else "")
+	stage_revision = sim.revision
 	district_3d.start_construction(id)
 
 func screen_point(cell: Vector2) -> Vector2:
@@ -643,11 +654,7 @@ func pan_camera(amount: Vector2) -> void:
 # One continuous scale from the whole river valley through the entry court
 # into the dining room. Wheel detents and trackpad gestures share this range.
 func _zoom_limit() -> float:
-	var size_in_cells := home_bounds.size if home_bounds.has_area() else Vector2(12,14)
-	var base: float = _home_unit() / zoom
-	# At least one dimension retains a strip of grounds at maximum magnification.
-	var limit := maxf(size.x / (size_in_cells.x + 10), camera_extent().y / (size_in_cells.y + 9)) / base
-	return clampf(limit, 1.0, 1.8)
+	return _roof_zoom_limit() * 2.5
 
 func _roof_zoom_limit() -> float:
 	var dims := home_bounds.size if home_bounds.has_area() else Vector2(12,14)
@@ -671,26 +678,24 @@ func _apply_scale(point: Vector2, level: float) -> void:
 	var wide := minf(.99, _wide_unit() / base)
 	if not keep_cutaway and not inspect_roof and (overview_mix > .65 or level >= _roof_zoom_limit()-.001):
 		set_roof_view(true,false)
-	level = clampf(level,wide,_roof_zoom_limit() if inspect_roof else _zoom_limit())
+	level = clampf(level, wide, _zoom_limit())
 	var before := (point - _origin()) / _unit() - Vector2(.5,.5)
 	var was_near := overview_mix <= .001
 	zoom = maxf(1.0, level)
 	overview_mix = clampf(log(minf(1.,level)) / log(wide),0,1)
 	overview = overview_mix > .93
-	if was_near and overview_mix <= .001 and not inspect_roof:
+	if was_near and overview_mix <= .001:
 		camera_pan += point - screen_point(before)
 	elif overview_mix > .995:
 		camera_pan = Vector2.ZERO
+	zoomed_to_door = overview_mix <= .005 and zoom >= _roof_zoom_limit()-.001
+	_sync_door_action()
 
-func _push_through_roof(factor: float) -> bool:
-	if factor <= 1. or not inspect_roof or overview_mix > .005: return false
-	if _camera_scale() < _roof_zoom_limit()-.015: return false
-	visit_threshold()
-	return true
+func _sync_door_action() -> void:
+	door_action.visible = zoomed_to_door and camera_input_enabled and not entering_canyon and not feature_active and not guide_camera_active and follow_actor_id.is_empty()
 
 func zoom_at(point: Vector2, factor: float) -> void:
 	if not camera_input_enabled or entering_canyon or feature_active or factor <= 0: return
-	if _push_through_roof(factor): return
 	_manual_camera()
 	if flight != null: flight.kill()
 	scroll_target = -1
@@ -698,12 +703,11 @@ func zoom_at(point: Vector2, factor: float) -> void:
 
 func _wheel_zoom(point: Vector2, factor: float) -> void:
 	if not camera_input_enabled or entering_canyon or feature_active: return
-	if _push_through_roof(factor): return
 	_manual_camera()
 	if flight != null: flight.kill()
 	var base: float = _home_unit() / zoom
 	var start := _camera_scale() if scroll_target < 0 else scroll_target
-	scroll_target = clampf(start * factor,minf(.99,_wide_unit()/base),_roof_zoom_limit() if inspect_roof or not keep_cutaway else _zoom_limit())
+	scroll_target = clampf(start * factor,minf(.99,_wide_unit()/base),_zoom_limit())
 	scroll_anchor = point
 
 func _advance_scroll(delta: float) -> void:
@@ -715,12 +719,16 @@ func _advance_scroll(delta: float) -> void:
 	_apply_scale(scroll_anchor,next)
 
 func _fly(amount: float, duration: float) -> void:
+	zoomed_to_door = false
+	door_action.hide()
 	scroll_target = -1
 	if flight != null: flight.kill()
 	flight = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	flight.tween_property(self, "overview_mix", amount, duration)
 
 func _door_flight() -> void:
+	zoomed_to_door = false
+	door_action.hide()
 	if flight != null: flight.kill()
 	_manual_camera()
 	cancel_placement()
@@ -765,6 +773,8 @@ func visit_threshold() -> void:
 
 func focus_restaurant() -> void:
 	if entering_canyon: return
+	zoomed_to_door = false
+	door_action.hide()
 	set_roof_view(false,false)
 	scroll_target = -1
 	_manual_camera()
@@ -854,6 +864,7 @@ func _sync_plot_buttons() -> void:
 		var marker = plot_buttons[id]
 		var button: Button = marker.button
 		if id != next_plot or not show_preview:
+			if marker.ready == 0: continue
 			button.hide()
 			button.disabled = true
 			button.mouse_filter = MOUSE_FILTER_IGNORE
@@ -977,11 +988,13 @@ func _process(delta: float) -> void:
 	_advance_scene_time(delta)
 	_advance_weather(delta)
 	if district_3d != null:
-		district_3d.sync_layout(sim.layout, street, pressed_entity if drag_active else "")
+		var hidden_fixture: String = pressed_entity if drag_active else ""
+		if stage_revision != sim.revision or district_3d.dragged_fixture != hidden_fixture:
+			district_3d.sync_layout(sim.layout, street, hidden_fixture)
+			stage_revision = sim.revision
 		var closed: bool = inspect_roof and not feature_active
-		if closed and overview_mix < .03:
+		if closed and overview_mix < .03 and zoom < _roof_zoom_limit()-.015:
 			var ease := 1.0-exp(-9.0*delta)
-			zoom = lerpf(zoom,minf(zoom,_roof_zoom_limit()),ease)
 			var center := home_bounds.get_center() - Vector2(1.4,.35)
 			var envelope := home_bounds.grow(1.8).merge(district_3d.house_bounds)
 			var desired := (center-envelope.get_center()) * _home_unit() + Vector2(0,size.y*.025)
@@ -1005,6 +1018,7 @@ func _process(delta: float) -> void:
 	street.advance(delta, sim.paused)
 	street_activity.queue_redraw()
 	_sync_plot_buttons()
+	_sync_door_action()
 	signs.visible = overview and overview_mix > .94 and camera_input_enabled
 	if signs.visible: signs.project(_origin(),_unit())
 	_sync_actors()
@@ -1060,7 +1074,7 @@ func _gui_input(event: InputEvent) -> void:
 
 func _primary_pointer(point: Vector2, pressed: bool) -> void:
 	if overview_mix > .65 or inspect_roof:
-		if pressed and district_3d != null and district_3d.house_bounds.has_point((point-_origin())/_unit()):
+		if pressed and not door_action.visible and district_3d != null and district_3d.house_bounds.has_point((point-_origin())/_unit()):
 			visit_threshold()
 		return
 	var cell = cell_at(point)
@@ -1322,16 +1336,19 @@ func _street_approach_progress(arrival_tick: int, visual_tick: float) -> float:
 # Simulation ownership stays on the logical cell. Display bodies in the free
 # portion of that cell at shared counters, keeping a small disc off furniture.
 func _floor_room(at: Vector2,radius: float) -> bool:
-	for dx in [-radius,radius]:
-		for dy in [-radius,radius]:
-			if street.solids.has(Vector2i((at+Vector2(dx,dy)).round())): return false
-	return true
+	var low := Vector2i((at - Vector2.ONE * radius).round())
+	var high := Vector2i((at + Vector2.ONE * radius).round())
+	if street.solids.has(low): return false
+	if low == high: return true
+	return not (street.solids.has(high) or street.solids.has(Vector2i(low.x, high.y)) or street.solids.has(Vector2i(high.x, low.y)))
 
 func _space_staff(actor,cell: Vector2) -> Vector2:
 	var key:=Vector2i(cell.floor())
 	var near: Array=[]
 	for x in range(-1,2):
-		for y in range(-1,2): near.append_array(nearby_feet.get(key+Vector2i(x,y),[]))
+		for y in range(-1,2):
+			var bucket = nearby_feet.get(key + Vector2i(x,y))
+			if bucket != null: near.append_array(bucket)
 	var old: Vector2=actor.get_meta("spacing",Vector2.ZERO)
 	var best:=cell
 	var metric:=-INF
@@ -1342,12 +1359,14 @@ func _space_staff(actor,cell: Vector2) -> Vector2:
 	for offset in offsets:
 		var p:=cell+offset
 		if not _floor_room(p,.17):continue
-		var clearance:=.48
-		for other: Vector2 in near:clearance=minf(clearance,((p-other)*Vector2(1.,Plan.DEPTH)).length())
-		var score:=clearance-.065*old.distance_to(offset)-.035*offset.length()
+		var clearance_sq := .48 * .48
+		for other: Vector2 in near:
+			clearance_sq = minf(clearance_sq, ((p-other)*Vector2(1.,Plan.DEPTH)).length_squared())
+		var score:=sqrt(clearance_sq)-.065*old.distance_to(offset)-.035*offset.length()
 		if score>metric:
 			metric=score
 			best=p
+			if score >= .48: break
 	var chosen:=best-cell
 	# Ease lateral corrections; a stop in simulation time holds the pose.
 	var stamp:=float(sim.tick)+_render_fraction()
@@ -1371,7 +1390,8 @@ func _place_actor(id: String, actor, cell: Vector2, origin: Vector2, unit: float
 	actor.place_in_world(visual,projected,unit / 48.0)
 
 func _set_street_actor(id: String, kind: String, cell: Vector2, origin: Vector2, unit: float) -> void:
-	var actor = _actor(id, kind)
+	var actor = _actor(id, sim.guest_skin(kind, int(id.trim_prefix("g_"))))
+	actor.special_guest = sim.guest_defs[kind].rarity == "special"
 	_place_actor(id, actor, cell, origin, unit)
 	actor.modulate.a = street.threshold_alpha(cell)
 	actor.patience_ratio = -1.0
@@ -1390,6 +1410,8 @@ func _sync_approaching_street(live: Dictionary, origin: Vector2, unit: float, vi
 			var member = id - int(plan.get("party_id", id))
 			place.y += .20 + .21 * (member % 2)
 			street_arrivals[id] = {"tick": arrival_tick, "type": plan.type, "target": place, "stagger":maxi(0,member)*.76}
+	var cull_distant: bool = district_3d != null and district_3d.door_camera == 0.
+	var approach_view: Rect2 = district_3d.ground_view.grow(4.) if cull_distant else Rect2()
 	for id in street_arrivals.keys():
 		var visit = street_arrivals[id]
 		if sim.customers.has(id):
@@ -1403,6 +1425,10 @@ func _sync_approaching_street(live: Dictionary, origin: Vector2, unit: float, vi
 		var cell = street.gate_route(distance/street.inlet.length,visit.target)
 		if age >= 0.0:
 			cell=street.exit_route(clampf(age/STREET_APPROACH_SECONDS,0,1),visit.target)
+		# The arrival clock and route remain authoritative while the guest is off camera.
+		# Keep a margin for the height of the bridge, sprites and step particles.
+		if cull_distant and not approach_view.has_point(cell):
+			continue
 		var key = "g_%d" % id
 		live[key] = true
 		_set_street_actor(key, visit.type, cell, origin, unit)
@@ -1513,7 +1539,8 @@ func _sync_actors() -> void:
 			if c.state == "QUEUE" and queue_index >= 56 and not party_places.has(party) and sim.guest_defs[c.type].rarity != "special": continue
 			var id = "g_%d" % c.id
 			live[id] = true
-			var actor = _actor(id, c.type)
+			var actor = _actor(id, sim.guest_skin(c.type, c.id))
+			actor.special_guest = sim.guest_defs[c.type].rarity == "special"
 			var displayed = _sample_position(c, fraction)
 			var phase = str(c.state)
 			if phase == "QUEUE":
@@ -1559,7 +1586,10 @@ func _sync_actors() -> void:
 			var attention: bool = Vector2i(Vector2(displayed).round()) == hovered or id == follow_actor_id or guest.rarity == "special" or (actor.patience_ratio >= 0 and actor.patience_ratio < .22)
 			if not sim.crew_lineup.is_empty() and attention:
 				var meter: float = actor.patience_ratio if c.state == "FOOD" else progress
-				actor.set_overhead(tr(str(guest.name)), tr("客人"), tr(label), meter, Style.RED if meter >= 0 and meter < .22 else Style.MUTED)
+				var look: Dictionary = Crew.PROFILES.get(actor.visual_key,{})
+				var caption := tr(str(look.get("name",guest.name)))
+				var role := tr("客人") if look.is_empty() else tr(str(guest.name))
+				actor.set_overhead(caption, role, tr(label), meter, Style.RED if meter >= 0 and meter < .22 else Style.MUTED)
 			else:
 				actor.set_overhead("", "", "", -1, Style.MUTED)
 	var minute = _scene_hour() * 60.0
@@ -1577,7 +1607,7 @@ func _sync_actors() -> void:
 		if district_3d != null:
 			var cell: Vector2 = actor_cells[id]
 			actor.visible = not entering_canyon and overview_mix < .13 and roof_blend < .65
-			var hero_inside: bool = actor.specialty_staff and roof_blend < .65 and Grid.has_room(sim.layout, Vector2i(cell.round()))
+			var hero_inside: bool = (actor.specialty_staff or not str(Crew.PROFILES.get(actor.visual_key, {}).get("title","")).is_empty()) and roof_blend < .65 and Grid.has_room(sim.layout, Vector2i(cell.round()))
 			district_3d.sync_actor(id, actor, actor.world_cell, hero_inside)
 
 func _staff_plate(actor, profile_id: String, role: String, state: String, progress: float, attention: bool) -> void:
@@ -1593,8 +1623,8 @@ func _staff_plate(actor, profile_id: String, role: String, state: String, progre
 func _staff_activity(person: Dictionary) -> String:
 	var task: Dictionary = person.task
 	if task.is_empty(): return tr("受阻") if str(person.reason).begins_with("等待") else tr("待命")
-	if task.get("linked", false): return tr("连灶飞火")
-	if person.role == "waiter" and sim.tick < int(person.get("haste_until", 0)): return tr("河道急送")
+	if task.get("linked", false): return tr("烈焰风暴")
+	if person.role == "waiter" and sim.tick < int(person.get("haste_until", 0)): return tr("狩猎")
 	if task.stage == "PREP": return tr("备锅")
 	if task.kind == "COOK": return tr("移动") if task.stage == "MOVE" else tr("正在烹饪")
 	match task.kind:
@@ -1622,7 +1652,7 @@ func _paint_floor() -> void:
 		for x in range(int(l.width)):
 			if not Grid.has_room(l, Vector2i(x,y)): continue
 			var rect = Rect2(origin + Vector2(x, y) * unit, Vector2.ONE * unit)
-			var base_color = Color("e1bf94").lerp(Color("efd5ac"), float((x * 5 + y * 3) % 7) / 7.0)
+			var base_color = Color("b9b1a1").lerp(Color("d9d1bc"), float((x * 5 + y * 3) % 7) / 7.0)
 			if x >= int(kitchen.left) and x <= int(kitchen.right) and y >= int(kitchen.top) and y <= int(kitchen.bottom):
 				base_color = Color("bcd7c9") if (x+y)%2==0 else Color("c4dfd2")
 			elif x > int(kitchen.right) and y >= 1 and y <= int(kitchen.bottom):
@@ -1638,7 +1668,7 @@ func _paint_floor() -> void:
 					# Half-length staggered joints keep the dining room floor legible as timber.
 					for side in [0.0, .5]:
 						var edge = rect.position + Vector2(0, side * unit)
-						floor_canvas.draw_line(edge, edge + Vector2(unit, 0), Color("825f49", .22), 1)
+						floor_canvas.draw_line(edge, edge + Vector2(unit, 0), Color("706858", .19), 1)
 						if (x + y + int(side * 2)) % 3 == 0:
 							floor_canvas.draw_line(edge, edge + Vector2(0, unit * .5), Color("825f49", .23), 1)
 					if (x + y) % 4 == 0:
@@ -1672,6 +1702,10 @@ func _draw() -> void:
 	if sim.phase == "NIGHT" and camera_input_enabled and not selected_id.is_empty():
 		_draw_work_routes()
 	_draw_linked_fire()
+	if not selected_id.is_empty() and not drag_active:
+		var selected := Grid.find(l, selected_id)
+		if selected.get("type") == "table" and Grid.placed(selected):
+			_draw_selected_seats(selected, unit)
 	for f in l.facilities:
 		if not Grid.placed(f) or f.type == "trophy_shop" or (drag_active and f.id == pressed_entity): continue
 		if district_3d == null:
@@ -1709,6 +1743,15 @@ func _draw() -> void:
 			var bounds = Rect2(origin + (cell + Vector2.ONE * .04) * unit, (extent - Vector2.ONE * .08) * unit)
 			draw_rect(bounds, Color("302a1c"), false, 6.0)
 			draw_rect(bounds, Color("ffcf68"), false, 3.0)
+
+func _draw_selected_seats(table: Dictionary, unit: float) -> void:
+	for seat: Vector2i in Grid.interaction_cells(table):
+		var center := screen_point(Grid.chair_position(table, seat))
+		var area := Rect2(center - unit * Vector2(.40,.65), unit * Vector2(.80,.98))
+		draw_rect(area, Color(.99,.75,.26,.17))
+		draw_rect(area.grow(1.), Color(.13,.11,.08,.90), false, 3.)
+		draw_style_box(seat_border, area)
+		draw_rect(area, Color("ffe6a4"), false, 2.)
 
 func _draw_work_routes() -> void:
 	var targeting: bool = editing or drag_active

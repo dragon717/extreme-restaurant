@@ -80,6 +80,12 @@ static func interaction_cells(f: Dictionary) -> Array:
 		cells.append(center + direction)
 	return cells
 
+# Each seat faces the nearest tile of its table, including rotated party tables.
+static func chair_position(table: Dictionary, seat: Vector2i) -> Vector2:
+	var area := footprint(table)
+	var edge := seat.clamp(area.position, area.end - Vector2i.ONE)
+	return Vector2(edge).lerp(Vector2(seat), .80)
+
 static func interaction_accessible(f: Dictionary, region: Dictionary) -> bool:
 	if f.type in ["wall", "decoration"]: return true
 	if f.type == "table":
@@ -207,10 +213,26 @@ static func reachable(layout: Dictionary, origin: Vector2, destination: Vector2)
 
 static func solid_cells(layout: Dictionary) -> Dictionary:
 	var solid = {}
-	for y in range(int(layout.height)):
-		for x in range(int(layout.width)):
-			var cell = Vector2i(x,y)
-			if structural_blocked(layout,cell): solid[cell] = true
+	var area := Rect2i(0, 0, int(layout.width), int(layout.height))
+	for x in range(area.size.x):
+		solid[Vector2i(x, 0)] = true
+		solid[Vector2i(x, area.end.y - 1)] = true
+	for y in range(1, area.end.y - 1):
+		solid[Vector2i(0, y)] = true
+		solid[Vector2i(area.end.x - 1, y)] = true
+	for wall in layout.get("wall_cells", []):
+		var cell := Vector2i(vec(wall))
+		if area.has_point(cell): solid[cell] = true
+	# The chapter defines disjoint rectangular plots. Stamp each locked footprint once.
+	var opened: Array = layout.get("unlocked_plots", [])
+	for plot in layout.get("plots", []):
+		if str(plot.id) in opened: continue
+		var b: Dictionary = plot.bounds
+		for y in range(maxi(0, int(b.top)), mini(area.end.y, int(b.bottom) + 1)):
+			for x in range(maxi(0, int(b.left)), mini(area.end.x, int(b.right) + 1)):
+				solid[Vector2i(x, y)] = true
+	solid.erase(Vector2i(vec(layout.entrance)))
+	solid.erase(Vector2i(vec(layout.exit)))
 	for f in layout.facilities:
 		if placed(f):
 			for cell in footprint_cells(f): solid[cell] = true

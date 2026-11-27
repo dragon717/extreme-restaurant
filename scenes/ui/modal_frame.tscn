@@ -78,3 +78,11 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 autowrap_mode = 3
+
+[node name="Footer" type="MarginContainer" parent="Plate/Contents"]
+unique_name_in_owner = true
+visible = false
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 12

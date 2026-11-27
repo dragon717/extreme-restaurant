@@ -24,6 +24,14 @@ window/size/window_height_override=900
 window/stretch/mode.mobile="canvas_items"
 window/stretch/aspect.mobile="expand"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/champion_art_export/plugin.cfg")
+
+[gui]
+
+theme/custom_font="res://assets/fonts/body.tres"
+
 [input]
 
 ui_accept={

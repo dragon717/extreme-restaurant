@@ -1,12 +1,12 @@
 [
   {
     "id": "street_corner",
-    "name": "街角试营业",
+    "name": "召唤师峡谷",
     "summary": "从家常饭起步，逐步扩建餐厅。"
   },
   {
     "id": "market_lane",
-    "name": "集市快线",
+    "name": "符文大厨斗",
     "summary": "用四人份拼盘应对集市客流。",
     "config": "res://data/chapters/market_lane.json"
   }

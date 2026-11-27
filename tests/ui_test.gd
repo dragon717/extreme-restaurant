@@ -253,7 +253,7 @@ func execute() -> void:
 	for i in range(5): await process_frame
 	expect(scene.theme.default_font.has_char("餐".unicode_at(0)),"PC字体包含中文")
 	expect(scene.world.get_global_rect().size==scene.size,"地图覆盖视口")
-	expect(scene.ui.rent_label.text == "$%d" % int(scene.sim.next_rent().amount) and scene.ui.rent_days.text == "6天", "房租和天数图标组完整显示")
+	expect(scene.ui.rent_card.visible and scene.ui.rent_label.text == "%d 金币" % int(scene.sim.next_rent().amount) and scene.ui.rent_days.text == "剩 6 天", "房租和天数图标组完整显示")
 	expect(scene.ui.badge.phase=="NIGHT" and scene.ui.income_label.text=="0$","夜晚圆标和收入位置正确")
 	expect(scene.ui.gold_label.text=="600$" and scene.ui.rep_label.text=="0","金币与声望余额分开显示且夜晚金币不归零")
 	expect(scene.ui.star_label.text.contains("0") and scene.world.sun_light.shadow_enabled and scene.world.shadow_geometry.get_child_count()>10,"闪星资源和墙/家具实时遮挡灯光已显示")

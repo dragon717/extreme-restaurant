@@ -108,7 +108,8 @@ func run() -> void:
 	box.buy.pressed.emit()
 	check(box.opening and box.reel.rolling and scene.sim.trophy_draws_today == 1 and scene.sim.gold == balance, "开箱过程只扣费一次")
 	check(box.reel.pending_reward.id == opened_id, "动画终点与已到账奖杯完全一致")
-	await create_timer(.50).timeout
+	await box.reel.unsealed
+	await create_timer(.34).timeout
 	var fixture: Node3D = scene.world.district_3d.fixture_models.trophy_shop
 	var hinge := fixture.find_child("CofferHinge",true,false) as Node3D
 	check(hinge != null and hinge.rotation.x < -.5, "奖杯进入背包后展廊模型仍在开盖")

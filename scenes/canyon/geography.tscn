@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/canyon_world/valley.glb" id="valley"]
 [ext_resource type="PackedScene" path="res://assets/canyon_world/warehouse.glb" id="warehouse"]
@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://assets/canyon_world/dock.glb" id="dock"]
 
 [ext_resource type="Script" path="res://scripts/visuals/painted_canyon.gd" id="paint"]
+
+[ext_resource type="PackedScene" path="res://assets/canyon_world/hero_lodge.glb" id="heroes"]
 
 [node name="Canyon" type="Node3D"]
 script = ExtResource("paint")
@@ -43,3 +45,7 @@ position = Vector3(55.000000, 0.000000, 27.395121)
 
 [node name="dock" parent="." instance=ExtResource("dock")]
 position = Vector3(129.264709, 0.000000, 48.957729)
+
+[node name="heroes" parent="." instance=ExtResource("heroes")]
+position = Vector3(-29.5588,-0.44,-3.1814)
+scale = Vector3(0.78,0.78,0.78)

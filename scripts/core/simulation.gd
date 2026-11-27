@@ -59,6 +59,8 @@ var midnight_ticks = 3000
 var tick_ms = 50
 var current_until := 0
 var current_ready := 0
+var ultimate_ready := {}
+var ultimate_until := {}
 var current_cell := Vector2.ZERO
 const Minions = preload("res://scripts/core/minion_staff.gd")
 var helper_staff := {}
@@ -84,6 +86,19 @@ func helper_at(role: String,slot: int) -> String:
 func staff_skin(role: String,slot: int) -> String:
 	var id := crew_at(role,slot)
 	return id if not id.is_empty() else "minion_"+helper_at(role,slot)
+
+# Appearance follows the guest from the river to the table and into the inspector.
+const LANE_MINIONS := ["minion_melee", "minion_caster", "minion_melee", "minion_caster", "minion_siege"]
+const GUEST_VISITORS := {
+	"blogger":["ferrier","hearthling"], "big_eater":["mosskeeper","ovenhand"],
+	"freeloader":["riverclaw","hearthling"], "elder":["ovenhand","mosskeeper"],
+	"thug":["kilnkeeper","riverclaw"], "food_inspector":["ferrier","ovenhand"]
+}
+
+func guest_skin(kind: String, id: int) -> String:
+	for visitor in GUEST_VISITORS.get(kind, []):
+		if not crew_lineup.any(func(member): return member.id == visitor): return visitor
+	return LANE_MINIONS[posmod(id - 1, LANE_MINIONS.size())]
 
 func crew_at(role: String, slot: int) -> String:
 	var members := Crew.by_role(crew_lineup, role)
@@ -127,6 +142,46 @@ func call_linked_fire() -> bool:
 		linked_fire_stoves.append(Grid.vec(target.stove.pos))
 	linked_fire_ready = tick + Rules.ticks(LINKED_FIRE_COOLDOWN, tick_ms)
 	linked_fire_until = tick + Rules.ticks(.80, tick_ms)
+	return true
+
+func ultimate_cooldown(id: String) -> int:
+	if id == "ferrier": return maxi(0,current_ready-tick)
+	if id == "kilnkeeper": return maxi(0,linked_fire_ready-tick)
+	return maxi(0,int(ultimate_ready.get(id,0))-tick)
+
+func cast_ultimate(id: String) -> bool:
+	if id == "ferrier": return call_current()
+	if id == "kilnkeeper": return call_linked_fire()
+	if phase != "DAY" or paused or ultimate_cooldown(id)>0: return false
+	var hero: Dictionary = Crew.PROFILES.get(id,{})
+	if not hero.has("ability") or not crew_lineup.any(func(entry):return entry.id==id): return false
+	var kind: String = hero.ability
+	match kind:
+		"heat","serve","deliver":
+			ultimate_until[kind] = tick + Rules.ticks(8.,tick_ms)
+		"finish":
+			var oldest: Dictionary = {}
+			for member in staff:
+				var job: Dictionary = member.task
+				if job.get("kind")=="COOK" and job.get("stage")=="ACTION" and (oldest.is_empty() or job.started_tick < oldest.started_tick):
+					oldest=job
+			if oldest.is_empty(): return false
+			oldest.done_tick=tick+maxi(1,ceili((oldest.done_tick-tick)*.55))
+		"calm","host":
+			var candidates: Array = []
+			for c in active_customers.values():
+				if (kind=="host" and c.state=="EATING") or (kind=="calm" and c.state in ["READY","FOOD"]): candidates.append(c)
+			if candidates.is_empty(): return false
+			candidates.sort_custom(func(a,b):return a.state_tick<b.state_tick if a.state_tick!=b.state_tick else a.id<b.id)
+			for i in mini(3,candidates.size()):
+				var c: Dictionary = candidates[i]
+				if kind=="host": c.deadline=tick+maxi(1,ceili((c.deadline-tick)*.75))
+				elif c.state=="READY": c.deadline+=Rules.ticks(6.,tick_ms)
+				else:
+					c.food_max+=Rules.ticks(6.,tick_ms)
+					c.next_penalty+=Rules.ticks(6.,tick_ms)
+		_: return false
+	ultimate_ready[id] = tick + Rules.ticks(float(hero.cooldown),tick_ms)
 	return true
 
 func call_current() -> bool:
@@ -919,6 +974,8 @@ func start_day() -> Dictionary:
 	phase = "DAY"
 	current_until = 0
 	current_ready = 0
+	ultimate_ready.clear()
+	ultimate_until.clear()
 	linked_fire_ready = 0
 	linked_fire_until = 0
 	linked_fire_stoves.clear()
@@ -1539,6 +1596,7 @@ func _advance_staff(s: Dictionary) -> void:
 			if tick < int(s.get("haste_until", 0)):
 				speed *= 1.5
 		speed *= Minions.movement(str(s.get("minion","")),s.role,t.kind)
+		if t.kind in ["DELIVER","TRANSFER"] and tick < int(ultimate_until.get("deliver",0)): speed *= 1.35
 		if _move(s, speed):
 			_arrive_task(s)
 	elif t.stage == "PREP":
@@ -1564,6 +1622,8 @@ func _arrive_task(s: Dictionary) -> void:
 			customers[int(t.customer_id)].state = "TAKING"
 		t.stage = "ACTION"
 		var seconds = staff_action_seconds(t)
+		if t.kind == "COOK" and tick < int(ultimate_until.get("heat",0)): seconds *= .75
+		if t.kind in ["ORDER","SUBMIT"] and tick < int(ultimate_until.get("serve",0)): seconds *= .65
 		if t.kind == "ORDER" and s.get("crew_id") == "mosskeeper": seconds *= .84
 		if t.kind == "COOK":
 			t.flare = int(s.get("finished_pots", 0)) % 3 == 2

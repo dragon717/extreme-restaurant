@@ -32,8 +32,9 @@ func populate(event: Dictionary, challenge: Dictionary, viewed: bool, guest: Dic
 	if not challenge.is_empty():
 		var goal = _section(detail, tr("限时任务"), "star", Style.GOLD)
 		goal.add_child(Style.text(tr("每天各获 %d 闪星 · 奖励 %s") % [int(challenge.required), reward_text(challenge.reward)], 14, Style.MUTED, true))
-		var stamps = HBoxContainer.new()
-		stamps.add_theme_constant_override("separation", 6)
+		var stamps = HFlowContainer.new()
+		stamps.add_theme_constant_override("h_separation", 6)
+		stamps.add_theme_constant_override("v_separation", 4)
 		goal.add_child(stamps)
 		for entry in challenge.days:
 			var earned = int(entry.stars)

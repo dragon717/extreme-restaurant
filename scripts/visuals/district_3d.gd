@@ -44,6 +44,7 @@ var current_decal := Sprite3D.new()
 var board: RegisterPaper
 var board_stand: MeshInstance3D
 var door_camera := 0.
+var gate_preview := false
 var register_wind := 0.
 var doorway: Node3D
 var left_hinge: Node3D
@@ -62,6 +63,7 @@ var xray_materials := {}
 var house_bounds := Rect2()
 var exterior_amount := 0.0
 var season := -1
+var last_light := Vector4.INF
 var season_tween: Tween
 var garden := preload("res://scenes/canyon/gate_garden.tscn").instantiate()
 var season_weights := Vector3.ZERO
@@ -82,6 +84,9 @@ var crew_shadows := preload("res://scripts/visuals/crew_shadows.gd").new()
 var site_layout := {}
 var ground_view := Rect2()
 var lanterns: Array[OmniLight3D] = []
+const FurnitureBatch = preload("res://scripts/visuals/furniture_batch.gd")
+var furniture_batches := {}
+var furniture_parts := {}
 var fixture_models := {}
 var materials := {}
 var wings: Dictionary = {}
@@ -309,6 +314,14 @@ func _tint_season(weights: Vector3) -> void:
 
 func light_at(hour: float, overcast: float, flash: float, voltage: float) -> void:
 	var night := Lighting.lamplight(hour)
+	if not porch_lamps.is_empty():
+		var door_cell := Vector2(doorway.position.x, doorway.position.z/DEPTH)
+		var close_to_porch := door_camera > .06 or (ground_view.size.x < 25. and ground_view.grow(1.).has_point(door_cell))
+		porch_lamps[0].shadow_enabled = gate_preview or (close_to_porch and (door_camera > .06 or night > .18 or overcast > .45))
+	var inputs := Vector4(hour, overcast, flash, voltage)
+	if construction.is_empty() and inputs == last_light: return
+	# New lamps and wings finishing their reveal need a final update at the same hour.
+	last_light = inputs if construction.is_empty() else Vector4.INF
 	district.set_dusk(night)
 	light.light_color = Lighting.sample(hour, Lighting.KEY).lerp(Color("c7d4e3"), overcast * .60)
 	light.light_energy = lerpf(1.00, .26, night) * (1.0 - overcast * .50) + flash * .60
@@ -318,10 +331,6 @@ func light_at(hour: float, overcast: float, flash: float, voltage: float) -> voi
 	for lamp in lanterns:
 		var level := smoothstep(.98, BUILD_SECONDS, float(construction.get(lamp.get_meta("wing_id", ""), BUILD_SECONDS)))
 		lamp.light_energy = (.10 + maxf(night, overcast * .65) * .65) * voltage * level * float(lamp.get_meta("flame_gain",1.0))
-	if not porch_lamps.is_empty():
-		var door_cell := Vector2(doorway.position.x, doorway.position.z/DEPTH)
-		var close_to_porch := door_camera > .06 or (ground_view.size.x < 25. and ground_view.grow(1.).has_point(door_cell))
-		porch_lamps[0].shadow_enabled = close_to_porch and (door_camera > .06 or night > .18 or overcast > .45)
 	if entrance_glass != null:
 		entrance_glass.emission_energy_multiplier = (.11 + maxf(night,overcast*.65)*.51)*voltage
 	if is_instance_valid(porch_sky):
@@ -330,6 +339,7 @@ func light_at(hour: float, overcast: float, flash: float, voltage: float) -> voi
 
 func sync_layout(layout: Dictionary, street, hide_fixture: String) -> void:
 	site_layout = layout
+	var refresh_visibility := dragged_fixture != hide_fixture
 	dragged_fixture=hide_fixture
 	var signature := hash([layout.get("unlocked_plots",[]),layout.width,layout.height,layout.get("kitchen_bounds"),layout.get("wall_cells"),layout.get("plots"),layout.entrance,layout.exit])
 	if room_signature != signature:
@@ -354,9 +364,13 @@ func sync_layout(layout: Dictionary, street, hide_fixture: String) -> void:
 		if key != fixture_structure:
 			fixture_structure = key
 			_build_fixtures(layout)
+			refresh_visibility = true
 			for wing_id in construction: _set_new_furniture(wing_id,construction[wing_id])
-	for id in fixture_models:
-		fixture_models[id].visible = id != hide_fixture and furniture_revealed(str(id))
+	if refresh_visibility:
+		for id in fixture_models:
+			fixture_models[id].visible = id != hide_fixture and furniture_revealed(str(id))
+		for room in furniture_batches:
+			for batch in furniture_batches[room].values(): batch.refresh()
 
 func show_exterior(amount: float, _unlocked: int) -> void:
 	if is_equal_approx(exterior_amount, amount): return
@@ -485,8 +499,8 @@ func _xray_material(sheet: Texture2D) -> ShaderMaterial:
 
 func _actor_materials(sheet: Texture2D) -> Dictionary:
 	if actor_materials.has(sheet):return actor_materials[sheet]
-	var baked: Texture2D
-	if sheet.resource_path.begins_with("res://assets/crew/"):
+	var baked: Texture2D = sheet.get_meta("normal_atlas") if sheet.has_meta("normal_atlas") else null
+	if baked==null and sheet.resource_path.begins_with("res://assets/crew/"):
 		baked=load(sheet.resource_path.get_basename()+"-normal.png")
 	if baked==null:
 		var source:=sheet.get_image()
@@ -506,6 +520,7 @@ func _actor_materials(sheet: Texture2D) -> Dictionary:
 	return actor_materials[sheet]
 
 func _build_rooms(layout: Dictionary) -> void:
+	last_light = Vector4.INF
 	_clear(rooms)
 	wings.clear()
 	roof_panels.clear()
@@ -537,7 +552,7 @@ func _build_rooms(layout: Dictionary) -> void:
 						parts.tile.slab(tile, .022, .07, jade.lightened(float((x * 3 + y + row + column) % 4) * .035))
 			else:
 				for plank in range(3):
-					var wood := Color("986749").lerp(Color("c99362"), float((x * 3 + y * 5 + plank * 7) % 11) / 11)
+					var wood := Color("d9d9d9").lerp(Color.WHITE, float((x * 3 + y * 5 + plank * 7) % 11) / 11)
 					floor_mesh.slab(Rect2(x+.009, y+plank/3.0+.01, .982, .312), .022, .07, wood)
 			if Grid.structural_blocked(layout, cell):
 				parts.frame.block(center, .32, Vector3(.98, .62, .58), STONE)
@@ -561,7 +576,7 @@ func _build_rooms(layout: Dictionary) -> void:
 			var layer := Node3D.new()
 			layer.name = key
 			wing.add_child(layer)
-			parts[key].finish(layer, _material("wood" if key == "floor" else "stone" if key == "frame" else "plain"))
+			parts[key].finish(layer, preload("res://assets/materials/dining_floor.tres") if key == "floor" else _material("stone" if key == "frame" else "plain"))
 			if key == "floor": parts.tile.finish(layer, _material("stone"))
 			layers[key] = layer
 		var area: Rect2i = footprints[id]
@@ -840,9 +855,36 @@ func _set_new_furniture(id: String, elapsed: float) -> void:
 		if fixture_plots[fixture] == id:
 			fixture_models[fixture].visible = elapsed>=1.1 and fixture!=dragged_fixture
 			fixture_models[fixture].scale.y = ratio
+	if furniture_batches.has(id):
+		for batch in furniture_batches[id].values(): batch.refresh()
+
+func _add_furniture_art(scene: PackedScene, anchor: Node3D, wing: String, local_pose: Transform3D) -> void:
+	if not furniture_parts.has(scene):
+		var original := scene.instantiate() as Node3D
+		var parts: Array = []
+		var pieces := original.find_children("*", "MeshInstance3D", true, false)
+		if original is MeshInstance3D: pieces.append(original)
+		for piece: MeshInstance3D in pieces:
+			var relative := Transform3D.IDENTITY
+			var current: Node3D = piece
+			while current != original:
+				relative = current.transform * relative
+				current = current.get_parent_node_3d()
+			parts.append({"mesh":piece.mesh, "pose":original.transform * relative})
+		original.free()
+		furniture_parts[scene] = parts
+	if not furniture_batches.has(wing): furniture_batches[wing] = {}
+	var room: Dictionary = furniture_batches[wing]
+	for part in furniture_parts[scene]:
+		if not room.has(part.mesh):
+			var batch := FurnitureBatch.new(part.mesh)
+			fixtures.add_child(batch)
+			room[part.mesh] = batch
+		room[part.mesh].add_fixture(anchor, local_pose * part.pose)
 
 func _build_fixtures(layout: Dictionary) -> void:
 	_clear(fixtures)
+	furniture_batches.clear()
 	fixture_models.clear()
 	fixture_plots.clear()
 	for f in layout.facilities:
@@ -860,17 +902,14 @@ func _build_fixtures(layout: Dictionary) -> void:
 		var glow := Geometry.new()
 		match f.type:
 			"table":
-				var table := DINING_TABLE.instantiate() as Node3D
-				table.scale = Vector3(area.size.x * .97, 1.05, area.size.y * DEPTH * .97)
-				model.add_child(table)
-				for x in range(area.size.x):
-					for z in range(area.size.y):
-						var point := Vector2(x,z) - Vector2(area.size - Vector2i.ONE) * .5
-						if z > 0 and z < area.size.y - 1: continue
-						var direction := -1 if z == 0 and area.size.y > 1 else 1
-						var chair := point + Vector2(0, direction * .46)
-						mesh.block(chair, .24, Vector3(.35,.10,.25), TIMBER)
-						mesh.block(chair + Vector2(0,direction*.12), .39, Vector3(.35,.30,.065), TIMBER)
+				var table_scale := Vector3(area.size.x * .97, 1.05, area.size.y * DEPTH * .97)
+				_add_furniture_art(DINING_TABLE, model, fixture_plots[f.id], Transform3D(Basis.from_scale(table_scale), Vector3.ZERO))
+				for cell: Vector2i in Grid.interaction_cells(f):
+					var seat := Grid.chair_position(f, cell)
+					var outward := Vector2(cell) - seat
+					var at := Vector3(seat.x+.5, .065, (seat.y+.5)*DEPTH)
+					var pose := Transform3D(Basis(Vector3.UP, atan2(outward.x,outward.y)), at)
+					_add_furniture_art(preload("res://assets/tavern/dining_chair.glb"), model, fixture_plots[f.id], model.transform.affine_inverse() * pose)
 			"trophy_shop":
 				mesh.block(Vector2.ZERO,.22,Vector3(.91,.42,.76),STONE)
 				var coffer:=preload("res://assets/tavern/hextech_coffer.glb").instantiate() as Node3D
@@ -878,7 +917,7 @@ func _build_fixtures(layout: Dictionary) -> void:
 				coffer.position.y=.44
 				model.add_child(coffer)
 			"stove":
-				model.add_child(STOVE.instantiate())
+				_add_furniture_art(STOVE, model, fixture_plots[f.id], Transform3D.IDENTITY)
 			"wall":
 				mesh.block(Vector2.ZERO, .36, Vector3(.94, .70, .22), TIMBER)
 				mesh.block(Vector2.ZERO, .73, Vector3(.98, .095, .28), BRASS.darkened(.31))
@@ -895,6 +934,27 @@ func _build_fixtures(layout: Dictionary) -> void:
 				mesh.block(Vector2(.18, -.11), .68, Vector3(.30, .11, .28), Color("5f746c"))
 		mesh.finish(model, _material("wood" if f.type in ["table", "wall", "slot", "cashier", "decor_shop"] else "plain"))
 		glow.finish(model, _material("glow"))
+
+func charge_gallery_coffer(tier: int) -> void:
+	var fixture: Node3D = fixture_models.get("trophy_shop")
+	if not is_instance_valid(fixture): return
+	var shade := preload("res://scripts/core/trophies.gd").grade_color(tier)
+	var core := fixture.get_meta("charged_core",null) as StandardMaterial3D if fixture.has_meta("charged_core") else null
+	if core == null:
+		for piece: MeshInstance3D in fixture.find_children("*","MeshInstance3D",true,false):
+			for i in piece.mesh.get_surface_count():
+				var source := piece.mesh.surface_get_material(i) as StandardMaterial3D
+				if source == null or source.resource_name != "Gate_glass": continue
+				if core == null:
+					core = source.duplicate() as StandardMaterial3D
+					core.albedo_texture = null
+					core.emission_texture = null
+					fixture.set_meta("charged_core",core)
+				piece.set_surface_override_material(i,core)
+	if core != null:
+		core.albedo_color = shade
+		core.emission = shade
+		core.emission_energy_multiplier = 1.1 + tier*.18
 
 func open_gallery_coffer() -> void:
 	var fixture: Node3D=fixture_models.get("trophy_shop")
@@ -973,20 +1033,29 @@ class Geometry:
 			_tri(b, bottom, a, (a - b).cross(bottom - b).normalized(), color.darkened(.15))
 
 	func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, normal: Vector3, color: Color) -> void:
-		_tri(a, b, c, normal, color)
-		_tri(a, c, d, normal, color)
+		_face([a, b, c, d], normal, color)
 
 	func _tri(a: Vector3, b: Vector3, c: Vector3, normal: Vector3, color: Color) -> void:
+		_face([a, b, c], normal, color)
+
+	func _face(points: Array[Vector3], normal: Vector3, color: Color) -> void:
 		var axis := Vector3.FORWARD if absf(normal.x) > .75 else Vector3.RIGHT
 		var tangent := (axis - normal * axis.dot(normal)).normalized()
 		var bitangent := normal.cross(tangent)
-		for p in [a, b, c]:
-			surface.set_normal(normal)
-			surface.set_tangent(Plane(tangent.x, tangent.y, tangent.z, 1.0))
-			surface.set_uv(Vector2(p.dot(tangent), p.dot(bitangent)) * .29)
-			surface.set_color(color)
-			surface.add_vertex(p)
-			count += 1
+		surface.set_normal(normal)
+		surface.set_tangent(Plane(tangent.x, tangent.y, tangent.z, 1.0))
+		surface.set_color(color)
+		for point in points:
+			surface.set_uv(Vector2(point.dot(tangent), point.dot(bitangent)) * .29)
+			surface.add_vertex(point)
+		surface.add_index(count)
+		surface.add_index(count + 1)
+		surface.add_index(count + 2)
+		if points.size() == 4:
+			surface.add_index(count)
+			surface.add_index(count + 2)
+			surface.add_index(count + 3)
+		count += points.size()
 
 	func finish(parent: Node3D, material: Material) -> void:
 		if count == 0: return

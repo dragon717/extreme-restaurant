@@ -60,7 +60,7 @@ func execute() -> void:
 	counted.move_facility("stove_1", stove_cell)
 	scene._refresh_all()
 	expect(counted.checks == before + 3 and not scene.ui.open.disabled and not scene.ui.toast_card.visible, "OPEN: 放回灶台重新启用开店并清除提示")
-	expect(scene.ui.rent_label.text == "$%d" % int(counted.next_rent().amount) and scene.ui.rent_days.text == "6天" and scene.ui.rent_card.tooltip_text.contains("房租"), "房租与剩余天数分栏，详情通过悬浮查看")
+	expect(scene.ui.rent_card.is_visible_in_tree() and scene.ui.rent_label.text == "%d 金币" % int(counted.next_rent().amount) and scene.ui.rent_days.text == "剩 6 天" and scene.ui.rent_card.tooltip_text.contains("房租"), "房租与剩余天数分栏，详情通过悬浮查看")
 	expect(scene.ui.clock.text == "09:00" and scene.ui.rep_label.get_parent().get_parent().get_child(0).glyph == "reputation" and scene.ui.rep_label.tooltip_text == "声望", "营业时钟和声望使用图标与数字")
 	expect(scene.world.sun_light.shadow_enabled and scene.world.shadow_geometry.get_child_count()>10,"LIGHT: 灯光和墙/家具真实遮挡体已创建")
 	var geography = preload("res://scenes/canyon/geography.tscn").instantiate()

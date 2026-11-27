@@ -114,7 +114,7 @@ func present(sim, customer: Dictionary, traits: String, reveal := false) -> void
 		if int(customer.party_size) > 1:
 			caption += tr(" · %d 人同行") % int(customer.party_size)
 		category.text = caption
-		avatar.set_visual(str(customer.type))
+		avatar.set_visual(sim.guest_skin(str(customer.type), id))
 		var pose = "eat" if state == "EATING" else ("walk" if int(info[0]) == 0 or int(info[0]) == 4 else "idle")
 		avatar.present(pose)
 		_update_stages(int(info[0]), accent)

@@ -22,6 +22,21 @@ func _lineup(oven_role: String) -> Array:
 	return [{"id":"kilnkeeper","role":"chef"}, {"id":"ovenhand","role":oven_role}, {"id":"ferrier","role":"waiter"}, {"id":"riverclaw","role":"waiter"}, {"id":"mosskeeper","role":"waiter"}]
 
 func _run() -> void:
+	var visitors := Sim.new()
+	var art = preload("res://scripts/visuals/actor_view.gd").new()
+	var choices := {}
+	for kind in visitors.guest_defs:
+		for visit_id in range(1,6):
+			var appearance := visitors.guest_skin(kind, visit_id)
+			choices[appearance] = true
+			art.set_visual(appearance)
+			check((art.sprite.sprite_frames.resource_path.begins_with("res://assets/crew/") or art.sprite.sprite_frames.has_meta("hero_asset")) and art.sprite.sprite_frames.has_animation("walk_away"), "客人使用已绘制的方向图集 " + kind)
+	check(choices.has("minion_siege") and choices.has("riverclaw") and choices.has("mosskeeper") and choices.has("ferrier"), "来客覆盖兵线、野怪与英雄")
+	visitors.set_crew(_lineup("chef"))
+	for kind in visitors.guest_defs:
+		var appearance := visitors.guest_skin(kind, 3)
+		check(not visitors.crew_lineup.any(func(member): return member.id == appearance), "当班特色员工不会同时作为来客 " + kind)
+	art.free()
 	for role in ["chef", "waiter"]:
 		var sim := Sim.new()
 		var lineup := _lineup(role)

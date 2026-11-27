@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/canyon_signs.gd" id="script"]
 
@@ -13,6 +13,8 @@
 [ext_resource type="Texture2D" path="res://assets/interface/sign-gallery.webp" id="gallery"]
 
 [ext_resource type="Texture2D" path="res://assets/interface/sign-dock.webp" id="dock"]
+
+[ext_resource type="Texture2D" path="res://assets/interface/sign-heroes.webp" id="heroes"]
 
 [node name="WorldSigns" type="Control"]
 mouse_filter = 2
@@ -116,6 +118,24 @@ mouse_default_cursor_shape = 2
 texture_normal = ExtResource("dock")
 
 [node name="Caption" type="Label" parent="dock"]
+anchor_left = 0.35
+anchor_top = 0.28
+anchor_right = 0.94
+anchor_bottom = 0.94
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(1,0.91,0.73,1)
+theme_override_font_sizes/font_size = 15
+
+[node name="heroes" type="TextureButton" parent="."]
+ignore_texture_size = true
+stretch_mode = 0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("heroes")
+
+[node name="Caption" type="Label" parent="heroes"]
 anchor_left = 0.35
 anchor_top = 0.28
 anchor_right = 0.94

@@ -1,0 +1,4 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="PackedScene" path="res://scenes/ui/opening_draft.tscn" id="bp"]
+[node name="HeroTavern" instance=ExtResource("bp")]
+management_only = true

@@ -11,7 +11,7 @@ var profile: RefCounted
 var lineup: Array = []
 var cards := {}
 var editing_group := -1
-var management_only := false
+@export var management_only := false
 var initial_lineup: Array = []
 var shift_only := false
 var helper_staff := {}
@@ -153,8 +153,9 @@ func _update() -> void:
 	var ready := Roster.valid(lineup, profile.unlocked)
 	if ready: %Counts.text += "    " + (tr("小兵补前厅") if chefs == 2 else tr("小兵补后厨"))
 	var manual: Array[String] = []
-	if _index("kilnkeeper") >= 0: manual.append(tr("连灶飞火"))
-	if _index("ferrier") >= 0: manual.append(tr("河道急送"))
+	for entry in lineup:
+		var hero: Dictionary = Roster.PROFILES[entry.id]
+		if hero.has("ability"): manual.append(tr(hero.reference_skill))
 	%Skills.visible = not manual.is_empty()
 	%Skills.text = tr("白天手动应急 · %s") % " / ".join(manual)
 	%Skills.add_theme_color_override("font_color", Style.MUTED)

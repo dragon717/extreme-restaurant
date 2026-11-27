@@ -9,8 +9,8 @@ const GAME = preload("res://scenes/main.tscn")
 const CREW_SELECT = preload("res://scenes/ui/crew_select.tscn")
 const MODAL_FRAME = preload("res://scenes/ui/modal_frame.tscn")
 const CHAPTER_ROW = preload("res://scenes/ui/chapter_row.tscn")
-const TITLE_SERIF = preload("res://assets/fonts/CanyonTitleSerif.ttf")
-const UNCIAL = preload("res://assets/fonts/UncialAntiqua-Regular.ttf")
+const TITLE_SERIF = preload("res://assets/fonts/title_serif.tres")
+const UNCIAL = preload("res://assets/fonts/uncial.tres")
 const LANGUAGE_PATH = "user://language.cfg"
 
 @onready var register: Control = $RegistryViewport/Register
@@ -46,9 +46,11 @@ var selected_chapter = Catalog.DEFAULT_CHAPTER
 var testing = false
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if not OS.has_feature("web") and not OS.has_feature("mobile"):
 		DisplayServer.window_set_min_size(Vector2i(1100, 720))
 	testing = "--ui-test" in OS.get_cmdline_user_args()
+	preload("res://scripts/core/crew_roster.gd").new(testing)
 	_load_language()
 	get_window().focus_exited.connect(_release_page)
 	theme = Style.list_theme()
@@ -95,7 +97,7 @@ func _build_menu() -> void:
 	for state in ["font_color","font_focus_color","font_hover_color","font_pressed_color"]:
 		start_button.add_theme_color_override(state,PAGE_RUST)
 	start_button.pressed.connect(_start_chapter)
-	register.get_node("%NewRun").pressed.connect(func(): _choose_crew(false,register.get_node("%NewRun")))
+	register.get_node("%NewRun").pressed.connect(func(): _choose_crew(register.get_node("%NewRun")))
 	register.get_node("%Previous").pressed.connect(_cycle_save.bind(-1))
 	register.get_node("%Next").pressed.connect(_cycle_save.bind(1))
 	register.get_node("%DoorToggle").pressed.connect(_toggle_door)
@@ -107,7 +109,7 @@ func _build_menu() -> void:
 	var quit_button := register.get_node("%Quit") as Button
 	quit_button.visible = not OS.has_feature("web")
 	quit_button.pressed.connect(func(): get_tree().quit())
-	register.get_node("%CrewGroups").pressed.connect(func(): _choose_crew(true,register.get_node("%CrewGroups")))
+	register.get_node("%CrewGroups").pressed.connect(func(): _open_hero_tavern(register.get_node("%CrewGroups"),true))
 	_refresh_language()
 
 func _load_language() -> void:
@@ -263,10 +265,10 @@ func _select_place(id: String) -> void:
 		chapter_panel = true
 		$Menu/CanyonHub.approach()
 		return
-	if id == "freight":
-		_choose_crew(true,$Menu/CanyonHub/Places/freight)
+	if id == "heroes":
+		_open_hero_tavern($Menu/CanyonHub/Places/heroes)
 		return
-	var details = {"supply":"采购小厅开放后，可在这里购买菜谱和营业增益。","workshop":"装饰工坊开放后，可在这里购买餐厅陈设。","gallery":"展廊开放后，可在这里用金币开启海克斯奖杯盲盒。","dock":"来客从东岸出发，过木桥，经前场进入餐厅。"}
+	var details = {"freight":"货运驿站在夜间经营时开放当日排班。", "supply":"采购小厅开放后，可在这里购买菜谱和营业增益。","workshop":"装饰工坊开放后，可在这里购买餐厅陈设。","gallery":"展廊开放后，可在这里用金币开启海克斯奖杯盲盒。","dock":"来客从东岸出发，过木桥，经前场进入餐厅。"}
 	place_opener = $Menu/CanyonHub/Places.get_node(id)
 	$Menu.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	place_layer = CanvasLayer.new()
@@ -287,12 +289,28 @@ func _select_place(id: String) -> void:
 	back.pressed.connect(_close_place)
 	back.grab_focus()
 
+func _open_hero_tavern(opener: BaseButton, formations := false) -> void:
+	if place_layer != null or crew_layer != null: return
+	_release_page()
+	place_opener=opener
+	register_enabled=false
+	$Menu.focus_behavior_recursive=Control.FOCUS_BEHAVIOR_DISABLED
+	place_layer=CanvasLayer.new()
+	place_layer.layer=16
+	add_child(place_layer)
+	var hall=preload("res://scenes/ui/hero_tavern.tscn").instantiate()
+	hall.open_formations=formations
+	place_layer.add_child(hall)
+	hall.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hall.cancelled.connect(_close_place)
+
 func _close_place() -> void:
 	if place_layer != null:
 		place_layer.queue_free()
 		place_layer = null
 	$Menu.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
-	_show_canyon()
+	if chapter_panel: register_enabled=true
+	else: _show_canyon()
 	if is_instance_valid(place_opener): place_opener.grab_focus()
 
 func _set_section(section: String) -> void:
@@ -334,13 +352,13 @@ func _start_chapter() -> void:
 	if game != null or crew_layer != null or not chapter_buttons.has(selected_chapter) or _chapter_locked(selected_chapter): return
 	if not chapter_panel or not register_enabled or starting: return
 	if selected_save.is_empty():
-		_choose_crew(false, start_button)
+		_choose_crew(start_button)
 	else:
 		_enter_chapter([])
 
-func _choose_crew(manage: bool, opener: BaseButton) -> void:
+func _choose_crew(opener: BaseButton) -> void:
 	_release_page()
-	if crew_layer != null or starting or (not manage and _chapter_locked(selected_chapter)): return
+	if crew_layer != null or starting or _chapter_locked(selected_chapter): return
 	crew_opener = opener
 	$Menu.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	register_enabled = false
@@ -351,23 +369,12 @@ func _choose_crew(manage: bool, opener: BaseButton) -> void:
 	shade.color = Color("0a1219", .74)
 	crew_layer.add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	if manage:
-		var frame := MODAL_FRAME.instantiate()
-		frame.theme = theme
-		crew_layer.add_child(frame)
-		frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		frame.build("crew_setup",tr("阵容分组"),810,_leave_crew)
-		var editor := CREW_SELECT.instantiate()
-		editor.management_only = true
-		frame.body.add_child(editor)
-		editor.cancelled.connect(_leave_crew)
-		frame.animate_in(shade,0.0)
-	else:
-		var draft := preload("res://scenes/ui/opening_draft.tscn").instantiate()
-		draft.chapter_caption = tr(str(chapter_buttons[selected_chapter].option.name))
-		crew_layer.add_child(draft)
-		draft.cancelled.connect(_leave_crew)
-		draft.accepted.connect(func(lineup): _enter_chapter(lineup,draft.helper_staff))
+	var draft := preload("res://scenes/ui/opening_draft.tscn").instantiate()
+	draft.chapter_caption = tr(str(chapter_buttons[selected_chapter].option.name))
+	crew_layer.add_child(draft)
+	draft.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	draft.cancelled.connect(_leave_crew)
+	draft.accepted.connect(func(lineup): _enter_chapter(lineup,draft.helper_staff))
 
 func _leave_crew() -> void:
 	if crew_layer == null: return
@@ -452,6 +459,33 @@ func _enter_chapter(lineup: Array,helpers: Dictionary = {}) -> void:
 	starting = true
 	pending_crew = lineup.duplicate(true)
 	pending_helpers = helpers.duplicate(true)
+	var looks: Array = []
+	for entry in lineup:
+		var asset := preload("res://scripts/core/crew_roster.gd").artwork(entry.id)
+		if not asset.is_empty(): looks.append(asset)
+	if looks.is_empty():
+		_admit_lineup(lineup)
+		return
+	var draft = crew_layer.find_child("OpeningDraft",true,false) if crew_layer!=null else null
+	if draft!=null:
+		draft.get_node("%Confirm").disabled=true
+		draft.get_node("%Confirm").text=tr("准备英雄入场…")
+	var progress := {"remaining":looks.size(),"ok":true}
+	for asset in looks:
+		preload("res://scripts/visuals/hero_art.gd").frames_for(asset,func(frames):
+			if frames==null: progress.ok=false
+			progress.remaining-=1
+			if progress.remaining>0:return
+			if progress.ok and (draft==null or is_instance_valid(draft)):
+				_admit_lineup(lineup)
+			else:
+				starting=false
+				if is_instance_valid(draft):
+					draft.get_node("%Confirm").disabled=false
+					draft.get_node("%Confirm").text=tr("重试载入")
+		)
+
+func _admit_lineup(lineup: Array) -> void:
 	if not lineup.is_empty():
 		var preview = preload("res://scripts/core/simulation.gd").new(Catalog.load_all(selected_chapter))
 		preview.set_crew(lineup)
@@ -493,6 +527,7 @@ func _launch_game() -> void:
 	add_child(game)
 
 func _show_menu() -> void:
+	var at_door: bool = game != null and game.returning_to_door
 	completed_chapters = Progress.completed(options, testing)
 	if game != null:
 		if game.sim != null and game.sim.phase == "REPORT" and game.sim.last_report.get("result", "") == "WIN":
@@ -513,6 +548,12 @@ func _show_menu() -> void:
 	$Menu/CanyonHub.target_mix = 1.
 	_select_chapter(selected_chapter)
 	_show_canyon()
+	if at_door:
+		var hub = $Menu/CanyonHub
+		hub.overview_mix = 0.
+		hub.target_mix = 0.
+		hub.fit()
+		_select_place("tavern")
 
 func _focus_start() -> void:
 	if start_button.disabled and chapter_buttons.has(selected_chapter):

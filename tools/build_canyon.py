@@ -2,6 +2,8 @@
 from pathlib import Path
 from math import cos, exp, pi, sin, sqrt
 import sys
+import json
+import shutil
 import bpy
 from mathutils import Vector
 
@@ -244,34 +246,52 @@ gal=Landmark("gallery",(1390,413))
 gal.building("Exhibition_hall",[(1271,355),(1389,304),(1523,348),(1409,381)],[(1278,415),(1394,376),(1511,407),(1407,433)],[(1329,333),(1487,265)],2,7.1,12)
 gal.export()
 
-def bridge(key,points,half,deck_height,arch,r):
-    obj=Landmark(key,points[len(points)//2]); near=[];far=[]
-    for i,(x,y) in enumerate(points):
-        h=deck_height+sin(pi*i/(len(points)-1))*arch
-        near.append((x,y+half,h));far.append((x,y-half,h))
-    obj.part("Arched_deck",[[near[i],far[i],far[i+1],near[i+1]] for i in range(len(points)-1)])
-    for side,edge in enumerate([near,far]):
-        under=[(x,y+5,h-1.25) for x,y,h in edge]
-        obj.part("Outer_girder_%d"%side,[[a,b,d,c] for a,b,c,d in zip(edge,edge[1:],under,under[1:])])
-        for i,(x,y,h) in enumerate(edge):
-            top=(x,y-9,h+1.25)
-            obj.beam("Post_%d_%d"%(side,i),(x,y,h),top,r)
-            if i:
-                xx,yy,hh=edge[i-1]
-                obj.beam("Rail_%d_%d"%(side,i),(xx,yy-9,hh+1.25),top,r*.80)
-    for i in [1,len(points)-2]:
-        x,y,h=near[i]
-        obj.beam("Pier_%d"%i,(x,y,h),(x,y+34,h-7.7),r*3.0)
-    if key=="timber_bridge":
-        obj.part("River_arch_west", [[(694,733,1),(765,699,2),(763,736,-5),(735,759,-7),(708,767,-7)]])
-        obj.part("Main_masonry_pier", [[(799,707,2.4),(849,686,3.0),(847,737,-6.5),(817,771,-7.5),(801,757,-7.0)]])
-        obj.part("River_arch_east", [[(1002,665,2.4),(1079,665,.8),(1083,720,-6),(1050,742,-7),(1040,698,-2)]])
-        for n,(x,y) in enumerate([(761,609),(820,650),(1007,553),(1091,608)]):
-            obj.beam("Banner_mast_%d"%n,(x,y+54,1.7),(x,y,8.4),.22)
-            obj.part("Ochre_pennant_%d"%n,[[(x+2,y+1,8.4),(x+22,y-2,8.5),(x+18,y+37,4.1),(x+8,y+31,4.8)]])
+# Each painted cross-section specifies x, back edge, front edge, underside and
+# deck elevation. The game samples these same joints for guests crossing the span.
+def bridge(key, spec):
+    obj = Landmark(key, spec["anchor"])
+    ox, oy = spec["origin"]
+    sections = spec["sections"]
+    def vertex(x, y, h): return (ox+x, oy+y, h)
+    def strip(name, first, second):
+        obj.part(name, [[a,b,d,c] for a,b,c,d in zip(first,first[1:],second,second[1:])])
+    far = [vertex(x,back,h) for x,back,front,bottom,h in sections]
+    near = [vertex(x,front,h) for x,back,front,bottom,h in sections]
+    under = [vertex(x,bottom,h-max(.34,(bottom-front)*.12)) for x,back,front,bottom,h in sections]
+    strip("Arched_deck", far, near)
+    strip("Continuous_front_arch", near, under)
+    if key == "stone_bridge":
+        strip("Stone_parapet", far, [(x,y-5,h+.55) for x,y,h in far])
+        return obj.export()
+    # Both handrails have clear openings between their upper and lower courses.
+    for side,edge in enumerate([far,near]):
+        for rise,width in [(16,4),(8,3)]:
+            top = [(x,y-rise,h+rise*.123) for x,y,h in edge]
+            strip("Rail_%d_%d"%(side,rise), top, [(x,y+width,h-width*.123) for x,y,h in top])
+        posts=[]
+        for index in [2,5,6,9,10,11,13,15]:
+            x,y,h=edge[index]
+            posts.append([(x-2,y,h),(x+2,y,h),(x+2,y-19,h+2.25),(x-2,y-19,h+2.25)])
+        obj.part("Rail_posts_%d"%side,posts)
+    # Trace each pier and arch brace against the painted water. Keep open water
+    # beneath the arch rather than filling the negative space with a flat panel.
+    silhouettes = [
+        [(152,185),(177,177),(193,180),(193,238),(177,246),(154,239)],
+        [(152,235),(177,242),(194,235),(195,270),(151,275)],
+        [(199,182),(222,172),(221,239),(214,253),(203,247)],
+        [(192,185),(242,166),(230,176),(210,214)],
+        [(326,149),(345,147),(379,183),(381,199),(370,181)],
+        [(371,146),(394,143),(395,205),(379,215),(370,208)],
+        [(377,197),(397,193),(398,210),(381,218),(377,214)]]
+    for n, outline in enumerate(silhouettes):
+        obj.part("Arch_support_%d"%n, [[vertex(x,y,2.6-(y-145)*.085) for x,y in outline]])
+    for n,(x,y,w,h) in enumerate([(102,54,35,65),(147,125,44,70),(343,8,36,71),(424,69,35,73)]):
+        obj.part("Standard_%d"%n,[[vertex(x,y+3,7.8),vertex(x+w,y,7.8),vertex(x+w-2,y+h,2.),vertex(x+2,y+h,2.)]])
     obj.export()
-bridge("stone_bridge",[(738,198),(769,189),(799,177),(824,177),(851,184),(882,194)],4.5,6.2,1.65,.45)
-bridge("timber_bridge",[(678,716),(725,694),(773,674),(826,649),(885,634),(937,628),(994,629),(1041,637),(1092,653)],16.5,.35,3.10,.50)
+
+bridge_specs = json.loads((ROOT/"data/architecture/bridges.json").read_text(encoding="utf-8"))
+bridge("stone_bridge",bridge_specs["stone_bridge"])
+bridge("timber_bridge",bridge_specs["timber_bridge"])
 dock=Landmark("dock",(1390,756))
 dock.part("Pontoon",[[(1206,776,-4.1),(1378,706,-4.1),(1584,782,-4.1),(1584,852,-4.1),(1380,756,-4.1),(1222,795,-4.1)]])
 dock.part("South_walkway", [[(1371,706,-3.9),(1441,686,-3.9),(1584,742,-3.9),(1584,819,-3.9),(1464,785,-3.9)]])
@@ -285,11 +305,14 @@ def persist():
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"art_source/canyon/河港建筑组.blend"))
     landmarks=[a for a in assets if a[0] not in ("inn","cottage")]
-    scene=['[gd_scene load_steps=%d format=3]'%(len(landmarks)+2),'']
+    shutil.copy2(ROOT/"art_source/canyon/studies/cottage.glb", OUT/"hero_lodge.glb")
+    scene=['[gd_scene load_steps=%d format=3]'%(len(landmarks)+3),'']
     for key,_ in landmarks:
         scene.append('[ext_resource type="PackedScene" path="res://assets/canyon_world/%s.glb" id="%s"]'%(key,key))
     scene+=['','[ext_resource type="Script" path="res://scripts/visuals/painted_canyon.gd" id="paint"]','','[node name="Canyon" type="Node3D"]','script = ExtResource("paint")']
     for key,v in landmarks:
         scene+=['','[node name="%s" parent="." instance=ExtResource("%s")]'%(key,key),'position = Vector3(%.6f, %.6f, %.6f)'%(v.x,v.z,-v.y)]
+    scene.insert(next(i for i,line in enumerate(scene) if line.startswith("[node ")), '[ext_resource type="PackedScene" path="res://assets/canyon_world/hero_lodge.glb" id="heroes"]\n')
+    scene += ['','[node name="heroes" parent="." instance=ExtResource("heroes")]','position = Vector3(-29.5588,-0.44,-3.1814)','scale = Vector3(0.78,0.78,0.78)']
     (ROOT/"scenes/canyon/geography.tscn").write_text('\n'.join(scene)+'\n')
 persist()

@@ -1,0 +1,39 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/interface/enamel.png" id="enamel"]
+
+[ext_resource type="Script" path="res://scripts/ui/return_to_door.gd" id="position"]
+
+[sub_resource type="StyleBoxTexture" id="plate"]
+texture = ExtResource("enamel")
+region_rect = Rect2(50, 40, 1436, 940)
+
+[node name="ReturnToDoor" type="Button"]
+visible = false
+script = ExtResource("position")
+mouse_default_cursor_shape = 2
+accessibility_name = "回到门口"
+tooltip_text = "回到门口"
+theme_override_styles/normal = SubResource("plate")
+
+[node name="Lines" type="VBoxContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 0
+
+[node name="Destination" type="Label" parent="Lines"]
+mouse_filter = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1,0.90,0.71,1)
+theme_override_font_sizes/font_size = 18
+text = "回到门口"
+
+[node name="Restart" type="Label" parent="Lines"]
+mouse_filter = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.77,0.74,0.67,1)
+theme_override_font_sizes/font_size = 12
+text = "重新开始"

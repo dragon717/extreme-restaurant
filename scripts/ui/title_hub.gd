@@ -40,12 +40,14 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if DisplayServer.get_name() != "headless":
 		model = District.new()
+		model.gate_preview = true
 		add_child(model)
 		move_child(model,0)
 		model.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		model.show_exterior(1,0)
 		model.light_at(9,0,0,1)
 	$Places.landmark_pressed.connect(selected.emit)
+	$ReturnToDoor.pressed.connect(func(): selected.emit("tavern"))
 	resized.connect(fit)
 	fit()
 
@@ -109,6 +111,7 @@ func restore_atmosphere(atmosphere: Dictionary) -> void:
 		street.elapsed = atmosphere.elapsed
 
 func attach_stage(stage) -> void:
+	stage.gate_preview = true
 	model = stage
 	add_child(stage)
 	move_child(stage,0)
@@ -119,7 +122,9 @@ func attach_stage(stage) -> void:
 func take_stage():
 	var stage = model
 	model = null
-	if stage != null: remove_child(stage)
+	if stage != null:
+		stage.gate_preview = false
+		remove_child(stage)
 	return stage
 
 func take_workers() -> Dictionary:
@@ -144,14 +149,16 @@ func fit() -> void:
 		model.frame_door(door_mix,crossing)
 		if march_camera>0.: model.frame_procession(march_camera)
 	$Places.project(origin,unit)
+	$ReturnToDoor.visible = active and not door_preview and overview_mix <= .005
 	for sign in $Places.get_children():
-		sign.visible = sign.name == &"tavern" or overview_mix > .68
+		sign.visible = (sign.name == &"tavern" and not $ReturnToDoor.visible) or overview_mix > .68
 
 func _stop_motion() -> void:
 	if movement != null: movement.kill()
 	fingers.clear()
 
 func approach() -> void:
+	$ReturnToDoor.hide()
 	_stop_motion()
 	active = false
 	door_preview = false
@@ -280,9 +287,7 @@ func _zoom_by(factor: float) -> void:
 	var close := minf(size.x/(building.size.x+12),size.y/(building.size.y+13))
 	if close <= wide or factor <= 0.: return
 	var intended := target_mix - log(factor)/log(close/wide)
-	if factor > 1. and intended <= .001:
-		selected.emit("tavern")
-	else: target_mix = clampf(intended,0,1)
+	target_mix = clampf(intended, -log(2.5)/log(close/wide), 1.)
 
 func _gui_input(event: InputEvent) -> void:
 	if door_preview:
@@ -301,7 +306,7 @@ func _gui_input(event: InputEvent) -> void:
 			else: was_pinch = true
 			fingers[event.index] = event.position
 		elif fingers.erase(event.index) and fingers.is_empty() and not was_pinch:
-			if touch_start.distance_to(event.position) < 13. and _house_hit(event.position):
+			if touch_start.distance_to(event.position) < 13. and not $ReturnToDoor.visible and _house_hit(event.position):
 				selected.emit("tavern")
 				accept_event()
 		return
@@ -317,7 +322,7 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and event.device != InputEvent.DEVICE_ID_EMULATION:
-		if _house_hit(event.position):
+		if not $ReturnToDoor.visible and _house_hit(event.position):
 			selected.emit("tavern")
 			accept_event()
 		return

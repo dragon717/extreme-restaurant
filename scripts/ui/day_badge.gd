@@ -15,7 +15,7 @@ var daylight := 0.0:
 
 func _ready() -> void:
 	font = Style.font()
-	custom_minimum_size = Vector2(60, 60)
+	custom_minimum_size = Vector2(72, 60)
 	mouse_filter = Control.MOUSE_FILTER_PASS
 
 func set_state(value: int, mode: String, ratio: float) -> void:
@@ -46,4 +46,4 @@ func _draw() -> void:
 	else:
 		draw_texture_rect_region(Icon.SHEET, icon_bounds, Icon.region("moon"), Color(Color.WHITE, 1.0 - daylight))
 		draw_texture_rect_region(Icon.SHEET, icon_bounds, Icon.region("sun"), Color(Color.WHITE, daylight))
-	draw_string(font, center + Vector2(-25,18), str(day), HORIZONTAL_ALIGNMENT_CENTER, 50, 18, Style.INK)
+	draw_string(font, Vector2(0, center.y + 18), tr("第 %d 天") % day, HORIZONTAL_ALIGNMENT_CENTER, size.x, 16, Style.INK)

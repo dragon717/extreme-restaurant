@@ -64,6 +64,15 @@ func run() -> void:
 	check(room_area(game.sim) == 168, "起始可经营面积为 12×14")
 	check(world.plot_buttons.values().filter(func(m): return m.button.visible).size() == 1, "只展示下一处扩建入口")
 	check_roof(district,168)
+	var table = district.fixture_models.table_1
+	var wing: String = district.fixture_plots.table_1
+	for batch in district.furniture_batches[wing].values():
+		if not batch.anchors.has(table): continue
+		var initial: int = batch.multimesh.visible_instance_count
+		district.sync_layout(game.sim.layout, world.street, "table_1")
+		check(not table.visible and batch.multimesh.visible_instance_count == initial - 1, "拖起餐桌仅移除该物件的绘制实例")
+		district.sync_layout(game.sim.layout, world.street, "")
+		check(table.visible and batch.multimesh.visible_instance_count == initial, "取消拖动恢复餐桌实例")
 	var ghost = district.projection
 	var first_cell := Vector2i(18,10)
 	check(ghost.visible and ghost.plot_id=="purchase_annex" and ghost.bounds==Rect2i(13,7,8,8) and not ghost.available, "开局仅预告与主屋相连的采购小厅")

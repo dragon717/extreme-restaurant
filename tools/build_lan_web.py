@@ -64,9 +64,14 @@ def build():
                 env = dict(os.environ, CGO_ENABLED="0", GOOS=system, GOARCH=arch)
                 subprocess.run([go, "build", "-p", "4", "-trimpath", "-ldflags=-s -w", "-o", str(binary),
                                 str(HOST / "server.go"), str(HOST / "certificate.go")], env=env, check=True)
+        shutil.copytree(ROOT / "champion_art", site / "champion-art", ignore=shutil.ignore_patterns(".*"))
         shutil.copy2(ROOT / "局域网游玩.command", package)
         shutil.copy2(ROOT / "局域网游玩.cmd", package)
         shutil.copy2(HOST / "游玩说明.txt", package)
+        licenses = package / "licenses"
+        licenses.mkdir()
+        for license_file in (ROOT / "assets/fonts").glob("*-OFL.txt"):
+            shutil.copy2(license_file, licenses)
         archive = staging / ARCHIVE
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as output:
             for item in sorted(package.rglob("*")):

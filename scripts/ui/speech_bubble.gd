@@ -38,7 +38,7 @@ func set_line(speaker: String, message: String, portrait := "") -> void:
 		face.custom_minimum_size = Vector2(28, 28)
 		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		var actor = Actor.new()
 		actor.set_visual(portrait)
 		actor.present("idle")

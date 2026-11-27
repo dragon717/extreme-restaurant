@@ -1,6 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 [ext_resource type="PackedScene" path="res://scenes/canyon/signs.tscn" id="signs"]
 [ext_resource type="Script" path="res://scripts/ui/title_hub.gd" id="script"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/return_to_door.tscn" id="door_action"]
 
 [node name="CanyonHub" type="Control"]
 anchor_right = 1.0
@@ -11,3 +13,6 @@ script = ExtResource("script")
 [node name="Places" parent="." instance=ExtResource("signs")]
 anchor_right = 1.0
 anchor_bottom = 1.0
+
+[node name="ReturnToDoor" parent="." instance=ExtResource("door_action")]
+z_index = 101

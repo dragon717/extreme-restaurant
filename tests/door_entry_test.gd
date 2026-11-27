@@ -22,6 +22,23 @@ func wheel(at: Vector2) -> void:
 	event.pressed = true
 	event.factor = 3.
 	root.push_input(event,true)
+	var release := event.duplicate() as InputEventMouseButton
+	release.pressed = false
+	root.push_input(release,true)
+
+func click_button(button: Button) -> void:
+	var position := button.get_global_rect().get_center()
+	var motion := InputEventMouseMotion.new()
+	motion.position = position
+	root.push_input(motion, true)
+	var press := InputEventMouseButton.new()
+	press.position = position
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	root.push_input(press, true)
+	var release := press.duplicate() as InputEventMouseButton
+	release.pressed = false
+	root.push_input(release, true)
 
 func snap(label: String) -> void:
 	await process_frame
@@ -66,12 +83,16 @@ func run() -> void:
 	root.add_child(title)
 	await process_frame
 	var hub = title.get_node("Menu/CanyonHub")
-	for i in range(18):
-		if title.chapter_panel: break
+	for i in range(24):
 		wheel(Vector2(root.size)*Vector2(.55,.72))
 		await process_frame
+	await create_timer(.6).timeout
+	var entry_button: Button = hub.get_node("ReturnToDoor")
+	check(entry_button.visible and hub.overview_mix < 0 and not title.chapter_panel, "首页滚轮越过近景阈值仍可放大，显示回门按钮")
+	await snap("return-prompt")
+	click_button(entry_button)
 	await create_timer(1.7).timeout
-	check(title.chapter_panel and hub.door_preview and title.register_enabled,"通过窗口滚轮从峡谷进入门厅")
+	check(title.chapter_panel and hub.door_preview and title.register_enabled, "明确选择回到门口才打开营业簿")
 	if not hub.door_preview:
 		quit(1)
 		return
@@ -98,8 +119,20 @@ func run() -> void:
 	check(TranslationServer.get_locale().begins_with("en"),"营业簿可切换语言")
 	await click_page(title,"Language")
 	await click_page(title,"CrewGroups")
-	check(title.crew_layer != null,"从营业簿进入阵容分组")
-	title._leave_crew()
+	var hall=title.place_layer.find_child("HeroTavern",true,false)
+	check(hall!=null and hall.management_only and hall.get_node("%GroupDrawer").visible,"从营业簿直达英雄酒馆编队")
+	hall._show_groups(false)
+	for member in Roster.STARTERS:
+		hall._inspect(member)
+		hall.get_node("%Pick").pressed.emit()
+	hall._inspect("ovenhand")
+	hall.get_node("%Position").pressed.emit()
+	hall._show_groups(true)
+	hall.get_node("%GroupName").text="门厅回归班组 %d"%Time.get_ticks_usec()
+	hall.get_node("%SaveGroup").pressed.emit()
+	var saved_group: int=hall.get_node("%GroupList").selected
+	check(saved_group>0 and hall.profile.groups[saved_group-1].crew.size()==5,"在酒馆保存有名称的五人编队")
+	hall.get_node("%Cancel").pressed.emit()
 	await click_page(title,"ServiceTab")
 	check(d.camera.projection==Camera3D.PROJECTION_PERSPECTIVE and absf(d.camera.global_basis.z.y)<.20,"镜头到达实际门口的平视位置")
 	var click := InputEventMouseButton.new()
@@ -138,9 +171,8 @@ func run() -> void:
 	draft.get_node("%Position").pressed.emit()
 	check(draft.lineup.size()==5 and draft.lineup[draft._index("ovenhand")].role=="waiter" and not draft.get_node("%Confirm").disabled,"五位可上场，潘森可切换岗位")
 	draft.get_node("%EditGroups").pressed.emit()
-	draft.get_node("%GroupName").text = "门厅回归班组 %d" % Time.get_ticks_usec()
-	draft.get_node("%SaveGroup").pressed.emit()
-	var group_index: int = draft.get_node("%GroupList").selected
+	check(not draft.get_node("%SaveGroup").is_visible_in_tree(),"开局保留套用入口，编队保存集中在酒馆")
+	var group_index := saved_group
 	draft.get_node("%Clear").pressed.emit()
 	check(draft.lineup.is_empty() and not draft.get_node("%GroupDrawer").visible,"手动重选返回候选角色")
 	draft.get_node("%EditGroups").pressed.emit()
@@ -188,12 +220,16 @@ func run() -> void:
 	game.guide.skip()
 	var world=game.world
 	world.set_roof_view(true)
-	world.zoom_at(world.size*.5,100.)
+	world.zoom_at(world.size*.5, world._roof_zoom_limit()/world._camera_scale() + .02)
+	await process_frame
+	var threshold_zoom: float = world.zoom
+	check(world.door_action.visible and not world.entering_canyon, "经营近景出现回到门口及重新开始副标题")
+	world.zoom_at(world.size*.5,1.2)
 	await create_timer(.5).timeout
-	world.zoom_at(world.size*.5,1.15)
-	check(world.entering_canyon,"经营中越过屋顶最大倍率可以继续进门")
-	await create_timer(3.1).timeout
-	check(not world.entering_canyon and not world.inspect_roof and is_equal_approx(world.zoom,1.) and title.game==game,"进店回到原局经营镜头")
+	check(world.zoom > threshold_zoom and title.game==game and not world.entering_canyon, "近景继续缩放并保留当前经营")
+	world.focus_restaurant()
+	await process_frame
+	check(not world.door_action.visible,"缩回经营镜头收起按钮")
 	for id in ["supply","workshop","gallery","dock"]:
 		world.signs.get_node(id).pressed.emit()
 		check(game.modal_layer!=null,"场景招牌可以打开 "+id)
@@ -213,6 +249,20 @@ func run() -> void:
 	world.visit_threshold()
 	await create_timer(.75).timeout
 	check(game.sim.tick>before_tick and world.entering_canyon,"白天转场时订单和员工继续按营业时钟运行")
+	await world.entry_finished
+	world.zoom_at(world.size*.5, 2.)
+	await process_frame
+	click_button(world.door_action)
+	check(game.modal_kind == "return_to_door", "营业中回到门口先说明开店前存档")
+	game.modal_frame.body.get_child(1).pressed.emit()
+	check(title.game == game and game.modal_layer == null, "继续营业留在本局")
+	var checkpoint := FileAccess.get_file_as_string(game.save_path)
+	click_button(world.door_action)
+	game.modal_frame.body.get_child(-1).pressed.emit()
+	await hub.at_door
+	check(title.game == null and title.register_enabled and FileAccess.get_file_as_string(legacy)==checkpoint, "返回实际门厅保存原档，可在营业簿另开一局")
+	await click_page(title,"NewRun")
+	check(title.crew_layer != null, "门厅新局进入选择本局英雄")
 	title.queue_free()
 	await create_timer(.6).timeout
 	print("DOOR ENTRY %d passed / %d failed" % [checks-failures,failures])

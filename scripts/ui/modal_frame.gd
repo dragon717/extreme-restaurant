@@ -17,11 +17,26 @@ const SECTIONS = {
 var preferred_width: float
 var motion: Tween
 var closing := false
+var event_page := false
 var show_art_motion := false
 
 func build(kind: String, caption: String, width: float, dismiss: Callable) -> void:
 	theme = Style.list_theme()
 	preferred_width = width
+	event_page = kind == "major_event"
+	if event_page:
+		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
+		scroll.focus_mode = Control.FOCUS_ALL
+		scroll.gui_input.connect(_scroll_event)
+		var bar := scroll.get_v_scroll_bar()
+		bar.custom_minimum_size.x = 16
+		for state in ["grabber","grabber_highlight","grabber_pressed"]:
+			var thumb := Style.frame(Color("e5bf7c") if state=="grabber" else Color("ffdda0"), Style.GOLD, 6, 4)
+			thumb.set_texture_margin(SIDE_TOP, 7)
+			thumb.set_texture_margin(SIDE_BOTTOM, 7)
+			bar.add_theme_stylebox_override(state,thumb)
+		get_viewport().size_changed.connect(_fit_event_width)
+		_fit_event_width()
 	show_art_motion = kind in ["report", "major_event"]
 	var accent := Style.GOLD
 	if kind in ["restart", "restore_error", "config_error"]: accent = Style.RED
@@ -72,11 +87,32 @@ func animate_out(backdrop: ColorRect, finished: Callable) -> void:
 	motion.tween_property(backdrop, "modulate:a", 0.0, .15)
 	motion.finished.connect(finished)
 
+func _fit_event_width() -> void:
+	if not is_inside_tree(): return
+	anchor_left = .38 if get_viewport_rect().size.x >= 1000. else 0.
+	offset_right = -14. if anchor_left > 0. else 0.
+
+func pin_event_action(button: Button) -> void:
+	button.reparent(%Footer, false)
+	%Footer.show()
+	_fit.call_deferred()
+
+func _scroll_event(event: InputEvent) -> void:
+	if not event.is_pressed() or not scroll.has_focus(): return
+	var step := maxf(36., scroll.size.y * .13)
+	if event.is_action_pressed("ui_down",true): scroll.scroll_vertical += roundi(step)
+	elif event.is_action_pressed("ui_up",true): scroll.scroll_vertical -= roundi(step)
+	elif event.is_action_pressed("ui_page_down",true): scroll.scroll_vertical += roundi(scroll.size.y*.85)
+	elif event.is_action_pressed("ui_page_up",true): scroll.scroll_vertical -= roundi(scroll.size.y*.85)
+	else: return
+	scroll.accept_event()
+
 func _fit() -> void:
 	panel.custom_minimum_size.x = minf(preferred_width, maxf(1, size.x - 40))
 	var available = maxf(40, size.y - header.get_combined_minimum_size().y - 50)
+	if %Footer.visible: available -= %Footer.get_combined_minimum_size().y
 	if feedback.visible: available -= feedback.get_combined_minimum_size().y
-	scroll.custom_minimum_size.y = minf(scroll.get_child(0).get_combined_minimum_size().y, available)
+	scroll.custom_minimum_size.y = minf(scroll.get_child(0).get_combined_minimum_size().y, maxf(24.,available))
 
 func show_error(message: String) -> void:
 	feedback.text = message
@@ -85,6 +121,9 @@ func show_error(message: String) -> void:
 
 func _focus_first() -> void:
 	if not is_visible_in_tree() or closing: return
+	if event_page:
+		scroll.grab_focus()
+		return
 	var focused = get_viewport().gui_get_focus_owner()
 	if focused != null and is_ancestor_of(focused): return
 	for button in find_children("*", "Button", true, false):

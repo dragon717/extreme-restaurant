@@ -1,8 +1,8 @@
 extends RefCounted
 
 const Icon = preload("res://scripts/ui/ui_icon.gd")
-const BUNDLED_FONT = preload("res://assets/fonts/CanyonUISans.ttf")
-const DISPLAY_FONT = preload("res://assets/fonts/UncialAntiqua-Regular.ttf")
+const BUNDLED_FONT = preload("res://assets/fonts/body.tres")
+const DISPLAY_FONT = preload("res://assets/fonts/uncial.tres")
 const PIGMENT = preload("res://assets/interface/menu-pigment.webp")
 const PANEL_ART = preload("res://assets/interface/oiled-slate.png")
 const ENAMEL = preload("res://assets/interface/enamel.png")

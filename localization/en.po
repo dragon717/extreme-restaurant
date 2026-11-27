@@ -3650,3 +3650,1683 @@ msgstr "Expand"
 
 msgid "闪星不足"
 msgstr "Need stars"
+
+msgid "回到门口"
+msgstr "Return to Entrance"
+
+msgid "重新开始"
+msgstr "Start a New Run"
+
+msgid "本日尚未打烊。返回后可从开店前的存档继续，或另开新局。"
+msgstr "Service is still in progress. At the entrance you can resume from the pre-opening save or start a new run."
+
+msgid "房租目标"
+msgstr "Rent goal"
+
+msgid "剩 1 天"
+msgstr "1 day left"
+
+msgid "剩 %d 天"
+msgstr "%d days left"
+
+msgid "今天缴租"
+msgstr "Due today"
+
+msgid "召唤师峡谷"
+msgstr "Summoner’s Rift"
+
+msgid "符文大厨斗"
+msgstr "Runic Chef Showdown"
+
+msgid "亚托克斯"
+msgstr "Aatrox"
+
+msgid "暗裔剑魔"
+msgstr "the Darkin Blade"
+
+msgid "大灭"
+msgstr "World Ender"
+
+msgid "短时加快炉火"
+msgstr "Boost cooking speed"
+
+msgid "接下来 8 秒新开火的锅，烹饪用时减少 25%。"
+msgstr "Pots started in the next 8s take 25% less time to cook."
+
+msgid "阿狸"
+msgstr "Ahri"
+
+msgid "九尾妖狐"
+msgstr "the Nine-Tailed Fox"
+
+msgid "灵魄突袭"
+msgstr "Spirit Rush"
+
+msgid "安抚久等客桌"
+msgstr "Soothe waiting guests"
+
+msgid "为等点单或等餐最久的三位客人各延长 6 秒耐心。"
+msgstr "Extend patience by 6s for up to three guests waiting to order or eat."
+
+msgid "阿卡丽"
+msgstr "Akali"
+
+msgid "离群之刺"
+msgstr "the Rogue Assassin"
+
+msgid "我流秘奥义！表里杀缭乱"
+msgstr "Perfect Execution"
+
+msgid "催熟最早开火的锅"
+msgstr "Finish a pot sooner"
+
+msgid "为最早开火的一口锅缩短剩余烹饪时间的 45%。"
+msgstr "Reduce the remaining time of the oldest active pot by 45%."
+
+msgid "阿克尚"
+msgstr "Akshan"
+
+msgid "影哨"
+msgstr "the Rogue Sentinel"
+
+msgid "恩怨相抵"
+msgstr "Comeuppance"
+
+msgid "阿利斯塔"
+msgstr "Alistar"
+
+msgid "牛头酋长"
+msgstr "the Minotaur"
+
+msgid "坚定意志"
+msgstr "Unbreakable Will"
+
+msgid "安蓓萨"
+msgstr "Ambessa"
+
+msgid "铁血狼母"
+msgstr "Matriarch of War"
+
+msgid "公开处刑"
+msgstr "Public Execution"
+
+msgid "阿木木"
+msgstr "Amumu"
+
+msgid "殇之木乃伊"
+msgstr "the Sad Mummy"
+
+msgid "木乃伊之咒"
+msgstr "Curse of the Sad Mummy"
+
+msgid "艾尼维亚"
+msgstr "Anivia"
+
+msgid "冰晶凤凰"
+msgstr "the Cryophoenix"
+
+msgid "冰川风暴"
+msgstr "Glacial Storm"
+
+msgid "支援搬运和送餐"
+msgstr "Speed up food runs"
+
+msgid "接下来 8 秒，正搬运成菜或送餐的员工移速提高 35%。"
+msgstr "Staff carrying food to the pass or guests move 35% faster for 8s."
+
+msgid "厄斐琉斯"
+msgstr "Aphelios"
+
+msgid "残月之肃"
+msgstr "the Weapon of the Faithful"
+
+msgid "清辉夜凝"
+msgstr "Moonlight Vigil"
+
+msgid "艾希"
+msgstr "Ashe"
+
+msgid "寒冰射手"
+msgstr "the Frost Archer"
+
+msgid "魔法水晶箭"
+msgstr "Enchanted Crystal Arrow"
+
+msgid "加快点单和传单"
+msgstr "Speed up order taking"
+
+msgid "接下来 8 秒开始的点单和交单，用时减少 35%。"
+msgstr "Taking and filing orders started in the next 8s takes 35% less time."
+
+msgid "奥瑞利安·索尔"
+msgstr "Aurelion Sol"
+
+msgid "铸星龙王"
+msgstr "The Star Forger"
+
+msgid "星天落瀑"
+msgstr "Falling Star / The Skies Descend"
+
+msgid "阿萝拉"
+msgstr "Aurora"
+
+msgid "双界灵兔"
+msgstr "the Witch Between Worlds"
+
+msgid "双界合一"
+msgstr "Between Worlds"
+
+msgid "阿兹尔"
+msgstr "Azir"
+
+msgid "沙漠皇帝"
+msgstr "the Emperor of the Sands"
+
+msgid "禁军之墙"
+msgstr "Emperor's Divide"
+
+msgid "巴德"
+msgstr "Bard"
+
+msgid "星界游神"
+msgstr "the Wandering Caretaker"
+
+msgid "调和命运"
+msgstr "Tempered Fate"
+
+msgid "卑尔维斯"
+msgstr "Bel'Veth"
+
+msgid "虚空女皇"
+msgstr "the Empress of the Void"
+
+msgid "万载豪筵"
+msgstr "Endless Banquet"
+
+msgid "加快完餐腾桌"
+msgstr "Free dining seats"
+
+msgid "最多三位已用餐客人的剩余用餐时间缩短 25%。"
+msgstr "Shorten remaining dining time by 25% for up to three seated diners."
+
+msgid "布里茨"
+msgstr "Blitzcrank"
+
+msgid "蒸汽机器人"
+msgstr "the Great Steam Golem"
+
+msgid "静电力场"
+msgstr "Static Field"
+
+msgid "点燃已备锅的邻灶"
+msgstr "Ignite prepared stoves"
+
+msgid "最多同时点燃三口已有订单的灶。"
+msgstr "Ignite up to three nearby prepared stoves with confirmed orders."
+
+msgid "布隆"
+msgstr "Braum"
+
+msgid "弗雷尔卓德之心"
+msgstr "the Heart of the Freljord"
+
+msgid "冰川裂隙"
+msgstr "Glacial Fissure"
+
+msgid "贝蕾亚"
+msgstr "Briar"
+
+msgid "狂厄蔷薇"
+msgstr "the Restrained Hunger"
+
+msgid "毙除"
+msgstr "Certain Death"
+
+msgid "凯特琳"
+msgstr "Caitlyn"
+
+msgid "皮城女警"
+msgstr "the Sheriff of Piltover"
+
+msgid "让子弹飞"
+msgstr "Ace in the Hole"
+
+msgid "卡蜜尔"
+msgstr "Camille"
+
+msgid "青钢影"
+msgstr "the Steel Shadow"
+
+msgid "海克斯最后通牒"
+msgstr "The Hextech Ultimatum"
+
+msgid "卡西奥佩娅"
+msgstr "Cassiopeia"
+
+msgid "魔蛇之拥"
+msgstr "the Serpent's Embrace"
+
+msgid "石化凝视"
+msgstr "Petrifying Gaze"
+
+msgid "科加斯"
+msgstr "Cho'Gath"
+
+msgid "虚空恐惧"
+msgstr "the Terror of the Void"
+
+msgid "盛宴"
+msgstr "Feast"
+
+msgid "库奇"
+msgstr "Corki"
+
+msgid "英勇投弹手"
+msgstr "the Daring Bombardier"
+
+msgid "火箭轰击"
+msgstr "Missile Barrage"
+
+msgid "德莱厄斯"
+msgstr "Darius"
+
+msgid "诺克萨斯之手"
+msgstr "the Hand of Noxus"
+
+msgid "诺克萨斯断头台"
+msgstr "Noxian Guillotine"
+
+msgid "黛安娜"
+msgstr "Diana"
+
+msgid "皎月女神"
+msgstr "Scorn of the Moon"
+
+msgid "月之降临"
+msgstr "Moonfall"
+
+msgid "德莱文"
+msgstr "Draven"
+
+msgid "荣耀行刑官"
+msgstr "the Glorious Executioner"
+
+msgid "冷血追命"
+msgstr "Whirling Death"
+
+msgid "蒙多医生"
+msgstr "Dr. Mundo"
+
+msgid "祖安狂人"
+msgstr "the Madman of Zaun"
+
+msgid "极限剂量"
+msgstr "Maximum Dosage"
+
+msgid "艾克"
+msgstr "Ekko"
+
+msgid "时间刺客"
+msgstr "the Boy Who Shattered Time"
+
+msgid "时空断裂"
+msgstr "Chronobreak"
+
+msgid "伊莉丝"
+msgstr "Elise"
+
+msgid "蜘蛛女皇"
+msgstr "the Spider Queen"
+
+msgid "蜘蛛形态"
+msgstr "Spider Form"
+
+msgid "伊芙琳"
+msgstr "Evelynn"
+
+msgid "痛苦之拥"
+msgstr "Agony's Embrace"
+
+msgid "最终抚慰"
+msgstr "Last Caress"
+
+msgid "伊泽瑞尔"
+msgstr "Ezreal"
+
+msgid "探险家"
+msgstr "the Prodigal Explorer"
+
+msgid "精准弹幕"
+msgstr "Trueshot Barrage"
+
+msgid "费德提克"
+msgstr "Fiddlesticks"
+
+msgid "远古恐惧"
+msgstr "the Ancient Fear"
+
+msgid "群鸦风暴"
+msgstr "Crowstorm"
+
+msgid "菲奥娜"
+msgstr "Fiora"
+
+msgid "无双剑姬"
+msgstr "the Grand Duelist"
+
+msgid "无双挑战"
+msgstr "Grand Challenge"
+
+msgid "菲兹"
+msgstr "Fizz"
+
+msgid "潮汐海灵"
+msgstr "the Tidal Trickster"
+
+msgid "巨鲨强袭"
+msgstr "Chum the Waters"
+
+msgid "加里奥"
+msgstr "Galio"
+
+msgid "正义巨像"
+msgstr "the Colossus"
+
+msgid "英雄登场"
+msgstr "Hero's Entrance"
+
+msgid "普朗克"
+msgstr "Gangplank"
+
+msgid "海洋之灾"
+msgstr "the Saltwater Scourge"
+
+msgid "加农炮幕"
+msgstr "Cannon Barrage"
+
+msgid "盖伦"
+msgstr "Garen"
+
+msgid "德玛西亚之力"
+msgstr "The Might of Demacia"
+
+msgid "德玛西亚正义"
+msgstr "Demacian Justice"
+
+msgid "纳尔"
+msgstr "Gnar"
+
+msgid "迷失之牙"
+msgstr "the Missing Link"
+
+msgid "呐啊！"
+msgstr "GNAR!"
+
+msgid "古拉加斯"
+msgstr "Gragas"
+
+msgid "酒桶"
+msgstr "the Rabble Rouser"
+
+msgid "爆破酒桶"
+msgstr "Explosive Cask"
+
+msgid "格雷福斯"
+msgstr "Graves"
+
+msgid "法外狂徒"
+msgstr "the Outlaw"
+
+msgid "终极爆弹"
+msgstr "Collateral Damage"
+
+msgid "格温"
+msgstr "Gwen"
+
+msgid "灵罗娃娃"
+msgstr "The Hallowed Seamstress"
+
+msgid "引针簇射"
+msgstr "Needlework"
+
+msgid "赫卡里姆"
+msgstr "Hecarim"
+
+msgid "战争之影"
+msgstr "the Shadow of War"
+
+msgid "暗影冲击"
+msgstr "Onslaught of Shadows"
+
+msgid "黑默丁格"
+msgstr "Heimerdinger"
+
+msgid "大发明家"
+msgstr "the Revered Inventor"
+
+msgid "升级！！！"
+msgstr "UPGRADE!!!"
+
+msgid "彗"
+msgstr "Hwei"
+
+msgid "异画师"
+msgstr "the Visionary"
+
+msgid "焚心绚华绘"
+msgstr "Spiraling Despair"
+
+msgid "俄洛伊"
+msgstr "Illaoi"
+
+msgid "海兽祭司"
+msgstr "the Kraken Priestess"
+
+msgid "过界信仰"
+msgstr "Leap of Faith"
+
+msgid "艾瑞莉娅"
+msgstr "Irelia"
+
+msgid "刀锋舞者"
+msgstr "the Blade Dancer"
+
+msgid "先锋之刃"
+msgstr "Vanguard's Edge"
+
+msgid "艾翁"
+msgstr "Ivern"
+
+msgid "翠神"
+msgstr "the Green Father"
+
+msgid "小菊！"
+msgstr "Daisy!"
+
+msgid "迦娜"
+msgstr "Janna"
+
+msgid "风暴之怒"
+msgstr "the Storm's Fury"
+
+msgid "复苏季风"
+msgstr "Monsoon"
+
+msgid "嘉文四世"
+msgstr "Jarvan IV"
+
+msgid "德玛西亚皇子"
+msgstr "the Exemplar of Demacia"
+
+msgid "天崩地裂"
+msgstr "Cataclysm"
+
+msgid "贾克斯"
+msgstr "Jax"
+
+msgid "武器大师"
+msgstr "Grandmaster-at-Arms"
+
+msgid "杰斯"
+msgstr "Jayce"
+
+msgid "未来守护者"
+msgstr "the Defender of Tomorrow"
+
+msgid "墨丘利之炮 / 墨丘利之锤"
+msgstr "Mercury Cannon / Mercury Hammer"
+
+msgid "烬"
+msgstr "Jhin"
+
+msgid "戏命师"
+msgstr "the Virtuoso"
+
+msgid "完美谢幕"
+msgstr "Curtain Call"
+
+msgid "金克丝"
+msgstr "Jinx"
+
+msgid "暴走萝莉"
+msgstr "the Loose Cannon"
+
+msgid "超究极死神飞弹！"
+msgstr "Super Mega Death Rocket!"
+
+msgid "卡莎"
+msgstr "Kai'Sa"
+
+msgid "虚空之女"
+msgstr "Daughter of the Void"
+
+msgid "猎手本能"
+msgstr "Killer Instinct"
+
+msgid "卡莉丝塔"
+msgstr "Kalista"
+
+msgid "复仇之矛"
+msgstr "the Spear of Vengeance"
+
+msgid "命运的召唤"
+msgstr "Fate's Call"
+
+msgid "卡尔玛"
+msgstr "Karma"
+
+msgid "天启者"
+msgstr "the Enlightened One"
+
+msgid "梵咒"
+msgstr "Mantra"
+
+msgid "卡尔萨斯"
+msgstr "Karthus"
+
+msgid "死亡颂唱者"
+msgstr "the Deathsinger"
+
+msgid "安魂曲"
+msgstr "Requiem"
+
+msgid "卡萨丁"
+msgstr "Kassadin"
+
+msgid "虚空行者"
+msgstr "the Void Walker"
+
+msgid "虚空行走"
+msgstr "Riftwalk"
+
+msgid "卡特琳娜"
+msgstr "Katarina"
+
+msgid "不祥之刃"
+msgstr "the Sinister Blade"
+
+msgid "死亡莲华"
+msgstr "Death Lotus"
+
+msgid "凯尔"
+msgstr "Kayle"
+
+msgid "正义天使"
+msgstr "the Righteous"
+
+msgid "圣裁之刻"
+msgstr "Divine Judgment"
+
+msgid "凯隐"
+msgstr "Kayn"
+
+msgid "影流之镰"
+msgstr "the Shadow Reaper"
+
+msgid "裂舍影"
+msgstr "Umbral Trespass"
+
+msgid "凯南"
+msgstr "Kennen"
+
+msgid "狂暴之心"
+msgstr "the Heart of the Tempest"
+
+msgid "秘奥义！万雷天牢引"
+msgstr "Slicing Maelstrom"
+
+msgid "卡兹克"
+msgstr "Kha'Zix"
+
+msgid "虚空掠夺者"
+msgstr "the Voidreaver"
+
+msgid "虚空来袭"
+msgstr "Void Assault"
+
+msgid "千珏"
+msgstr "Kindred"
+
+msgid "永猎双子"
+msgstr "The Eternal Hunters"
+
+msgid "羊灵生息"
+msgstr "Lamb's Respite"
+
+msgid "克烈"
+msgstr "Kled"
+
+msgid "暴怒骑士"
+msgstr "the Cantankerous Cavalier"
+
+msgid "冲啊——！！"
+msgstr "Chaaaaaaaarge!!!"
+
+msgid "克格莫"
+msgstr "Kog'Maw"
+
+msgid "深渊巨口"
+msgstr "the Mouth of the Abyss"
+
+msgid "活体大炮"
+msgstr "Living Artillery"
+
+msgid "奎桑提"
+msgstr "K'Sante"
+
+msgid "纳祖芒荣耀"
+msgstr "the Pride of Nazumah"
+
+msgid "傲岸雄姿"
+msgstr "All Out"
+
+msgid "乐芙兰"
+msgstr "LeBlanc"
+
+msgid "诡术妖姬"
+msgstr "the Deceiver"
+
+msgid "故技重施"
+msgstr "Mimic"
+
+msgid "李青"
+msgstr "Lee Sin"
+
+msgid "盲僧"
+msgstr "the Blind Monk"
+
+msgid "猛龙摆尾"
+msgstr "Dragon's Rage"
+
+msgid "蕾欧娜"
+msgstr "Leona"
+
+msgid "曙光女神"
+msgstr "the Radiant Dawn"
+
+msgid "日炎耀斑"
+msgstr "Solar Flare"
+
+msgid "莉莉娅"
+msgstr "Lillia"
+
+msgid "含羞蓓蕾"
+msgstr "the Bashful Bloom"
+
+msgid "夜阑谣"
+msgstr "Lilting Lullaby"
+
+msgid "丽桑卓"
+msgstr "Lissandra"
+
+msgid "冰霜女巫"
+msgstr "the Ice Witch"
+
+msgid "冰封陵墓"
+msgstr "Frozen Tomb"
+
+msgid "洛克"
+msgstr "Locke"
+
+msgid "灰烬驱魔人"
+msgstr "the Ashen Exorcist"
+
+msgid "万魔狱"
+msgstr "Purgatory"
+
+msgid "卢锡安"
+msgstr "Lucian"
+
+msgid "圣枪游侠"
+msgstr "the Purifier"
+
+msgid "圣枪洗礼"
+msgstr "The Culling"
+
+msgid "璐璐"
+msgstr "Lulu"
+
+msgid "仙灵女巫"
+msgstr "the Fae Sorceress"
+
+msgid "狂野生长"
+msgstr "Wild Growth"
+
+msgid "拉克丝"
+msgstr "Lux"
+
+msgid "光辉女郎"
+msgstr "the Lady of Luminosity"
+
+msgid "终极闪光"
+msgstr "Final Spark"
+
+msgid "墨菲特"
+msgstr "Malphite"
+
+msgid "熔岩巨兽"
+msgstr "Shard of the Monolith"
+
+msgid "势不可挡"
+msgstr "Unstoppable Force"
+
+msgid "玛尔扎哈"
+msgstr "Malzahar"
+
+msgid "虚空先知"
+msgstr "the Prophet of the Void"
+
+msgid "冥府之握"
+msgstr "Nether Grasp"
+
+msgid "茂凯"
+msgstr "Maokai"
+
+msgid "扭曲树精"
+msgstr "the Twisted Treant"
+
+msgid "自然之握"
+msgstr "Nature's Grasp"
+
+msgid "易"
+msgstr "Master Yi"
+
+msgid "无极剑圣"
+msgstr "the Wuju Bladesman"
+
+msgid "高原血统"
+msgstr "Highlander"
+
+msgid "梅尔"
+msgstr "Mel"
+
+msgid "流光镜影"
+msgstr "the Soul's Reflection"
+
+msgid "鎏金蚀日"
+msgstr "Golden Eclipse"
+
+msgid "米利欧"
+msgstr "Milio"
+
+msgid "明烛"
+msgstr "The Gentle Flame"
+
+msgid "生生不息"
+msgstr "Breath of Life"
+
+msgid "厄运小姐"
+msgstr "Miss Fortune"
+
+msgid "赏金猎人"
+msgstr "the Bounty Hunter"
+
+msgid "弹幕时间"
+msgstr "Bullet Time"
+
+msgid "孙悟空"
+msgstr "Wukong"
+
+msgid "齐天大圣"
+msgstr "the Monkey King"
+
+msgid "大闹天宫"
+msgstr "Cyclone"
+
+msgid "莫德凯撒"
+msgstr "Mordekaiser"
+
+msgid "铁铠冥魂"
+msgstr "the Iron Revenant"
+
+msgid "轮回绝境"
+msgstr "Realm of Death"
+
+msgid "莫甘娜"
+msgstr "Morgana"
+
+msgid "堕落天使"
+msgstr "the Fallen"
+
+msgid "灵魂镣铐"
+msgstr "Soul Shackles"
+
+msgid "纳亚菲利"
+msgstr "Naafiri"
+
+msgid "百裂冥犬"
+msgstr "the Hound of a Hundred Bites"
+
+msgid "猎狗血性"
+msgstr "Hounds' Pursuit"
+
+msgid "娜美"
+msgstr "Nami"
+
+msgid "唤潮鲛姬"
+msgstr "the Tidecaller"
+
+msgid "怒涛之啸"
+msgstr "Tidal Wave"
+
+msgid "内瑟斯"
+msgstr "Nasus"
+
+msgid "沙漠死神"
+msgstr "the Curator of the Sands"
+
+msgid "死神降临"
+msgstr "Fury of the Sands"
+
+msgid "诺提勒斯"
+msgstr "Nautilus"
+
+msgid "深海泰坦"
+msgstr "the Titan of the Depths"
+
+msgid "深海冲击"
+msgstr "Depth Charge"
+
+msgid "妮蔻"
+msgstr "Neeko"
+
+msgid "万花通灵"
+msgstr "the Curious Chameleon"
+
+msgid "怒放"
+msgstr "Pop Blossom"
+
+msgid "奈德丽"
+msgstr "Nidalee"
+
+msgid "狂野女猎手"
+msgstr "the Bestial Huntress"
+
+msgid "美洲狮形态"
+msgstr "Aspect Of The Cougar"
+
+msgid "尼菈"
+msgstr "Nilah"
+
+msgid "不羁之悦"
+msgstr "the Joy Unbound"
+
+msgid "神恩激荡"
+msgstr "Apotheosis"
+
+msgid "魔腾"
+msgstr "Nocturne"
+
+msgid "永恒梦魇"
+msgstr "the Eternal Nightmare"
+
+msgid "鬼影重重"
+msgstr "Paranoia"
+
+msgid "努努和威朗普"
+msgstr "Nunu & Willump"
+
+msgid "雪原双子"
+msgstr "the Boy and His Yeti"
+
+msgid "绝对零度"
+msgstr "Absolute Zero"
+
+msgid "奥拉夫"
+msgstr "Olaf"
+
+msgid "狂战士"
+msgstr "the Berserker"
+
+msgid "诸神黄昏"
+msgstr "Ragnarok"
+
+msgid "奥莉安娜"
+msgstr "Orianna"
+
+msgid "发条魔灵"
+msgstr "the Lady of Clockwork"
+
+msgid "指令：冲击波"
+msgstr "Command: Shockwave"
+
+msgid "奥恩"
+msgstr "Ornn"
+
+msgid "山隐之焰"
+msgstr "The Fire below the Mountain"
+
+msgid "熔铸之神的召唤"
+msgstr "Call of the Forge God"
+
+msgid "波比"
+msgstr "Poppy"
+
+msgid "圣锤之毅"
+msgstr "Keeper of the Hammer"
+
+msgid "持卫的裁决"
+msgstr "Keeper's Verdict"
+
+msgid "派克"
+msgstr "Pyke"
+
+msgid "血港鬼影"
+msgstr "the Bloodharbor Ripper"
+
+msgid "涌泉之恨"
+msgstr "Death From Below"
+
+msgid "奇亚娜"
+msgstr "Qiyana"
+
+msgid "元素女皇"
+msgstr "Empress of the Elements"
+
+msgid "惊才绝景"
+msgstr "Supreme Display of Talent"
+
+msgid "奎因"
+msgstr "Quinn"
+
+msgid "德玛西亚之翼"
+msgstr "Demacia's Wings"
+
+msgid "深入敌后"
+msgstr "Behind Enemy Lines"
+
+msgid "洛"
+msgstr "Rakan"
+
+msgid "幻翎"
+msgstr "The Charmer"
+
+msgid "惊鸿过隙"
+msgstr "The Quickness"
+
+msgid "拉莫斯"
+msgstr "Rammus"
+
+msgid "披甲龙龟"
+msgstr "the Armordillo"
+
+msgid "冲天猛撞"
+msgstr "Soaring Slam"
+
+msgid "雷克塞"
+msgstr "Rek'Sai"
+
+msgid "虚空遁地兽"
+msgstr "the Void Burrower"
+
+msgid "虚空猛冲"
+msgstr "Void Rush"
+
+msgid "芮尔"
+msgstr "Rell"
+
+msgid "镕铁少女"
+msgstr "the Iron Maiden"
+
+msgid "极涌"
+msgstr "Magnet Storm"
+
+msgid "烈娜塔 · 戈拉斯克"
+msgstr "Renata Glasc"
+
+msgid "炼金男爵"
+msgstr "the Chem-Baroness"
+
+msgid "恶意收购"
+msgstr "Hostile Takeover"
+
+msgid "雷克顿"
+msgstr "Renekton"
+
+msgid "荒漠屠夫"
+msgstr "the Butcher of the Sands"
+
+msgid "终极统治"
+msgstr "Dominus"
+
+msgid "雷恩加尔"
+msgstr "Rengar"
+
+msgid "傲之追猎者"
+msgstr "the Pridestalker"
+
+msgid "狩猎律动"
+msgstr "Thrill of the Hunt"
+
+msgid "锐雯"
+msgstr "Riven"
+
+msgid "放逐之刃"
+msgstr "the Exile"
+
+msgid "放逐之锋"
+msgstr "Blade of the Exile"
+
+msgid "兰博"
+msgstr "Rumble"
+
+msgid "机械公敌"
+msgstr "the Mechanized Menace"
+
+msgid "恒温灼烧"
+msgstr "The Equalizer"
+
+msgid "瑞兹"
+msgstr "Ryze"
+
+msgid "符文法师"
+msgstr "the Rune Mage"
+
+msgid "曲境折跃"
+msgstr "Realm Warp"
+
+msgid "莎弥拉"
+msgstr "Samira"
+
+msgid "沙漠玫瑰"
+msgstr "the Desert Rose"
+
+msgid "炼狱扳机"
+msgstr "Inferno Trigger"
+
+msgid "瑟庄妮"
+msgstr "Sejuani"
+
+msgid "北地之怒"
+msgstr "Fury of the North"
+
+msgid "极冰寒狱"
+msgstr "Glacial Prison"
+
+msgid "赛娜"
+msgstr "Senna"
+
+msgid "涤魂圣枪"
+msgstr "the Redeemer"
+
+msgid "暗影燎原"
+msgstr "Dawning Shadow"
+
+msgid "萨勒芬妮"
+msgstr "Seraphine"
+
+msgid "星籁歌姬"
+msgstr "the Starry-Eyed Songstress"
+
+msgid "炫音返场"
+msgstr "Encore"
+
+msgid "瑟提"
+msgstr "Sett"
+
+msgid "腕豪"
+msgstr "the Boss"
+
+msgid "叹为观止"
+msgstr "The Show Stopper"
+
+msgid "萨科"
+msgstr "Shaco"
+
+msgid "恶魔小丑"
+msgstr "the Demon Jester"
+
+msgid "幻像"
+msgstr "Hallucinate"
+
+msgid "慎"
+msgstr "Shen"
+
+msgid "暮光之眼"
+msgstr "the Eye of Twilight"
+
+msgid "秘奥义！慈悲度魂落"
+msgstr "Stand United"
+
+msgid "希瓦娜"
+msgstr "Shyvana"
+
+msgid "龙血武姬"
+msgstr "the Half-Dragon"
+
+msgid "魔龙降世"
+msgstr "Dragon's Descent"
+
+msgid "辛吉德"
+msgstr "Singed"
+
+msgid "炼金术士"
+msgstr "the Mad Chemist"
+
+msgid "疯狂药剂"
+msgstr "Insanity Potion"
+
+msgid "赛恩"
+msgstr "Sion"
+
+msgid "亡灵战神"
+msgstr "The Undead Juggernaut"
+
+msgid "蛮横冲撞"
+msgstr "Unstoppable Onslaught"
+
+msgid "出餐口配送加速"
+msgstr "Speed up deliveries"
+
+msgid "出餐口开启 8 秒加速区，途经员工移速提高 50%。"
+msgstr "Open a current at the pass for 8s. Staff crossing it move 50% faster."
+
+msgid "斯卡纳"
+msgstr "Skarner"
+
+msgid "上古领主"
+msgstr "the Primordial Sovereign"
+
+msgid "毒刺贯体"
+msgstr "Impale"
+
+msgid "斯莫德"
+msgstr "Smolder"
+
+msgid "炽炎雏龙"
+msgstr "the Fiery Fledgling"
+
+msgid "妈----！"
+msgstr "MMOOOMMMM!"
+
+msgid "娑娜"
+msgstr "Sona"
+
+msgid "琴瑟仙女"
+msgstr "Maven of the Strings"
+
+msgid "狂舞终乐章"
+msgstr "Crescendo"
+
+msgid "索拉卡"
+msgstr "Soraka"
+
+msgid "众星之子"
+msgstr "the Starchild"
+
+msgid "祈愿"
+msgstr "Wish"
+
+msgid "斯维因"
+msgstr "Swain"
+
+msgid "诺克萨斯统领"
+msgstr "the Noxian Grand General"
+
+msgid "恶魔升华"
+msgstr "Demonic Ascension"
+
+msgid "塞拉斯"
+msgstr "Sylas"
+
+msgid "解脱者"
+msgstr "the Unshackled"
+
+msgid "其人之道"
+msgstr "Hijack"
+
+msgid "辛德拉"
+msgstr "Syndra"
+
+msgid "暗黑元首"
+msgstr "the Dark Sovereign"
+
+msgid "能量倾泻"
+msgstr "Unleashed Power"
+
+msgid "塔姆"
+msgstr "Tahm Kench"
+
+msgid "河流之王"
+msgstr "The River King"
+
+msgid "大快朵颐"
+msgstr "Devour"
+
+msgid "塔莉垭"
+msgstr "Taliyah"
+
+msgid "岩雀"
+msgstr "the Stoneweaver"
+
+msgid "墙幔"
+msgstr "Weaver's Wall"
+
+msgid "泰隆"
+msgstr "Talon"
+
+msgid "刀锋之影"
+msgstr "the Blade's Shadow"
+
+msgid "暗影突袭"
+msgstr "Shadow Assault"
+
+msgid "塔里克"
+msgstr "Taric"
+
+msgid "瓦洛兰之盾"
+msgstr "the Shield of Valoran"
+
+msgid "宇宙之辉"
+msgstr "Cosmic Radiance"
+
+msgid "提莫"
+msgstr "Teemo"
+
+msgid "迅捷斥候"
+msgstr "the Swift Scout"
+
+msgid "种蘑菇"
+msgstr "Noxious Trap"
+
+msgid "锤石"
+msgstr "Thresh"
+
+msgid "魂锁典狱长"
+msgstr "the Chain Warden"
+
+msgid "幽冥监牢"
+msgstr "The Box"
+
+msgid "崔丝塔娜"
+msgstr "Tristana"
+
+msgid "麦林炮手"
+msgstr "the Yordle Gunner"
+
+msgid "毁灭射击"
+msgstr "Buster Shot"
+
+msgid "特朗德尔"
+msgstr "Trundle"
+
+msgid "巨魔之王"
+msgstr "the Troll King"
+
+msgid "强权至上"
+msgstr "Subjugate"
+
+msgid "泰达米尔"
+msgstr "Tryndamere"
+
+msgid "蛮族之王"
+msgstr "the Barbarian King"
+
+msgid "无尽怒火"
+msgstr "Undying Rage"
+
+msgid "崔斯特"
+msgstr "Twisted Fate"
+
+msgid "卡牌大师"
+msgstr "the Card Master"
+
+msgid "命运"
+msgstr "Destiny"
+
+msgid "图奇"
+msgstr "Twitch"
+
+msgid "瘟疫之源"
+msgstr "the Plague Rat"
+
+msgid "火力全开"
+msgstr "Spray and Pray"
+
+msgid "乌迪尔"
+msgstr "Udyr"
+
+msgid "兽灵行者"
+msgstr "the Spirit Walker"
+
+msgid "极凌飓风"
+msgstr "Wingborne Storm"
+
+msgid "厄加特"
+msgstr "Urgot"
+
+msgid "无畏战车"
+msgstr "the Dreadnought"
+
+msgid "超越死亡的恐惧"
+msgstr "Fear Beyond Death"
+
+msgid "韦鲁斯"
+msgstr "Varus"
+
+msgid "惩戒之箭"
+msgstr "the Arrow of Retribution"
+
+msgid "腐败锁链"
+msgstr "Chain of Corruption"
+
+msgid "薇恩"
+msgstr "Vayne"
+
+msgid "暗夜猎手"
+msgstr "the Night Hunter"
+
+msgid "终极时刻"
+msgstr "Final Hour"
+
+msgid "维迦"
+msgstr "Veigar"
+
+msgid "邪恶小法师"
+msgstr "the Tiny Master of Evil"
+
+msgid "能量爆裂"
+msgstr "Primordial Burst"
+
+msgid "维克兹"
+msgstr "Vel'Koz"
+
+msgid "虚空之眼"
+msgstr "the Eye of the Void"
+
+msgid "生命形态瓦解射线"
+msgstr "Life Form Disintegration Ray"
+
+msgid "薇古丝"
+msgstr "Vex"
+
+msgid "愁云使者"
+msgstr "the Gloomist"
+
+msgid "愁煞"
+msgstr "Shadow Surge"
+
+msgid "蔚"
+msgstr "Vi"
+
+msgid "皮城执法官"
+msgstr "the Piltover Enforcer"
+
+msgid "天霸横空烈轰"
+msgstr "Cease and Desist"
+
+msgid "佛耶戈"
+msgstr "Viego"
+
+msgid "破败之王"
+msgstr "The Ruined King"
+
+msgid "痛贯天灵"
+msgstr "Heartbreaker"
+
+msgid "维克托"
+msgstr "Viktor"
+
+msgid "奥术先驱"
+msgstr "the Herald of the Arcane"
+
+msgid "奥术风暴"
+msgstr "Arcane Storm"
+
+msgid "弗拉基米尔"
+msgstr "Vladimir"
+
+msgid "猩红收割者"
+msgstr "the Crimson Reaper"
+
+msgid "血之瘟疫"
+msgstr "Hemoplague"
+
+msgid "沃利贝尔"
+msgstr "Volibear"
+
+msgid "不灭狂雷"
+msgstr "the Relentless Storm"
+
+msgid "天声震落"
+msgstr "Stormbringer"
+
+msgid "沃里克"
+msgstr "Warwick"
+
+msgid "祖安怒兽"
+msgstr "the Uncaged Wrath of Zaun"
+
+msgid "无尽束缚"
+msgstr "Infinite Duress"
+
+msgid "霞"
+msgstr "Xayah"
+
+msgid "逆羽"
+msgstr "the Rebel"
+
+msgid "暴风羽刃"
+msgstr "Featherstorm"
+
+msgid "泽拉斯"
+msgstr "Xerath"
+
+msgid "远古巫灵"
+msgstr "the Magus Ascendant"
+
+msgid "奥术仪式"
+msgstr "Rite of the Arcane"
+
+msgid "赵信"
+msgstr "Xin Zhao"
+
+msgid "德邦总管"
+msgstr "the Seneschal of Demacia"
+
+msgid "新月护卫"
+msgstr "Crescent Guard"
+
+msgid "亚索"
+msgstr "Yasuo"
+
+msgid "疾风剑豪"
+msgstr "the Unforgiven"
+
+msgid "狂风绝息斩"
+msgstr "Last Breath"
+
+msgid "永恩"
+msgstr "Yone"
+
+msgid "封魔剑魂"
+msgstr "the Unforgotten"
+
+msgid "封尘绝念斩"
+msgstr "Fate Sealed"
+
+msgid "约里克"
+msgstr "Yorick"
+
+msgid "牧魂人"
+msgstr "Shepherd of Souls"
+
+msgid "海屿悼词"
+msgstr "Eulogy of the Isles"
+
+msgid "芸阿娜"
+msgstr "Yunara"
+
+msgid "不破之誓"
+msgstr "the Unbroken Faith"
+
+msgid "定圣诀"
+msgstr "Transcend One's Self"
+
+msgid "悠米"
+msgstr "Yuumi"
+
+msgid "魔法猫咪"
+msgstr "the Magical Cat"
+
+msgid "魔典终章"
+msgstr "Final Chapter"
+
+msgid "亚恒"
+msgstr "Zaahen"
+
+msgid "不落魔锋"
+msgstr "The Unsundered"
+
+msgid "大赦"
+msgstr "Grim Deliverance"
+
+msgid "扎克"
+msgstr "Zac"
+
+msgid "生化魔人"
+msgstr "the Secret Weapon"
+
+msgid "动感弹球"
+msgstr "Let's Bounce!"
+
+msgid "劫"
+msgstr "Zed"
+
+msgid "影流之主"
+msgstr "the Master of Shadows"
+
+msgid "禁奥义！瞬狱影杀阵"
+msgstr "Death Mark"
+
+msgid "泽丽"
+msgstr "Zeri"
+
+msgid "祖安花火"
+msgstr "The Spark of Zaun"
+
+msgid "超限爆闪"
+msgstr "Lightning Crash"
+
+msgid "吉格斯"
+msgstr "Ziggs"
+
+msgid "爆破鬼才"
+msgstr "the Hexplosives Expert"
+
+msgid "科学的地狱火炮"
+msgstr "Mega Inferno Bomb"
+
+msgid "基兰"
+msgstr "Zilean"
+
+msgid "时光守护者"
+msgstr "the Chronokeeper"
+
+msgid "时光倒流"
+msgstr "Chronoshift"
+
+msgid "佐伊"
+msgstr "Zoe"
+
+msgid "暮光星灵"
+msgstr "the Aspect of Twilight"
+
+msgid "折返跃迁"
+msgstr "Portal Jump"
+
+msgid "婕拉"
+msgstr "Zyra"
+
+msgid "荆棘之兴"
+msgstr "Rise of the Thorns"
+
+msgid "绞杀之藤"
+msgstr "Stranglethorns"
+
+msgid "英雄酒馆"
+msgstr "Champion Tavern"
+
+msgid "搜索英雄名或称号"
+msgstr "Search champion or title"
+
+msgid "经典皮肤"
+msgstr "Classic"
+
+msgid "送披萨的小姐姐 希维尔"
+msgstr "Pizza Delivery Sivir"
+
+msgid "已招募"
+msgstr "Recruited"
+
+msgid "招募到可调用池"
+msgstr "Recruit champion"
+
+msgid "皮肤已保存"
+msgstr "Skin saved"
+
+msgid "开局时可选择这位英雄"
+msgstr "Available in your next draft"
+
+msgid "被动"
+msgstr "Passive"
+
+msgid "英雄不存在"
+msgstr "Unknown champion"
+
+msgid "皮肤不可用"
+msgstr "Skin unavailable"
+
+msgid "当前没有可作用的订单或客人"
+msgstr "No eligible orders or guests"
+
+msgid "准备英雄入场…"
+msgstr "Preparing champions…"
+
+msgid "重试载入"
+msgstr "Retry loading"
+
+msgid " · 每做完两锅，下一锅用时减半。"
+msgstr " · Every third pot cooks in half the usual time."
+
+msgid "英雄酒馆 · 编队"
+msgstr "Champion Tavern · Squads"
+
+msgid "符文之地"
+msgstr "Runeterra"
+
+msgid "我的编队"
+msgstr "My squads"
+
+msgid "套用编队"
+msgstr "Use a squad"
+
+msgid "保存编队"
+msgstr "Save squad"
+
+msgid "查看全身形象"
+msgstr "Full-body view"
+
+msgid "查看立绘"
+msgstr "Splash art"
+
+msgid "货运驿站在夜间经营时开放当日排班。"
+msgstr "Visit the freight station at night to assign today’s staff."
+
+msgid "英雄与皮肤"
+msgstr "Champions & Skins"
+
+msgid "编队"
+msgstr "Squads"
+
+msgid "挑选成员"
+msgstr "Choose members"
+
+msgid "没有匹配的英雄"
+msgstr "No matching champions"
+
+msgid "加入编队"
+msgstr "Add to squad"
+
+msgid "移出编队"
+msgstr "Remove from squad"

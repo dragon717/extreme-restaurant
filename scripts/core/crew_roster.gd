@@ -3,14 +3,31 @@ extends RefCounted
 const Store = preload("res://scripts/core/save_store.gd")
 const LIMIT := 5
 const STARTERS := ["kilnkeeper", "ovenhand", "ferrier", "riverclaw", "mosskeeper"]
-const PROFILES := {
-	"kilnkeeper": {"name":"布兰德", "title":"复仇焰魂", "reference_skill":"烈焰风暴", "badge":"res://assets/crew/Brand-R.png", "roles":["chef"], "skill":"连灶飞火", "copy":"手动点燃附近已经备锅的灶。", "icon":"stove"},
+const ORIGINAL := {
+	"kilnkeeper": {"name":"布兰德", "title":"复仇焰魂", "reference_skill":"烈焰风暴", "badge":"res://assets/crew/Brand-R.png", "roles":["chef"], "skill":"烈焰风暴", "copy":"手动点燃附近已经备锅的灶。", "icon":"stove"},
 	"ovenhand": {"name":"潘森", "title":"不屈之枪", "reference_skill":"大荒星陨", "badge":"res://assets/crew/Pantheon-R.png", "roles":["chef","waiter"], "skill":"熟锅", "copy":"在后厨加快家常饭的烹饪。", "icon":"recipe"},
-	"ferrier": {"name":"希维尔", "title":"战争女神", "reference_skill":"狩猎", "badge":"res://assets/crew/Sivir-R.png", "roles":["waiter"], "skill":"河道急送", "copy":"手动开启出餐口旁的短时配送加速。", "icon":"move"},
-	"riverclaw": {"name":"峡谷迅捷蟹", "title":"", "reference_skill":"", "badge":"res://assets/crew/Scuttler-icon.png", "roles":["waiter"], "skill":"顺水", "copy":"受河道急送影响时多维持片刻。", "icon":"district"},
+	"ferrier": {"name":"希维尔", "title":"战争女神", "reference_skill":"狩猎", "badge":"res://assets/crew/Sivir-R.png", "roles":["waiter"], "skill":"狩猎", "copy":"手动开启出餐口旁的短时配送加速。", "icon":"move"},
+	"riverclaw": {"name":"峡谷迅捷蟹", "title":"", "reference_skill":"", "badge":"res://assets/crew/Scuttler-icon.png", "roles":["waiter"], "skill":"顺水", "copy":"受狩猎影响时多维持片刻。", "icon":"district"},
 	"mosskeeper": {"name":"魔沼蛙", "title":"", "reference_skill":"", "badge":"res://assets/crew/Gromp-icon.png", "roles":["waiter"], "skill":"熟客一眼", "copy":"为已选好菜的客人更快点单。", "icon":"crowd"},
-	"hearthling": {"name":"安妮", "title":"黑暗之女", "reference_skill":"提伯斯之怒", "badge":"res://assets/crew/Annie-R.png", "roles":["chef"], "skill":"隔灶助火", "copy":"和布兰德相邻备锅时，更早准备好连灶飞火。", "icon":"stove"},
+	"hearthling": {"name":"安妮", "title":"黑暗之女", "reference_skill":"提伯斯之怒", "badge":"res://assets/crew/Annie-R.png", "roles":["chef"], "skill":"隔灶助火", "copy":"和布兰德相邻备锅时，更早准备好烈焰风暴。", "icon":"stove"},
 }
+
+static var PROFILES: Dictionary = _profiles()
+static var cosmetic_choices := {}
+const PIZZA := "SivirPizza"
+
+static func _profiles() -> Dictionary:
+	var result: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/pc_heroes.json"))
+	for id in ORIGINAL:
+		if result.has(id):
+			result[id].passive = ORIGINAL[id].get("copy","") if id in ["ovenhand","hearthling"] else ""
+		else:
+			result[id] = ORIGINAL[id].duplicate(true)
+			result[id].passive = ORIGINAL[id].copy
+	return result
+
+static func artwork(id: String) -> String:
+	return PIZZA if id == "ferrier" and cosmetic_choices.get(id) == PIZZA else str(PROFILES.get(id,{}).get("asset",""))
 
 var unlocked: Array = []
 var groups: Array = []
@@ -19,6 +36,7 @@ var file_path := ""
 func _init(testing := false) -> void:
 	file_path = Store.default_path("crew_profile", testing)
 	var profile := Store.read_checkpoint(file_path)
+	cosmetic_choices = profile.get("skins",{}).duplicate() if profile.get("skins",{}) is Dictionary else {}
 	var pool = profile.get("unlocked", STARTERS)
 	if pool is Array:
 		for id in pool:
@@ -61,6 +79,22 @@ func save_group(index: int, label: String, lineup: Array) -> String:
 		next[index] = group
 	else:
 		next.append(group)
-	var error := Store.write_checkpoint({"unlocked": unlocked, "groups": next}, file_path)
+	var error := Store.write_checkpoint({"unlocked": unlocked, "groups": next, "skins":cosmetic_choices}, file_path)
 	if error.is_empty(): groups = next
+	return error
+
+func recruit(id: String) -> String:
+	if not PROFILES.has(id): return tr("英雄不存在")
+	var next := unlocked.duplicate()
+	if id not in next: next.append(id)
+	var error := Store.write_checkpoint({"unlocked":next,"groups":groups,"skins":cosmetic_choices},file_path)
+	if error.is_empty(): unlocked = next
+	return error
+
+func choose_skin(id: String, appearance: String) -> String:
+	if id != "ferrier" or appearance not in ["Sivir", PIZZA]: return tr("皮肤不可用")
+	var next := cosmetic_choices.duplicate()
+	next[id] = appearance
+	var error := Store.write_checkpoint({"unlocked":unlocked,"groups":groups,"skins":next},file_path)
+	if error.is_empty(): cosmetic_choices = next
 	return error

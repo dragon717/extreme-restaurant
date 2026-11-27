@@ -295,6 +295,25 @@ for i in range(15):
 chim.prism(section((0,0),.64),7.34,7.58,stone)
 chim.prism(section((0,0),.37),7.585,7.595,iron)
 collections.append(export("stone_chimney",{"Masonry_flue":chim}))
+# Dining chair. Its tall open back faces away from the tabletop (Blender -Y).
+seat=Layer()
+for side in [-1,1]:
+    for end in [-1,1]:
+        seat.bar((side*.225,end*.184,0),(side*.193,end*.149,.31),.057,.062,oak)
+    seat.bar((side*.195,-.150,.29),(side*.215,-.203,.735),.059,.067,oak)
+seat.bar((-.20,.145,.245),(.20,.145,.245),.055,.075,oak)
+outline=[(-.254,-.177),(-.209,-.208),(.209,-.208),(.254,-.177),
+         (.254,.142),(.210,.218),(-.210,.218),(-.254,.142)]
+seat.prism(outline,.265,.321,oak)
+seat.prism([(x*.934,y*.93) for x,y in outline],.320,.344,trim)
+seat.prism([(x*.91,y*.91) for x,y in outline],.342,.379,cloth)
+for side in [-1,1]:
+    seat.bar((side*.21,-.201,.662),(side*.128,-.217,.735),.060,.077,oak)
+    seat.bar((side*.128,-.217,.735),(0,-.22,.746),.059,.079,oak)
+    seat.bar((side*.098,-.181,.383),(side*.114,-.202,.682),.043,.036,oak)
+seat.bar((-.195,-.199,.544),(.195,-.199,.544),.034,.065,oak)
+seat.bar((-.122,-.243,.731),(.122,-.243,.731),.014,.025,trim)
+collections.append(export("dining_chair",{"Dining_chair":seat}))
 # Keep the editable master arranged for inspection. Individual GLBs have local origins.
 for idx,coll in enumerate(collections):
     for obj in coll.objects:

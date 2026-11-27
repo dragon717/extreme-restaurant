@@ -14,3 +14,27 @@ float metal_trim(vec3 color) {
 	float spread = max(max(color.r,color.g),color.b)-min(min(color.r,color.g),color.b);
 	return armour*(1.-smoothstep(.05,.22,spread))*smoothstep(.12,.45,dot(color,vec3(.27,.58,.15)));
 }
+
+// Stroke width is measured in display pixels. Clamp every lookup to its atlas
+// cell so a neighbour's weapon or silhouette cannot leak across frames.
+vec4 outlined_paint(vec2 at) {
+	vec4 fill = texture(paint,at);
+	vec2 dx = dFdx(at), dy = dFdy(at);
+	vec2 pixels = vec2(textureSize(paint,0));
+	float stride = max(length(dx*pixels),length(dy*pixels));
+	float width = mix(2.1,1.35,smoothstep(1.,5.,stride));
+	if(fill.a>.96) return fill;
+	vec2 grid = vec2(4., max(1., round(pixels.y*4./pixels.x)));
+	vec2 a = floor(at*grid)/grid + .5/pixels;
+	vec2 b = a + 1./grid - 1./pixels;
+	float edge=0.;
+	for(int k=0;k<8;k++){
+		float angle=float(k)*.78539816;
+		vec2 delta=(cos(angle)*dx+sin(angle)*dy)*width;
+		edge=max(edge,textureGrad(paint,clamp(at+delta,a,b),dx,dy).a);
+	}
+	float line=edge*(1.-fill.a);
+	float alpha=fill.a+line;
+	vec3 ink=vec3(.075,.083,.093);
+	return vec4(mix(ink,fill.rgb,fill.a/max(.0001,alpha)),alpha);
+}
