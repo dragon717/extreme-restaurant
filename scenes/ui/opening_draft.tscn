@@ -14,10 +14,17 @@ anchor_right = 1
 anchor_bottom = 1
 script = ExtResource("script")
 
-[node name="Page" type="Control" parent="."]
+[node name="PageScroll" type="ScrollContainer" parent="."]
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Page" type="Control" parent="PageScroll"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="Backdrop" type="TextureRect" parent="Page"]
+[node name="Backdrop" type="TextureRect" parent="PageScroll/Page"]
 layout_mode = 1
 anchor_left = 0
 anchor_top = 0
@@ -29,7 +36,7 @@ expand_mode = 1
 stretch_mode = 6
 mouse_filter = 2
 
-[node name="Portrait" type="TextureRect" parent="Page"]
+[node name="Portrait" type="TextureRect" parent="PageScroll/Page"]
 layout_mode = 1
 unique_name_in_owner = true
 anchor_left = 0.0
@@ -41,108 +48,128 @@ expand_mode = 1
 stretch_mode = 6
 mouse_filter = 2
 
-[node name="Left" type="VBoxContainer" parent="Page"]
+[node name="Left" type="VBoxContainer" parent="PageScroll/Page"]
 layout_mode = 1
 unique_name_in_owner = true
 anchor_left = 0.59
 anchor_top = 0.037
 anchor_right = 0.971
 anchor_bottom = 0.77
-theme_override_constants/separation = 9
+theme_override_constants/separation = 6
 
-[node name="Chapter" type="Label" parent="Page/Left"]
+[node name="Heading" type="VBoxContainer" parent="PageScroll/Page"]
+mouse_filter = 2
+unique_name_in_owner = true
+theme_override_constants/separation = 5
+
+[node name="HeaderRow" type="HFlowContainer" parent="PageScroll/Page/Heading"]
+mouse_filter = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 4
+
+[node name="Titles" type="VBoxContainer" parent="PageScroll/Page/Heading/HeaderRow"]
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Chapter" type="Label" parent="PageScroll/Page/Heading/HeaderRow/Titles"]
 unique_name_in_owner = true
 text = ""
 theme_override_font_sizes/font_size = 15
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.87,0.74,0.47,1)
 
-[node name="Title" type="Label" parent="Page/Left"]
+[node name="Title" type="Label" parent="PageScroll/Page/Heading/HeaderRow/Titles"]
 unique_name_in_owner = true
 text = "选择本局英雄"
 theme_override_font_sizes/font_size = 37
 mouse_filter = 2
 
-[node name="Rule" type="TextureRect" parent="Page/Left"]
+[node name="TavernTabs" type="HBoxContainer" parent="PageScroll/Page/Heading/HeaderRow"]
+unique_name_in_owner = true
+visible = false
+size_flags_vertical = 4
+theme_override_constants/separation = 8
+
+[node name="BrowseTab" type="Button" parent="PageScroll/Page/Heading/HeaderRow/TavernTabs"]
+unique_name_in_owner = true
+toggle_mode = true
+text = "英雄与皮肤"
+
+[node name="FormationTab" type="Button" parent="PageScroll/Page/Heading/HeaderRow/TavernTabs"]
+unique_name_in_owner = true
+toggle_mode = true
+text = "编队"
+
+[node name="Rule" type="TextureRect" parent="PageScroll/Page/Heading"]
 modulate = Color(1,1,1,0.49)
 custom_minimum_size = Vector2(0,8)
 texture = ExtResource("rule")
 expand_mode = 1
 mouse_filter = 2
 
-[node name="TavernTabs" type="HBoxContainer" parent="Page/Left"]
+[node name="Lineup" type="VBoxContainer" parent="PageScroll/Page"]
+mouse_filter = 2
 unique_name_in_owner = true
-visible = false
-theme_override_constants/separation = 8
+theme_override_constants/separation = 5
 
-[node name="BrowseTab" type="Button" parent="Page/Left/TavernTabs"]
-unique_name_in_owner = true
-toggle_mode = true
-text = "英雄与皮肤"
-custom_minimum_size = Vector2(112,34)
-
-[node name="FormationTab" type="Button" parent="Page/Left/TavernTabs"]
-unique_name_in_owner = true
-toggle_mode = true
-text = "编队"
-custom_minimum_size = Vector2(88,34)
-
-[node name="SquadLabel" type="Label" parent="Page/Left"]
+[node name="SquadLabel" type="Label" parent="PageScroll/Page/Lineup"]
 unique_name_in_owner = true
 text = "当班阵容"
 theme_override_font_sizes/font_size = 16
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.87,0.74,0.47,1)
 
-[node name="Squad" type="HBoxContainer" parent="Page/Left"]
+[node name="Squad" type="HBoxContainer" parent="PageScroll/Page/Lineup"]
 unique_name_in_owner = true
 theme_override_constants/separation = 8
 
-[node name="PoolLabel" type="Label" parent="Page/Left"]
+[node name="Roles" type="HBoxContainer" parent="PageScroll/Page/Left"]
 unique_name_in_owner = true
+theme_override_constants/separation = 4
+
+[node name="PoolLabel" type="Label" parent="PageScroll/Page/Left/Roles"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
 text = "候选角色"
 theme_override_font_sizes/font_size = 16
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.87,0.74,0.47,1)
 
-[node name="Search" type="LineEdit" parent="Page/Left"]
+[node name="All" type="Button" parent="PageScroll/Page/Left/Roles"]
+toggle_mode = true
+text = "全部"
+
+[node name="Chef" type="Button" parent="PageScroll/Page/Left/Roles"]
+toggle_mode = true
+text = "厨师"
+
+[node name="Waiter" type="Button" parent="PageScroll/Page/Left/Roles"]
+toggle_mode = true
+text = "服务员"
+
+[node name="Search" type="LineEdit" parent="PageScroll/Page/Left"]
 unique_name_in_owner = true
 placeholder_text = "搜索英雄名或称号"
 clear_button_enabled = true
 custom_minimum_size = Vector2(0,34)
 
-[node name="PoolScroll" type="ScrollContainer" parent="Page/Left"]
+[node name="PoolScroll" type="ScrollContainer" parent="PageScroll/Page/Left"]
 unique_name_in_owner = true
-size_flags_vertical = 3
-custom_minimum_size = Vector2(0,66)
+size_flags_vertical = 0
+vertical_scroll_mode = 4
+scroll_deadzone = 7
 horizontal_scroll_mode = 0
 follow_focus = true
 
-[node name="Pool" type="GridContainer" parent="Page/Left/PoolScroll"]
+[node name="Pool" type="GridContainer" parent="PageScroll/Page/Left/PoolScroll"]
 unique_name_in_owner = true
+size_flags_horizontal = 0
 columns = 3
-theme_override_constants/h_separation = 10
+theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 7
 
-[node name="Pages" type="HBoxContainer" parent="Page/Left"]
-unique_name_in_owner = true
-alignment = 1
-theme_override_constants/separation = 14
-
-[node name="Previous" type="Button" parent="Page/Left/Pages"]
-unique_name_in_owner = true
-text = "‹"
-custom_minimum_size = Vector2(40,28)
-
-[node name="PageNumber" type="Label" parent="Page/Left/Pages"]
-unique_name_in_owner = true
-
-[node name="Next" type="Button" parent="Page/Left/Pages"]
-unique_name_in_owner = true
-text = "›"
-custom_minimum_size = Vector2(40,28)
-
-[node name="HeroInfo" type="VBoxContainer" parent="Page"]
+[node name="HeroInfo" type="VBoxContainer" parent="PageScroll/Page"]
+mouse_filter = 2
 layout_mode = 1
 unique_name_in_owner = true
 theme_override_constants/separation = 8
@@ -152,72 +179,73 @@ anchor_right = 0.54
 anchor_bottom = 0.775
 alignment = 2
 
-[node name="HeroTitle" type="Label" parent="Page/HeroInfo"]
+[node name="HeroTitle" type="Label" parent="PageScroll/Page/HeroInfo"]
 unique_name_in_owner = true
 text = ""
 theme_override_font_sizes/font_size = 19
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.87,0.74,0.47,1)
 
-[node name="HeroName" type="Label" parent="Page/HeroInfo"]
+[node name="HeroName" type="Label" parent="PageScroll/Page/HeroInfo"]
 unique_name_in_owner = true
 text = ""
 theme_override_font_sizes/font_size = 39
 mouse_filter = 2
 
-[node name="Ability" type="HBoxContainer" parent="Page/HeroInfo"]
+[node name="Ability" type="HBoxContainer" parent="PageScroll/Page/HeroInfo"]
+mouse_filter = 2
 unique_name_in_owner = true
 theme_override_constants/separation = 8
 
-[node name="SkillIcon" type="TextureRect" parent="Page/HeroInfo/Ability"]
+[node name="SkillIcon" type="TextureRect" parent="PageScroll/Page/HeroInfo/Ability"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(38,38)
 expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
 
-[node name="Skill" type="Label" parent="Page/HeroInfo/Ability"]
+[node name="Skill" type="Label" parent="PageScroll/Page/HeroInfo/Ability"]
 unique_name_in_owner = true
 text = ""
 theme_override_font_sizes/font_size = 19
 mouse_filter = 2
 
-[node name="Description" type="Label" parent="Page/HeroInfo"]
+[node name="Description" type="Label" parent="PageScroll/Page/HeroInfo"]
 unique_name_in_owner = true
 text = ""
 theme_override_font_sizes/font_size = 16
 mouse_filter = 2
 autowrap_mode = 3
 
-[node name="StageTools" type="HBoxContainer" parent="Page/HeroInfo"]
+[node name="StageTools" type="HBoxContainer" parent="PageScroll/Page/HeroInfo"]
+mouse_filter = 2
 unique_name_in_owner = true
 theme_override_constants/separation = 8
 
-[node name="Skin" type="OptionButton" parent="Page/HeroInfo/StageTools"]
+[node name="Skin" type="OptionButton" parent="PageScroll/Page/HeroInfo/StageTools"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(140,32)
 
-[node name="StageMode" type="Button" parent="Page/HeroInfo/StageTools"]
+[node name="StageMode" type="Button" parent="PageScroll/Page/HeroInfo/StageTools"]
 unique_name_in_owner = true
 text = "查看全身形象"
 
-[node name="PickActions" type="HBoxContainer" parent="Page/HeroInfo"]
+[node name="PickActions" type="HBoxContainer" parent="PageScroll/Page/HeroInfo"]
+mouse_filter = 2
 unique_name_in_owner = true
 theme_override_constants/separation = 8
 
-[node name="Pick" type="Button" parent="Page/HeroInfo/PickActions"]
+[node name="Pick" type="Button" parent="PageScroll/Page/HeroInfo/PickActions"]
 unique_name_in_owner = true
 text = "加入阵容"
-custom_minimum_size = Vector2(137,41)
 mouse_default_cursor_shape = 2
 
-[node name="Position" type="Button" parent="Page/HeroInfo/PickActions"]
+[node name="Position" type="Button" parent="PageScroll/Page/HeroInfo/PickActions"]
 unique_name_in_owner = true
 text = ""
-custom_minimum_size = Vector2(96,41)
 mouse_default_cursor_shape = 2
 
-[node name="Footer" type="VBoxContainer" parent="Page"]
+[node name="Footer" type="VBoxContainer" parent="PageScroll/Page"]
 layout_mode = 1
 unique_name_in_owner = true
 theme_override_constants/separation = 8
@@ -227,18 +255,18 @@ anchor_right = 0.955
 anchor_bottom = 0.99
 theme_override_constants/separation = 5
 
-[node name="Stats" type="HBoxContainer" parent="Page/Footer"]
+[node name="Stats" type="HBoxContainer" parent="PageScroll/Page/Footer"]
 unique_name_in_owner = true
 theme_override_constants/separation = 8
 
-[node name="Counts" type="Label" parent="Page/Footer/Stats"]
+[node name="Counts" type="Label" parent="PageScroll/Page/Footer/Stats"]
 unique_name_in_owner = true
 text = ""
 theme_override_font_sizes/font_size = 15
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.87,0.74,0.47,1)
 
-[node name="Skills" type="Label" parent="Page/Footer/Stats"]
+[node name="Skills" type="Label" parent="PageScroll/Page/Footer/Stats"]
 unique_name_in_owner = true
 text = ""
 theme_override_font_sizes/font_size = 14
@@ -246,46 +274,42 @@ mouse_filter = 2
 size_flags_horizontal = 3
 horizontal_alignment = 2
 
-[node name="Cooperation" type="Label" parent="Page/Footer"]
+[node name="Cooperation" type="Label" parent="PageScroll/Page/Footer"]
 unique_name_in_owner = true
 text = ""
 theme_override_font_sizes/font_size = 14
 mouse_filter = 2
 autowrap_mode = 3
 
-[node name="GroupTools" type="HBoxContainer" parent="Page"]
+[node name="GroupTools" type="HBoxContainer" parent="PageScroll/Page"]
 layout_mode = 1
 unique_name_in_owner = true
 theme_override_constants/separation = 8
 
-[node name="EditGroups" type="Button" parent="Page/GroupTools"]
+[node name="EditGroups" type="Button" parent="PageScroll/Page/GroupTools"]
 unique_name_in_owner = true
 text = "阵容分组"
-custom_minimum_size = Vector2(0,39)
 mouse_default_cursor_shape = 2
 
-[node name="HelperButton" type="Button" parent="Page/GroupTools"]
+[node name="HelperButton" type="Button" parent="PageScroll/Page/GroupTools"]
 unique_name_in_owner = true
 text = "补位小兵"
-custom_minimum_size = Vector2(84,38)
 
-[node name="Space" type="Control" parent="Page/GroupTools"]
+[node name="Space" type="Control" parent="PageScroll/Page/GroupTools"]
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="Cancel" type="Button" parent="Page/GroupTools"]
+[node name="Cancel" type="Button" parent="PageScroll/Page/GroupTools"]
 unique_name_in_owner = true
 text = "返回"
-custom_minimum_size = Vector2(70,39)
 mouse_default_cursor_shape = 2
 
-[node name="Confirm" type="Button" parent="Page/GroupTools"]
+[node name="Confirm" type="Button" parent="PageScroll/Page/GroupTools"]
 unique_name_in_owner = true
 text = "锁定阵容"
-custom_minimum_size = Vector2(145,42)
 mouse_default_cursor_shape = 2
 
-[node name="GroupDrawer" type="VBoxContainer" parent="Page"]
+[node name="GroupDrawer" type="VBoxContainer" parent="PageScroll/Page"]
 layout_mode = 1
 unique_name_in_owner = true
 anchor_left = 0.59
@@ -295,66 +319,69 @@ anchor_bottom = 0.75
 mouse_filter = 0
 visible = false
 
-[node name="Backing" type="PanelContainer" parent="Page/GroupDrawer"]
+[node name="Backing" type="PanelContainer" parent="PageScroll/Page/GroupDrawer"]
 unique_name_in_owner = true
 
-[node name="Fields" type="VBoxContainer" parent="Page/GroupDrawer/Backing"]
+[node name="Fields" type="VBoxContainer" parent="PageScroll/Page/GroupDrawer/Backing"]
 theme_override_constants/separation = 12
 
-[node name="LoadRow" type="HBoxContainer" parent="Page/GroupDrawer/Backing/Fields"]
-theme_override_constants/separation = 6
-
-[node name="GroupList" type="OptionButton" parent="Page/GroupDrawer/Backing/Fields/LoadRow"]
+[node name="GroupScroll" type="ScrollContainer" parent="PageScroll/Page/GroupDrawer/Backing/Fields"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(170,38)
+horizontal_scroll_mode = 0
+follow_focus = true
+size_flags_horizontal = 3
 
-[node name="Apply" type="Button" parent="Page/GroupDrawer/Backing/Fields/LoadRow"]
+[node name="GroupList" type="VBoxContainer" parent="PageScroll/Page/GroupDrawer/Backing/Fields/GroupScroll"]
 unique_name_in_owner = true
-text = "套用分组"
-custom_minimum_size = Vector2(0,39)
-mouse_default_cursor_shape = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
 
-[node name="Clear" type="Button" parent="Page/GroupDrawer/Backing/Fields/LoadRow"]
+[node name="DraftRow" type="Button" parent="PageScroll/Page/GroupDrawer/Backing/Fields"]
+unique_name_in_owner = true
+visible = false
+alignment = 0
+
+[node name="Clear" type="Button" parent="PageScroll/Page/GroupDrawer/Backing/Fields"]
 unique_name_in_owner = true
 text = "手动重选"
 custom_minimum_size = Vector2(0,39)
 mouse_default_cursor_shape = 2
 
-[node name="Editor" type="HBoxContainer" parent="Page/GroupDrawer/Backing/Fields"]
+[node name="Editor" type="HFlowContainer" parent="PageScroll/Page/GroupDrawer/Backing/Fields"]
 unique_name_in_owner = true
 theme_override_constants/separation = 8
 
-[node name="GroupName" type="LineEdit" parent="Page/GroupDrawer/Backing/Fields/Editor"]
+[node name="GroupName" type="LineEdit" parent="PageScroll/Page/GroupDrawer/Backing/Fields/Editor"]
 unique_name_in_owner = true
 max_length = 36
 custom_minimum_size = Vector2(170,35)
 placeholder_text = "分组名称"
 
-[node name="SaveGroup" type="Button" parent="Page/GroupDrawer/Backing/Fields/Editor"]
+[node name="SaveGroup" type="Button" parent="PageScroll/Page/GroupDrawer/Backing/Fields/Editor"]
 unique_name_in_owner = true
 text = "保存分组"
 custom_minimum_size = Vector2(82,35)
 mouse_default_cursor_shape = 2
 
-[node name="NewGroup" type="Button" parent="Page/GroupDrawer/Backing/Fields/Editor"]
+[node name="NewGroup" type="Button" parent="PageScroll/Page/GroupDrawer/Backing/Fields/Editor"]
 unique_name_in_owner = true
 text = "新建分组"
 custom_minimum_size = Vector2(82,35)
 mouse_default_cursor_shape = 2
 
-[node name="ChooseMembers" type="Button" parent="Page/GroupDrawer/Backing/Fields"]
+[node name="ChooseMembers" type="Button" parent="PageScroll/Page/GroupDrawer/Backing/Fields"]
 unique_name_in_owner = true
 text = "挑选成员"
 custom_minimum_size = Vector2(90,36)
 
-[node name="Status" type="Label" parent="Page/Footer"]
+[node name="Status" type="Label" parent="PageScroll/Page/Footer"]
 unique_name_in_owner = true
 text = ""
 theme_override_font_sizes/font_size = 13
 mouse_filter = 2
 visible = false
 
-[node name="HelperMount" type="PanelContainer" parent="Page"]
+[node name="HelperMount" type="PanelContainer" parent="PageScroll/Page"]
 layout_mode = 1
 unique_name_in_owner = true
 visible = false

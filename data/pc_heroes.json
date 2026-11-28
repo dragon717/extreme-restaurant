@@ -14,7 +14,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Aatrox-R.webp",
-  "portrait_icon": "res://assets/league/icons/Aatrox.webp"
+  "portrait_icon": "res://assets/league/icons/Aatrox.webp",
+  "vfx": "wings",
+  "vfx_color": "ff2951"
  },
  "pc_ahri": {
   "asset": "Ahri",
@@ -31,7 +33,10 @@
   "cooldown": 41,
   "icon": "move",
   "badge": "res://assets/league/icons/Ahri-R.webp",
-  "portrait_icon": "res://assets/league/icons/Ahri.webp"
+  "portrait_icon": "res://assets/league/icons/Ahri.webp",
+  "vfx": "dash",
+  "vfx_color": "41dbff",
+  "pulses": 3
  },
  "pc_akali": {
   "asset": "Akali",
@@ -48,7 +53,10 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Akali-R.webp",
-  "portrait_icon": "res://assets/league/icons/Akali.webp"
+  "portrait_icon": "res://assets/league/icons/Akali.webp",
+  "vfx": "dash",
+  "vfx_color": "73ff7c",
+  "pulses": 2
  },
  "pc_akshan": {
   "asset": "Akshan",
@@ -65,7 +73,10 @@
   "cooldown": 29,
   "icon": "stove",
   "badge": "res://assets/league/icons/Akshan-R.webp",
-  "portrait_icon": "res://assets/league/icons/Akshan.webp"
+  "portrait_icon": "res://assets/league/icons/Akshan.webp",
+  "vfx": "spear",
+  "vfx_color": "ffae46",
+  "pulses": 5
  },
  "pc_alistar": {
   "asset": "Alistar",
@@ -82,7 +93,9 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/Alistar-R.webp",
-  "portrait_icon": "res://assets/league/icons/Alistar.webp"
+  "portrait_icon": "res://assets/league/icons/Alistar.webp",
+  "vfx": "sanctuary",
+  "vfx_color": "ff6e4d"
  },
  "pc_ambessa": {
   "asset": "Ambessa",
@@ -99,7 +112,9 @@
   "cooldown": 38,
   "icon": "stove",
   "badge": "res://assets/league/icons/Ambessa-R.webp",
-  "portrait_icon": "res://assets/league/icons/Ambessa.webp"
+  "portrait_icon": "res://assets/league/icons/Ambessa.webp",
+  "vfx": "dash",
+  "vfx_color": "ff7c5e"
  },
  "pc_amumu": {
   "asset": "Amumu",
@@ -116,7 +131,9 @@
   "cooldown": 44,
   "icon": "move",
   "badge": "res://assets/league/icons/Amumu-R.webp",
-  "portrait_icon": "res://assets/league/icons/Amumu.webp"
+  "portrait_icon": "res://assets/league/icons/Amumu.webp",
+  "vfx": "nova",
+  "vfx_color": "ffa129"
  },
  "pc_anivia": {
   "asset": "Anivia",
@@ -133,7 +150,9 @@
   "cooldown": 24,
   "icon": "move",
   "badge": "res://assets/league/icons/Anivia-R.webp",
-  "portrait_icon": "res://assets/league/icons/Anivia.webp"
+  "portrait_icon": "res://assets/league/icons/Anivia.webp",
+  "vfx": "storm",
+  "vfx_color": "6bacff"
  },
  "hearthling": {
   "asset": "Annie",
@@ -150,7 +169,9 @@
   "cooldown": 38,
   "icon": "stove",
   "badge": "res://assets/league/icons/Annie-R.webp",
-  "portrait_icon": "res://assets/league/icons/Annie.webp"
+  "portrait_icon": "res://assets/league/icons/Annie.webp",
+  "vfx": "familiar",
+  "vfx_color": "ffa32d"
  },
  "pc_aphelios": {
   "asset": "Aphelios",
@@ -167,7 +188,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Aphelios-R.webp",
-  "portrait_icon": "res://assets/league/icons/Aphelios.webp"
+  "portrait_icon": "res://assets/league/icons/Aphelios.webp",
+  "vfx": "orb",
+  "vfx_color": "85baff"
  },
  "pc_ashe": {
   "asset": "Ashe",
@@ -184,7 +207,9 @@
   "cooldown": 29,
   "icon": "move",
   "badge": "res://assets/league/icons/Ashe-R.webp",
-  "portrait_icon": "res://assets/league/icons/Ashe.webp"
+  "portrait_icon": "res://assets/league/icons/Ashe.webp",
+  "vfx": "spear",
+  "vfx_color": "2987ff"
  },
  "pc_aurelionsol": {
   "asset": "AurelionSol",
@@ -201,7 +226,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/AurelionSol-R.webp",
-  "portrait_icon": "res://assets/league/icons/AurelionSol.webp"
+  "portrait_icon": "res://assets/league/icons/AurelionSol.webp",
+  "vfx": "fissure",
+  "vfx_color": "3a90ff"
  },
  "pc_aurora": {
   "asset": "Aurora",
@@ -218,7 +245,9 @@
   "cooldown": 41,
   "icon": "move",
   "badge": "res://assets/league/icons/Aurora-R.webp",
-  "portrait_icon": "res://assets/league/icons/Aurora.webp"
+  "portrait_icon": "res://assets/league/icons/Aurora.webp",
+  "vfx": "rift",
+  "vfx_color": "70aeff"
  },
  "pc_azir": {
   "asset": "Azir",
@@ -235,7 +264,9 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/Azir-R.webp",
-  "portrait_icon": "res://assets/league/icons/Azir.webp"
+  "portrait_icon": "res://assets/league/icons/Azir.webp",
+  "vfx": "wave",
+  "vfx_color": "ffb14c"
  },
  "pc_bard": {
   "asset": "Bard",
@@ -252,7 +283,9 @@
   "cooldown": 32,
   "icon": "move",
   "badge": "res://assets/league/icons/Bard-R.webp",
-  "portrait_icon": "res://assets/league/icons/Bard.webp"
+  "portrait_icon": "res://assets/league/icons/Bard.webp",
+  "vfx": "sanctuary",
+  "vfx_color": "ff8468"
  },
  "pc_belveth": {
   "asset": "Belveth",
@@ -269,7 +302,9 @@
   "cooldown": 24,
   "icon": "move",
   "badge": "res://assets/league/icons/Belveth-R.webp",
-  "portrait_icon": "res://assets/league/icons/Belveth.webp"
+  "portrait_icon": "res://assets/league/icons/Belveth.webp",
+  "vfx": "wings",
+  "vfx_color": "ffc274"
  },
  "pc_blitzcrank": {
   "asset": "Blitzcrank",
@@ -286,7 +321,9 @@
   "cooldown": 24,
   "icon": "move",
   "badge": "res://assets/league/icons/Blitzcrank-R.webp",
-  "portrait_icon": "res://assets/league/icons/Blitzcrank.webp"
+  "portrait_icon": "res://assets/league/icons/Blitzcrank.webp",
+  "vfx": "nova",
+  "vfx_color": "56dfff"
  },
  "kilnkeeper": {
   "asset": "Brand",
@@ -303,7 +340,9 @@
   "cooldown": 26,
   "icon": "stove",
   "badge": "res://assets/league/icons/Brand-R.webp",
-  "portrait_icon": "res://assets/league/icons/Brand.webp"
+  "portrait_icon": "res://assets/league/icons/Brand.webp",
+  "vfx": "orb",
+  "vfx_color": "ffa531"
  },
  "pc_braum": {
   "asset": "Braum",
@@ -320,7 +359,9 @@
   "cooldown": 38,
   "icon": "move",
   "badge": "res://assets/league/icons/Braum-R.webp",
-  "portrait_icon": "res://assets/league/icons/Braum.webp"
+  "portrait_icon": "res://assets/league/icons/Braum.webp",
+  "vfx": "wave",
+  "vfx_color": "29d7ff"
  },
  "pc_briar": {
   "asset": "Briar",
@@ -337,7 +378,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Briar-R.webp",
-  "portrait_icon": "res://assets/league/icons/Briar.webp"
+  "portrait_icon": "res://assets/league/icons/Briar.webp",
+  "vfx": "dash",
+  "vfx_color": "ff2951"
  },
  "pc_caitlyn": {
   "asset": "Caitlyn",
@@ -354,7 +397,9 @@
   "cooldown": 26,
   "icon": "move",
   "badge": "res://assets/league/icons/Caitlyn-R.webp",
-  "portrait_icon": "res://assets/league/icons/Caitlyn.webp"
+  "portrait_icon": "res://assets/league/icons/Caitlyn.webp",
+  "vfx": "spear",
+  "vfx_color": "ff5c7a"
  },
  "pc_camille": {
   "asset": "Camille",
@@ -371,7 +416,9 @@
   "cooldown": 41,
   "icon": "move",
   "badge": "res://assets/league/icons/Camille-R.webp",
-  "portrait_icon": "res://assets/league/icons/Camille.webp"
+  "portrait_icon": "res://assets/league/icons/Camille.webp",
+  "vfx": "fissure",
+  "vfx_color": "3d92ff"
  },
  "pc_cassiopeia": {
   "asset": "Cassiopeia",
@@ -388,7 +435,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Cassiopeia-R.webp",
-  "portrait_icon": "res://assets/league/icons/Cassiopeia.webp"
+  "portrait_icon": "res://assets/league/icons/Cassiopeia.webp",
+  "vfx": "wave",
+  "vfx_color": "98ff69"
  },
  "pc_chogath": {
   "asset": "Chogath",
@@ -405,7 +454,9 @@
   "cooldown": 24,
   "icon": "stove",
   "badge": "res://assets/league/icons/Chogath-R.webp",
-  "portrait_icon": "res://assets/league/icons/Chogath.webp"
+  "portrait_icon": "res://assets/league/icons/Chogath.webp",
+  "vfx": "fissure",
+  "vfx_color": "ff35a7"
  },
  "pc_corki": {
   "asset": "Corki",
@@ -422,7 +473,10 @@
   "cooldown": 24,
   "icon": "move",
   "badge": "res://assets/league/icons/Corki-R.webp",
-  "portrait_icon": "res://assets/league/icons/Corki.webp"
+  "portrait_icon": "res://assets/league/icons/Corki.webp",
+  "vfx": "spear",
+  "vfx_color": "ffc67c",
+  "pulses": 3
  },
  "pc_darius": {
   "asset": "Darius",
@@ -439,7 +493,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Darius-R.webp",
-  "portrait_icon": "res://assets/league/icons/Darius.webp"
+  "portrait_icon": "res://assets/league/icons/Darius.webp",
+  "vfx": "fissure",
+  "vfx_color": "ff6a48"
  },
  "pc_diana": {
   "asset": "Diana",
@@ -456,7 +512,9 @@
   "cooldown": 29,
   "icon": "stove",
   "badge": "res://assets/league/icons/Diana-R.webp",
-  "portrait_icon": "res://assets/league/icons/Diana.webp"
+  "portrait_icon": "res://assets/league/icons/Diana.webp",
+  "vfx": "nova",
+  "vfx_color": "78b3ff"
  },
  "pc_draven": {
   "asset": "Draven",
@@ -473,7 +531,10 @@
   "cooldown": 29,
   "icon": "stove",
   "badge": "res://assets/league/icons/Draven-R.webp",
-  "portrait_icon": "res://assets/league/icons/Draven.webp"
+  "portrait_icon": "res://assets/league/icons/Draven.webp",
+  "vfx": "spear",
+  "vfx_color": "ff6643",
+  "pulses": 2
  },
  "pc_drmundo": {
   "asset": "DrMundo",
@@ -490,7 +551,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/DrMundo-R.webp",
-  "portrait_icon": "res://assets/league/icons/DrMundo.webp"
+  "portrait_icon": "res://assets/league/icons/DrMundo.webp",
+  "vfx": "sanctuary",
+  "vfx_color": "bc29ff"
  },
  "pc_ekko": {
   "asset": "Ekko",
@@ -507,7 +570,9 @@
   "cooldown": 32,
   "icon": "move",
   "badge": "res://assets/league/icons/Ekko-R.webp",
-  "portrait_icon": "res://assets/league/icons/Ekko.webp"
+  "portrait_icon": "res://assets/league/icons/Ekko.webp",
+  "vfx": "rift",
+  "vfx_color": "67e3ff"
  },
  "pc_elise": {
   "asset": "Elise",
@@ -525,7 +590,9 @@
   "cooldown": 24,
   "icon": "stove",
   "badge": "res://assets/league/icons/Elise-R.webp",
-  "portrait_icon": "res://assets/league/icons/Elise.webp"
+  "portrait_icon": "res://assets/league/icons/Elise.webp",
+  "vfx": "wings",
+  "vfx_color": "ff603c"
  },
  "pc_evelynn": {
   "asset": "Evelynn",
@@ -542,7 +609,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Evelynn-R.webp",
-  "portrait_icon": "res://assets/league/icons/Evelynn.webp"
+  "portrait_icon": "res://assets/league/icons/Evelynn.webp",
+  "vfx": "rift",
+  "vfx_color": "c034ff"
  },
  "pc_ezreal": {
   "asset": "Ezreal",
@@ -559,7 +628,9 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/Ezreal-R.webp",
-  "portrait_icon": "res://assets/league/icons/Ezreal.webp"
+  "portrait_icon": "res://assets/league/icons/Ezreal.webp",
+  "vfx": "wave",
+  "vfx_color": "fff55c"
  },
  "pc_fiddlesticks": {
   "asset": "Fiddlesticks",
@@ -576,7 +647,9 @@
   "cooldown": 41,
   "icon": "stove",
   "badge": "res://assets/league/icons/Fiddlesticks-R.webp",
-  "portrait_icon": "res://assets/league/icons/Fiddlesticks.webp"
+  "portrait_icon": "res://assets/league/icons/Fiddlesticks.webp",
+  "vfx": "storm",
+  "vfx_color": "ff2951"
  },
  "pc_fiora": {
   "asset": "Fiora",
@@ -593,7 +666,9 @@
   "cooldown": 32,
   "icon": "stove",
   "badge": "res://assets/league/icons/Fiora-R.webp",
-  "portrait_icon": "res://assets/league/icons/Fiora.webp"
+  "portrait_icon": "res://assets/league/icons/Fiora.webp",
+  "vfx": "sanctuary",
+  "vfx_color": "77b3ff"
  },
  "pc_fizz": {
   "asset": "Fizz",
@@ -610,7 +685,9 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/Fizz-R.webp",
-  "portrait_icon": "res://assets/league/icons/Fizz.webp"
+  "portrait_icon": "res://assets/league/icons/Fizz.webp",
+  "vfx": "familiar",
+  "vfx_color": "2987ff"
  },
  "pc_galio": {
   "asset": "Galio",
@@ -627,7 +704,9 @@
   "cooldown": 48,
   "icon": "move",
   "badge": "res://assets/league/icons/Galio-R.webp",
-  "portrait_icon": "res://assets/league/icons/Galio.webp"
+  "portrait_icon": "res://assets/league/icons/Galio.webp",
+  "vfx": "fissure",
+  "vfx_color": "ffc170"
  },
  "pc_gangplank": {
   "asset": "Gangplank",
@@ -644,7 +723,9 @@
   "cooldown": 46,
   "icon": "stove",
   "badge": "res://assets/league/icons/Gangplank-R.webp",
-  "portrait_icon": "res://assets/league/icons/Gangplank.webp"
+  "portrait_icon": "res://assets/league/icons/Gangplank.webp",
+  "vfx": "storm",
+  "vfx_color": "ff532b"
  },
  "pc_garen": {
   "asset": "Garen",
@@ -661,7 +742,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Garen-R.webp",
-  "portrait_icon": "res://assets/league/icons/Garen.webp"
+  "portrait_icon": "res://assets/league/icons/Garen.webp",
+  "vfx": "fissure",
+  "vfx_color": "fff778"
  },
  "pc_gnar": {
   "asset": "Gnar",
@@ -679,7 +762,9 @@
   "cooldown": 26,
   "icon": "stove",
   "badge": "res://assets/league/icons/Gnar-R.webp",
-  "portrait_icon": "res://assets/league/icons/Gnar.webp"
+  "portrait_icon": "res://assets/league/icons/Gnar.webp",
+  "vfx": "wave",
+  "vfx_color": "ff5129"
  },
  "pc_gragas": {
   "asset": "Gragas",
@@ -696,7 +781,9 @@
   "cooldown": 29,
   "icon": "move",
   "badge": "res://assets/league/icons/Gragas-R.webp",
-  "portrait_icon": "res://assets/league/icons/Gragas.webp"
+  "portrait_icon": "res://assets/league/icons/Gragas.webp",
+  "vfx": "wave",
+  "vfx_color": "ff72c1"
  },
  "pc_graves": {
   "asset": "Graves",
@@ -713,7 +800,9 @@
   "cooldown": 29,
   "icon": "stove",
   "badge": "res://assets/league/icons/Graves-R.webp",
-  "portrait_icon": "res://assets/league/icons/Graves.webp"
+  "portrait_icon": "res://assets/league/icons/Graves.webp",
+  "vfx": "spear",
+  "vfx_color": "ffae45"
  },
  "pc_gwen": {
   "asset": "Gwen",
@@ -730,7 +819,10 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Gwen-R.webp",
-  "portrait_icon": "res://assets/league/icons/Gwen.webp"
+  "portrait_icon": "res://assets/league/icons/Gwen.webp",
+  "vfx": "spear",
+  "vfx_color": "509cff",
+  "pulses": 5
  },
  "pc_hecarim": {
   "asset": "Hecarim",
@@ -747,7 +839,9 @@
   "cooldown": 41,
   "icon": "stove",
   "badge": "res://assets/league/icons/Hecarim-R.webp",
-  "portrait_icon": "res://assets/league/icons/Hecarim.webp"
+  "portrait_icon": "res://assets/league/icons/Hecarim.webp",
+  "vfx": "dash",
+  "vfx_color": "6be3ff"
  },
  "pc_heimerdinger": {
   "asset": "Heimerdinger",
@@ -764,7 +858,9 @@
   "cooldown": 29,
   "icon": "stove",
   "badge": "res://assets/league/icons/Heimerdinger-R.webp",
-  "portrait_icon": "res://assets/league/icons/Heimerdinger.webp"
+  "portrait_icon": "res://assets/league/icons/Heimerdinger.webp",
+  "vfx": "wings",
+  "vfx_color": "73e5ff"
  },
  "pc_hwei": {
   "asset": "Hwei",
@@ -781,7 +877,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Hwei-R.webp",
-  "portrait_icon": "res://assets/league/icons/Hwei.webp"
+  "portrait_icon": "res://assets/league/icons/Hwei.webp",
+  "vfx": "orb",
+  "vfx_color": "ffb14d"
  },
  "pc_illaoi": {
   "asset": "Illaoi",
@@ -798,7 +896,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Illaoi-R.webp",
-  "portrait_icon": "res://assets/league/icons/Illaoi.webp"
+  "portrait_icon": "res://assets/league/icons/Illaoi.webp",
+  "vfx": "familiar",
+  "vfx_color": "29ffd7"
  },
  "pc_irelia": {
   "asset": "Irelia",
@@ -815,7 +915,9 @@
   "cooldown": 36,
   "icon": "move",
   "badge": "res://assets/league/icons/Irelia-R.webp",
-  "portrait_icon": "res://assets/league/icons/Irelia.webp"
+  "portrait_icon": "res://assets/league/icons/Irelia.webp",
+  "vfx": "tether",
+  "vfx_color": "3340ff"
  },
  "pc_ivern": {
   "asset": "Ivern",
@@ -832,7 +934,9 @@
   "cooldown": 41,
   "icon": "move",
   "badge": "res://assets/league/icons/Ivern-R.webp",
-  "portrait_icon": "res://assets/league/icons/Ivern.webp"
+  "portrait_icon": "res://assets/league/icons/Ivern.webp",
+  "vfx": "familiar",
+  "vfx_color": "ccff5b"
  },
  "pc_janna": {
   "asset": "Janna",
@@ -849,7 +953,9 @@
   "cooldown": 38,
   "icon": "move",
   "badge": "res://assets/league/icons/Janna-R.webp",
-  "portrait_icon": "res://assets/league/icons/Janna.webp"
+  "portrait_icon": "res://assets/league/icons/Janna.webp",
+  "vfx": "storm",
+  "vfx_color": "85e8ff"
  },
  "pc_jarvaniv": {
   "asset": "JarvanIV",
@@ -866,7 +972,9 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/JarvanIV-R.webp",
-  "portrait_icon": "res://assets/league/icons/JarvanIV.webp"
+  "portrait_icon": "res://assets/league/icons/JarvanIV.webp",
+  "vfx": "fissure",
+  "vfx_color": "fff785"
  },
  "pc_jax": {
   "asset": "Jax",
@@ -883,7 +991,9 @@
   "cooldown": 32,
   "icon": "stove",
   "badge": "res://assets/league/icons/Jax-R.webp",
-  "portrait_icon": "res://assets/league/icons/Jax.webp"
+  "portrait_icon": "res://assets/league/icons/Jax.webp",
+  "vfx": "sanctuary",
+  "vfx_color": "85e8ff"
  },
  "pc_jayce": {
   "asset": "Jayce",
@@ -901,7 +1011,9 @@
   "cooldown": 24,
   "icon": "stove",
   "badge": "res://assets/league/icons/Jayce-R.webp",
-  "portrait_icon": "res://assets/league/icons/Jayce.webp"
+  "portrait_icon": "res://assets/league/icons/Jayce.webp",
+  "vfx": "wings",
+  "vfx_color": "2987ff"
  },
  "pc_jhin": {
   "asset": "Jhin",
@@ -918,7 +1030,10 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/Jhin-R.webp",
-  "portrait_icon": "res://assets/league/icons/Jhin.webp"
+  "portrait_icon": "res://assets/league/icons/Jhin.webp",
+  "vfx": "spear",
+  "vfx_color": "ff6d4c",
+  "pulses": 4
  },
  "pc_jinx": {
   "asset": "Jinx",
@@ -935,7 +1050,9 @@
   "cooldown": 25,
   "icon": "stove",
   "badge": "res://assets/league/icons/Jinx-R.webp",
-  "portrait_icon": "res://assets/league/icons/Jinx.webp"
+  "portrait_icon": "res://assets/league/icons/Jinx.webp",
+  "vfx": "spear",
+  "vfx_color": "ff3f63"
  },
  "pc_kaisa": {
   "asset": "Kaisa",
@@ -952,7 +1069,9 @@
   "cooldown": 38,
   "icon": "stove",
   "badge": "res://assets/league/icons/Kaisa-R.webp",
-  "portrait_icon": "res://assets/league/icons/Kaisa.webp"
+  "portrait_icon": "res://assets/league/icons/Kaisa.webp",
+  "vfx": "dash",
+  "vfx_color": "c74aff"
  },
  "pc_kalista": {
   "asset": "Kalista",
@@ -969,7 +1088,9 @@
   "cooldown": 46,
   "icon": "move",
   "badge": "res://assets/league/icons/Kalista-R.webp",
-  "portrait_icon": "res://assets/league/icons/Kalista.webp"
+  "portrait_icon": "res://assets/league/icons/Kalista.webp",
+  "vfx": "dash",
+  "vfx_color": "2fffd8"
  },
  "pc_karma": {
   "asset": "Karma",
@@ -986,7 +1107,9 @@
   "cooldown": 24,
   "icon": "move",
   "badge": "res://assets/league/icons/Karma-R.webp",
-  "portrait_icon": "res://assets/league/icons/Karma.webp"
+  "portrait_icon": "res://assets/league/icons/Karma.webp",
+  "vfx": "sanctuary",
+  "vfx_color": "73ffe5"
  },
  "pc_karthus": {
   "asset": "Karthus",
@@ -1003,7 +1126,9 @@
   "cooldown": 48,
   "icon": "stove",
   "badge": "res://assets/league/icons/Karthus-R.webp",
-  "portrait_icon": "res://assets/league/icons/Karthus.webp"
+  "portrait_icon": "res://assets/league/icons/Karthus.webp",
+  "vfx": "beam",
+  "vfx_color": "4dffde"
  },
  "pc_kassadin": {
   "asset": "Kassadin",
@@ -1020,7 +1145,9 @@
   "cooldown": 24,
   "icon": "stove",
   "badge": "res://assets/league/icons/Kassadin-R.webp",
-  "portrait_icon": "res://assets/league/icons/Kassadin.webp"
+  "portrait_icon": "res://assets/league/icons/Kassadin.webp",
+  "vfx": "dash",
+  "vfx_color": "a982ff"
  },
  "pc_katarina": {
   "asset": "Katarina",
@@ -1037,7 +1164,9 @@
   "cooldown": 24,
   "icon": "stove",
   "badge": "res://assets/league/icons/Katarina-R.webp",
-  "portrait_icon": "res://assets/league/icons/Katarina.webp"
+  "portrait_icon": "res://assets/league/icons/Katarina.webp",
+  "vfx": "storm",
+  "vfx_color": "ff633f"
  },
  "pc_kayle": {
   "asset": "Kayle",
@@ -1054,7 +1183,9 @@
   "cooldown": 41,
   "icon": "move",
   "badge": "res://assets/league/icons/Kayle-R.webp",
-  "portrait_icon": "res://assets/league/icons/Kayle.webp"
+  "portrait_icon": "res://assets/league/icons/Kayle.webp",
+  "vfx": "sanctuary",
+  "vfx_color": "ffb454"
  },
  "pc_kayn": {
   "asset": "Kayn",
@@ -1071,7 +1202,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Kayn-R.webp",
-  "portrait_icon": "res://assets/league/icons/Kayn.webp"
+  "portrait_icon": "res://assets/league/icons/Kayn.webp",
+  "vfx": "rift",
+  "vfx_color": "529eff"
  },
  "pc_kennen": {
   "asset": "Kennen",
@@ -1088,7 +1221,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Kennen-R.webp",
-  "portrait_icon": "res://assets/league/icons/Kennen.webp"
+  "portrait_icon": "res://assets/league/icons/Kennen.webp",
+  "vfx": "storm",
+  "vfx_color": "5ca4ff"
  },
  "pc_khazix": {
   "asset": "Khazix",
@@ -1105,7 +1240,9 @@
   "cooldown": 29,
   "icon": "stove",
   "badge": "res://assets/league/icons/Khazix-R.webp",
-  "portrait_icon": "res://assets/league/icons/Khazix.webp"
+  "portrait_icon": "res://assets/league/icons/Khazix.webp",
+  "vfx": "wings",
+  "vfx_color": "8852ff"
  },
  "pc_kindred": {
   "asset": "Kindred",
@@ -1122,7 +1259,9 @@
   "cooldown": 46,
   "icon": "move",
   "badge": "res://assets/league/icons/Kindred-R.webp",
-  "portrait_icon": "res://assets/league/icons/Kindred.webp"
+  "portrait_icon": "res://assets/league/icons/Kindred.webp",
+  "vfx": "sanctuary",
+  "vfx_color": "63a7ff"
  },
  "pc_kled": {
   "asset": "Kled",
@@ -1139,7 +1278,9 @@
   "cooldown": 41,
   "icon": "move",
   "badge": "res://assets/league/icons/Kled-R.webp",
-  "portrait_icon": "res://assets/league/icons/Kled.webp"
+  "portrait_icon": "res://assets/league/icons/Kled.webp",
+  "vfx": "dash",
+  "vfx_color": "ffbf6c"
  },
  "pc_kogmaw": {
   "asset": "KogMaw",
@@ -1156,7 +1297,10 @@
   "cooldown": 24,
   "icon": "stove",
   "badge": "res://assets/league/icons/KogMaw-R.webp",
-  "portrait_icon": "res://assets/league/icons/KogMaw.webp"
+  "portrait_icon": "res://assets/league/icons/KogMaw.webp",
+  "vfx": "spear",
+  "vfx_color": "cfff66",
+  "pulses": 3
  },
  "pc_ksante": {
   "asset": "KSante",
@@ -1174,7 +1318,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/KSante-R.webp",
-  "portrait_icon": "res://assets/league/icons/KSante.webp"
+  "portrait_icon": "res://assets/league/icons/KSante.webp",
+  "vfx": "dash",
+  "vfx_color": "fff229"
  },
  "pc_leblanc": {
   "asset": "Leblanc",
@@ -1191,7 +1337,9 @@
   "cooldown": 24,
   "icon": "move",
   "badge": "res://assets/league/icons/Leblanc-R.webp",
-  "portrait_icon": "res://assets/league/icons/Leblanc.webp"
+  "portrait_icon": "res://assets/league/icons/Leblanc.webp",
+  "vfx": "orb",
+  "vfx_color": "ffc985"
  },
  "pc_leesin": {
   "asset": "LeeSin",
@@ -1208,7 +1356,9 @@
   "cooldown": 32,
   "icon": "move",
   "badge": "res://assets/league/icons/LeeSin-R.webp",
-  "portrait_icon": "res://assets/league/icons/LeeSin.webp"
+  "portrait_icon": "res://assets/league/icons/LeeSin.webp",
+  "vfx": "dash",
+  "vfx_color": "ff6a47"
  },
  "pc_leona": {
   "asset": "Leona",
@@ -1225,7 +1375,9 @@
   "cooldown": 26,
   "icon": "stove",
   "badge": "res://assets/league/icons/Leona-R.webp",
-  "portrait_icon": "res://assets/league/icons/Leona.webp"
+  "portrait_icon": "res://assets/league/icons/Leona.webp",
+  "vfx": "fissure",
+  "vfx_color": "ffa635"
  },
  "pc_lillia": {
   "asset": "Lillia",
@@ -1242,7 +1394,9 @@
   "cooldown": 44,
   "icon": "move",
   "badge": "res://assets/league/icons/Lillia-R.webp",
-  "portrait_icon": "res://assets/league/icons/Lillia.webp"
+  "portrait_icon": "res://assets/league/icons/Lillia.webp",
+  "vfx": "sanctuary",
+  "vfx_color": "fff346"
  },
  "pc_lissandra": {
   "asset": "Lissandra",
@@ -1259,7 +1413,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Lissandra-R.webp",
-  "portrait_icon": "res://assets/league/icons/Lissandra.webp"
+  "portrait_icon": "res://assets/league/icons/Lissandra.webp",
+  "vfx": "tether",
+  "vfx_color": "2987ff"
  },
  "pc_locke": {
   "asset": "Locke",
@@ -1276,7 +1432,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Locke-R.webp",
-  "portrait_icon": "res://assets/league/icons/Locke.webp"
+  "portrait_icon": "res://assets/league/icons/Locke.webp",
+  "vfx": "tether",
+  "vfx_color": "606aff"
  },
  "pc_lucian": {
   "asset": "Lucian",
@@ -1293,7 +1451,10 @@
   "cooldown": 32,
   "icon": "move",
   "badge": "res://assets/league/icons/Lucian-R.webp",
-  "portrait_icon": "res://assets/league/icons/Lucian.webp"
+  "portrait_icon": "res://assets/league/icons/Lucian.webp",
+  "vfx": "spear",
+  "vfx_color": "5ba3ff",
+  "pulses": 5
  },
  "pc_lulu": {
   "asset": "Lulu",
@@ -1310,7 +1471,9 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/Lulu-R.webp",
-  "portrait_icon": "res://assets/league/icons/Lulu.webp"
+  "portrait_icon": "res://assets/league/icons/Lulu.webp",
+  "vfx": "sanctuary",
+  "vfx_color": "85ff8c"
  },
  "pc_lux": {
   "asset": "Lux",
@@ -1327,7 +1490,9 @@
   "cooldown": 24,
   "icon": "move",
   "badge": "res://assets/league/icons/Lux-R.webp",
-  "portrait_icon": "res://assets/league/icons/Lux.webp"
+  "portrait_icon": "res://assets/league/icons/Lux.webp",
+  "vfx": "beam",
+  "vfx_color": "78b3ff"
  },
  "pc_malphite": {
   "asset": "Malphite",
@@ -1344,7 +1509,9 @@
   "cooldown": 38,
   "icon": "move",
   "badge": "res://assets/league/icons/Malphite-R.webp",
-  "portrait_icon": "res://assets/league/icons/Malphite.webp"
+  "portrait_icon": "res://assets/league/icons/Malphite.webp",
+  "vfx": "dash",
+  "vfx_color": "ffa93b"
  },
  "pc_malzahar": {
   "asset": "Malzahar",
@@ -1361,7 +1528,9 @@
   "cooldown": 41,
   "icon": "move",
   "badge": "res://assets/league/icons/Malzahar-R.webp",
-  "portrait_icon": "res://assets/league/icons/Malzahar.webp"
+  "portrait_icon": "res://assets/league/icons/Malzahar.webp",
+  "vfx": "tether",
+  "vfx_color": "ff7cf7"
  },
  "pc_maokai": {
   "asset": "Maokai",
@@ -1378,7 +1547,9 @@
   "cooldown": 38,
   "icon": "move",
   "badge": "res://assets/league/icons/Maokai-R.webp",
-  "portrait_icon": "res://assets/league/icons/Maokai.webp"
+  "portrait_icon": "res://assets/league/icons/Maokai.webp",
+  "vfx": "wave",
+  "vfx_color": "54dfff"
  },
  "pc_masteryi": {
   "asset": "MasterYi",
@@ -1395,7 +1566,9 @@
   "cooldown": 25,
   "icon": "stove",
   "badge": "res://assets/league/icons/MasterYi-R.webp",
-  "portrait_icon": "res://assets/league/icons/MasterYi.webp"
+  "portrait_icon": "res://assets/league/icons/MasterYi.webp",
+  "vfx": "dash",
+  "vfx_color": "fff337"
  },
  "pc_mel": {
   "asset": "Mel",
@@ -1412,7 +1585,9 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/Mel-R.webp",
-  "portrait_icon": "res://assets/league/icons/Mel.webp"
+  "portrait_icon": "res://assets/league/icons/Mel.webp",
+  "vfx": "orb",
+  "vfx_color": "ff8569"
  },
  "pc_milio": {
   "asset": "Milio",
@@ -1429,7 +1604,9 @@
   "cooldown": 46,
   "icon": "move",
   "badge": "res://assets/league/icons/Milio-R.webp",
-  "portrait_icon": "res://assets/league/icons/Milio.webp"
+  "portrait_icon": "res://assets/league/icons/Milio.webp",
+  "vfx": "wave",
+  "vfx_color": "ffa129"
  },
  "pc_missfortune": {
   "asset": "MissFortune",
@@ -1446,7 +1623,10 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/MissFortune-R.webp",
-  "portrait_icon": "res://assets/league/icons/MissFortune.webp"
+  "portrait_icon": "res://assets/league/icons/MissFortune.webp",
+  "vfx": "spear",
+  "vfx_color": "ff5730",
+  "pulses": 5
  },
  "pc_monkeyking": {
   "asset": "MonkeyKing",
@@ -1463,7 +1643,9 @@
   "cooldown": 38,
   "icon": "move",
   "badge": "res://assets/league/icons/MonkeyKing-R.webp",
-  "portrait_icon": "res://assets/league/icons/MonkeyKing.webp"
+  "portrait_icon": "res://assets/league/icons/MonkeyKing.webp",
+  "vfx": "storm",
+  "vfx_color": "ffa93a"
  },
  "pc_mordekaiser": {
   "asset": "Mordekaiser",
@@ -1480,7 +1662,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Mordekaiser-R.webp",
-  "portrait_icon": "res://assets/league/icons/Mordekaiser.webp"
+  "portrait_icon": "res://assets/league/icons/Mordekaiser.webp",
+  "vfx": "rift",
+  "vfx_color": "37ffd9"
  },
  "pc_morgana": {
   "asset": "Morgana",
@@ -1497,7 +1681,9 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/Morgana-R.webp",
-  "portrait_icon": "res://assets/league/icons/Morgana.webp"
+  "portrait_icon": "res://assets/league/icons/Morgana.webp",
+  "vfx": "tether",
+  "vfx_color": "c84eff"
  },
  "pc_naafiri": {
   "asset": "Naafiri",
@@ -1514,7 +1700,9 @@
   "cooldown": 32,
   "icon": "move",
   "badge": "res://assets/league/icons/Naafiri-R.webp",
-  "portrait_icon": "res://assets/league/icons/Naafiri.webp"
+  "portrait_icon": "res://assets/league/icons/Naafiri.webp",
+  "vfx": "dash",
+  "vfx_color": "ff2951"
  },
  "pc_nami": {
   "asset": "Nami",
@@ -1531,7 +1719,9 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/Nami-R.webp",
-  "portrait_icon": "res://assets/league/icons/Nami.webp"
+  "portrait_icon": "res://assets/league/icons/Nami.webp",
+  "vfx": "wave",
+  "vfx_color": "54dfff"
  },
  "pc_nasus": {
   "asset": "Nasus",
@@ -1548,7 +1738,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Nasus-R.webp",
-  "portrait_icon": "res://assets/league/icons/Nasus.webp"
+  "portrait_icon": "res://assets/league/icons/Nasus.webp",
+  "vfx": "wings",
+  "vfx_color": "525dff"
  },
  "pc_nautilus": {
   "asset": "Nautilus",
@@ -1565,7 +1757,9 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/Nautilus-R.webp",
-  "portrait_icon": "res://assets/league/icons/Nautilus.webp"
+  "portrait_icon": "res://assets/league/icons/Nautilus.webp",
+  "vfx": "fissure",
+  "vfx_color": "85baff"
  },
  "pc_neeko": {
   "asset": "Neeko",
@@ -1582,7 +1776,9 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/Neeko-R.webp",
-  "portrait_icon": "res://assets/league/icons/Neeko.webp"
+  "portrait_icon": "res://assets/league/icons/Neeko.webp",
+  "vfx": "nova",
+  "vfx_color": "ff4ef4"
  },
  "pc_nidalee": {
   "asset": "Nidalee",
@@ -1600,7 +1796,9 @@
   "cooldown": 24,
   "icon": "stove",
   "badge": "res://assets/league/icons/Nidalee-R.webp",
-  "portrait_icon": "res://assets/league/icons/Nidalee.webp"
+  "portrait_icon": "res://assets/league/icons/Nidalee.webp",
+  "vfx": "wings",
+  "vfx_color": "ffa129"
  },
  "pc_nilah": {
   "asset": "Nilah",
@@ -1617,7 +1815,9 @@
   "cooldown": 32,
   "icon": "move",
   "badge": "res://assets/league/icons/Nilah-R.webp",
-  "portrait_icon": "res://assets/league/icons/Nilah.webp"
+  "portrait_icon": "res://assets/league/icons/Nilah.webp",
+  "vfx": "nova",
+  "vfx_color": "378fff"
  },
  "pc_nocturne": {
   "asset": "Nocturne",
@@ -1634,7 +1834,9 @@
   "cooldown": 46,
   "icon": "stove",
   "badge": "res://assets/league/icons/Nocturne-R.webp",
-  "portrait_icon": "res://assets/league/icons/Nocturne.webp"
+  "portrait_icon": "res://assets/league/icons/Nocturne.webp",
+  "vfx": "dash",
+  "vfx_color": "cc5aff"
  },
  "pc_nunu": {
   "asset": "Nunu",
@@ -1651,7 +1853,9 @@
   "cooldown": 32,
   "icon": "move",
   "badge": "res://assets/league/icons/Nunu-R.webp",
-  "portrait_icon": "res://assets/league/icons/Nunu.webp"
+  "portrait_icon": "res://assets/league/icons/Nunu.webp",
+  "vfx": "nova",
+  "vfx_color": "57dfff"
  },
  "pc_olaf": {
   "asset": "Olaf",
@@ -1668,7 +1872,9 @@
   "cooldown": 29,
   "icon": "stove",
   "badge": "res://assets/league/icons/Olaf-R.webp",
-  "portrait_icon": "res://assets/league/icons/Olaf.webp"
+  "portrait_icon": "res://assets/league/icons/Olaf.webp",
+  "vfx": "sanctuary",
+  "vfx_color": "ffc57a"
  },
  "pc_orianna": {
   "asset": "Orianna",
@@ -1685,7 +1891,9 @@
   "cooldown": 32,
   "icon": "move",
   "badge": "res://assets/league/icons/Orianna-R.webp",
-  "portrait_icon": "res://assets/league/icons/Orianna.webp"
+  "portrait_icon": "res://assets/league/icons/Orianna.webp",
+  "vfx": "nova",
+  "vfx_color": "398fff"
  },
  "pc_ornn": {
   "asset": "Ornn",
@@ -1702,7 +1910,9 @@
   "cooldown": 41,
   "icon": "stove",
   "badge": "res://assets/league/icons/Ornn-R.webp",
-  "portrait_icon": "res://assets/league/icons/Ornn.webp"
+  "portrait_icon": "res://assets/league/icons/Ornn.webp",
+  "vfx": "wave",
+  "vfx_color": "ff5129"
  },
  "ovenhand": {
   "asset": "Pantheon",
@@ -1710,8 +1920,8 @@
   "title": "不屈之枪",
   "reference_skill": "大荒星陨",
   "skill": "大荒星陨",
-  "short": "支援搬运和送餐",
-  "copy": "接下来 8 秒，正搬运成菜或送餐的员工移速提高 35%。",
+  "short": "跃至客桌送餐",
+  "copy": "携已做好的餐点跃至对应客桌，落地后沿通道跑回原岗位。",
   "roles": [
    "chef",
    "waiter"
@@ -1720,7 +1930,9 @@
   "cooldown": 48,
   "icon": "stove",
   "badge": "res://assets/league/icons/Pantheon-R.webp",
-  "portrait_icon": "res://assets/league/icons/Pantheon.webp"
+  "portrait_icon": "res://assets/league/icons/Pantheon.webp",
+  "vfx": "fissure",
+  "vfx_color": "ffa42f"
  },
  "pc_poppy": {
   "asset": "Poppy",
@@ -1737,7 +1949,9 @@
   "cooldown": 41,
   "icon": "move",
   "badge": "res://assets/league/icons/Poppy-R.webp",
-  "portrait_icon": "res://assets/league/icons/Poppy.webp"
+  "portrait_icon": "res://assets/league/icons/Poppy.webp",
+  "vfx": "wave",
+  "vfx_color": "ffac40"
  },
  "pc_pyke": {
   "asset": "Pyke",
@@ -1754,7 +1968,9 @@
   "cooldown": 29,
   "icon": "stove",
   "badge": "res://assets/league/icons/Pyke-R.webp",
-  "portrait_icon": "res://assets/league/icons/Pyke.webp"
+  "portrait_icon": "res://assets/league/icons/Pyke.webp",
+  "vfx": "fissure",
+  "vfx_color": "51ffde"
  },
  "pc_qiyana": {
   "asset": "Qiyana",
@@ -1771,7 +1987,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Qiyana-R.webp",
-  "portrait_icon": "res://assets/league/icons/Qiyana.webp"
+  "portrait_icon": "res://assets/league/icons/Qiyana.webp",
+  "vfx": "fissure",
+  "vfx_color": "ff5129"
  },
  "pc_quinn": {
   "asset": "Quinn",
@@ -1788,7 +2006,9 @@
   "cooldown": 24,
   "icon": "move",
   "badge": "res://assets/league/icons/Quinn-R.webp",
-  "portrait_icon": "res://assets/league/icons/Quinn.webp"
+  "portrait_icon": "res://assets/league/icons/Quinn.webp",
+  "vfx": "wings",
+  "vfx_color": "85baff"
  },
  "pc_rakan": {
   "asset": "Rakan",
@@ -1805,7 +2025,9 @@
   "cooldown": 38,
   "icon": "move",
   "badge": "res://assets/league/icons/Rakan-R.webp",
-  "portrait_icon": "res://assets/league/icons/Rakan.webp"
+  "portrait_icon": "res://assets/league/icons/Rakan.webp",
+  "vfx": "dash",
+  "vfx_color": "ffab3e"
  },
  "pc_rammus": {
   "asset": "Rammus",
@@ -1822,7 +2044,9 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/Rammus-R.webp",
-  "portrait_icon": "res://assets/league/icons/Rammus.webp"
+  "portrait_icon": "res://assets/league/icons/Rammus.webp",
+  "vfx": "nova",
+  "vfx_color": "ffb454"
  },
  "pc_reksai": {
   "asset": "RekSai",
@@ -1839,7 +2063,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/RekSai-R.webp",
-  "portrait_icon": "res://assets/league/icons/RekSai.webp"
+  "portrait_icon": "res://assets/league/icons/RekSai.webp",
+  "vfx": "dash",
+  "vfx_color": "828aff"
  },
  "pc_rell": {
   "asset": "Rell",
@@ -1856,7 +2082,9 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/Rell-R.webp",
-  "portrait_icon": "res://assets/league/icons/Rell.webp"
+  "portrait_icon": "res://assets/league/icons/Rell.webp",
+  "vfx": "storm",
+  "vfx_color": "ffa129"
  },
  "pc_renata": {
   "asset": "Renata",
@@ -1873,7 +2101,9 @@
   "cooldown": 44,
   "icon": "move",
   "badge": "res://assets/league/icons/Renata-R.webp",
-  "portrait_icon": "res://assets/league/icons/Renata.webp"
+  "portrait_icon": "res://assets/league/icons/Renata.webp",
+  "vfx": "wave",
+  "vfx_color": "ff29a1"
  },
  "pc_renekton": {
   "asset": "Renekton",
@@ -1890,7 +2120,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Renekton-R.webp",
-  "portrait_icon": "res://assets/league/icons/Renekton.webp"
+  "portrait_icon": "res://assets/league/icons/Renekton.webp",
+  "vfx": "wings",
+  "vfx_color": "ff5933"
  },
  "pc_rengar": {
   "asset": "Rengar",
@@ -1907,7 +2139,9 @@
   "cooldown": 29,
   "icon": "stove",
   "badge": "res://assets/league/icons/Rengar-R.webp",
-  "portrait_icon": "res://assets/league/icons/Rengar.webp"
+  "portrait_icon": "res://assets/league/icons/Rengar.webp",
+  "vfx": "dash",
+  "vfx_color": "85baff"
  },
  "pc_riven": {
   "asset": "Riven",
@@ -1924,7 +2158,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Riven-R.webp",
-  "portrait_icon": "res://assets/league/icons/Riven.webp"
+  "portrait_icon": "res://assets/league/icons/Riven.webp",
+  "vfx": "fissure",
+  "vfx_color": "44ff4f"
  },
  "pc_rumble": {
   "asset": "Rumble",
@@ -1941,7 +2177,9 @@
   "cooldown": 38,
   "icon": "stove",
   "badge": "res://assets/league/icons/Rumble-R.webp",
-  "portrait_icon": "res://assets/league/icons/Rumble.webp"
+  "portrait_icon": "res://assets/league/icons/Rumble.webp",
+  "vfx": "storm",
+  "vfx_color": "ff7353"
  },
  "pc_ryze": {
   "asset": "Ryze",
@@ -1958,7 +2196,9 @@
   "cooldown": 48,
   "icon": "move",
   "badge": "res://assets/league/icons/Ryze-R.webp",
-  "portrait_icon": "res://assets/league/icons/Ryze.webp"
+  "portrait_icon": "res://assets/league/icons/Ryze.webp",
+  "vfx": "rift",
+  "vfx_color": "549fff"
  },
  "pc_samira": {
   "asset": "Samira",
@@ -1975,7 +2215,9 @@
   "cooldown": 24,
   "icon": "move",
   "badge": "res://assets/league/icons/Samira-R.webp",
-  "portrait_icon": "res://assets/league/icons/Samira.webp"
+  "portrait_icon": "res://assets/league/icons/Samira.webp",
+  "vfx": "storm",
+  "vfx_color": "abff85"
  },
  "pc_sejuani": {
   "asset": "Sejuani",
@@ -1992,7 +2234,9 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/Sejuani-R.webp",
-  "portrait_icon": "res://assets/league/icons/Sejuani.webp"
+  "portrait_icon": "res://assets/league/icons/Sejuani.webp",
+  "vfx": "orb",
+  "vfx_color": "2987ff"
  },
  "pc_senna": {
   "asset": "Senna",
@@ -2009,7 +2253,9 @@
   "cooldown": 41,
   "icon": "move",
   "badge": "res://assets/league/icons/Senna-R.webp",
-  "portrait_icon": "res://assets/league/icons/Senna.webp"
+  "portrait_icon": "res://assets/league/icons/Senna.webp",
+  "vfx": "beam",
+  "vfx_color": "48ddff"
  },
  "pc_seraphine": {
   "asset": "Seraphine",
@@ -2026,7 +2272,9 @@
   "cooldown": 46,
   "icon": "move",
   "badge": "res://assets/league/icons/Seraphine-R.webp",
-  "portrait_icon": "res://assets/league/icons/Seraphine.webp"
+  "portrait_icon": "res://assets/league/icons/Seraphine.webp",
+  "vfx": "wave",
+  "vfx_color": "71afff"
  },
  "pc_sett": {
   "asset": "Sett",
@@ -2043,7 +2291,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Sett-R.webp",
-  "portrait_icon": "res://assets/league/icons/Sett.webp"
+  "portrait_icon": "res://assets/league/icons/Sett.webp",
+  "vfx": "fissure",
+  "vfx_color": "ffae47"
  },
  "pc_shaco": {
   "asset": "Shaco",
@@ -2060,7 +2310,9 @@
   "cooldown": 29,
   "icon": "move",
   "badge": "res://assets/league/icons/Shaco-R.webp",
-  "portrait_icon": "res://assets/league/icons/Shaco.webp"
+  "portrait_icon": "res://assets/league/icons/Shaco.webp",
+  "vfx": "familiar",
+  "vfx_color": "cbff59"
  },
  "pc_shen": {
   "asset": "Shen",
@@ -2077,7 +2329,9 @@
   "cooldown": 48,
   "icon": "move",
   "badge": "res://assets/league/icons/Shen-R.webp",
-  "portrait_icon": "res://assets/league/icons/Shen.webp"
+  "portrait_icon": "res://assets/league/icons/Shen.webp",
+  "vfx": "sanctuary",
+  "vfx_color": "d881ff"
  },
  "pc_shyvana": {
   "asset": "Shyvana",
@@ -2094,7 +2348,9 @@
   "cooldown": 24,
   "icon": "stove",
   "badge": "res://assets/league/icons/Shyvana-R.webp",
-  "portrait_icon": "res://assets/league/icons/Shyvana.webp"
+  "portrait_icon": "res://assets/league/icons/Shyvana.webp",
+  "vfx": "wings",
+  "vfx_color": "ff5129"
  },
  "pc_singed": {
   "asset": "Singed",
@@ -2111,7 +2367,9 @@
   "cooldown": 29,
   "icon": "move",
   "badge": "res://assets/league/icons/Singed-R.webp",
-  "portrait_icon": "res://assets/league/icons/Singed.webp"
+  "portrait_icon": "res://assets/league/icons/Singed.webp",
+  "vfx": "sanctuary",
+  "vfx_color": "ffbe6b"
  },
  "pc_sion": {
   "asset": "Sion",
@@ -2128,7 +2386,9 @@
   "cooldown": 41,
   "icon": "move",
   "badge": "res://assets/league/icons/Sion-R.webp",
-  "portrait_icon": "res://assets/league/icons/Sion.webp"
+  "portrait_icon": "res://assets/league/icons/Sion.webp",
+  "vfx": "dash",
+  "vfx_color": "ff8366"
  },
  "ferrier": {
   "asset": "Sivir",
@@ -2145,7 +2405,9 @@
   "cooldown": 28,
   "icon": "move",
   "badge": "res://assets/league/icons/Sivir-R.webp",
-  "portrait_icon": "res://assets/league/icons/Sivir.webp"
+  "portrait_icon": "res://assets/league/icons/Sivir.webp",
+  "vfx": "sanctuary",
+  "vfx_color": "ffc985"
  },
  "pc_skarner": {
   "asset": "Skarner",
@@ -2162,7 +2424,9 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/Skarner-R.webp",
-  "portrait_icon": "res://assets/league/icons/Skarner.webp"
+  "portrait_icon": "res://assets/league/icons/Skarner.webp",
+  "vfx": "tether",
+  "vfx_color": "fff77f"
  },
  "pc_smolder": {
   "asset": "Smolder",
@@ -2179,7 +2443,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Smolder-R.webp",
-  "portrait_icon": "res://assets/league/icons/Smolder.webp"
+  "portrait_icon": "res://assets/league/icons/Smolder.webp",
+  "vfx": "wave",
+  "vfx_color": "3340ff"
  },
  "pc_sona": {
   "asset": "Sona",
@@ -2196,7 +2462,9 @@
   "cooldown": 41,
   "icon": "move",
   "badge": "res://assets/league/icons/Sona-R.webp",
-  "portrait_icon": "res://assets/league/icons/Sona.webp"
+  "portrait_icon": "res://assets/league/icons/Sona.webp",
+  "vfx": "wave",
+  "vfx_color": "fff338"
  },
  "pc_soraka": {
   "asset": "Soraka",
@@ -2213,7 +2481,9 @@
   "cooldown": 44,
   "icon": "move",
   "badge": "res://assets/league/icons/Soraka-R.webp",
-  "portrait_icon": "res://assets/league/icons/Soraka.webp"
+  "portrait_icon": "res://assets/league/icons/Soraka.webp",
+  "vfx": "sanctuary",
+  "vfx_color": "cfff65"
  },
  "pc_swain": {
   "asset": "Swain",
@@ -2230,7 +2500,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Swain-R.webp",
-  "portrait_icon": "res://assets/league/icons/Swain.webp"
+  "portrait_icon": "res://assets/league/icons/Swain.webp",
+  "vfx": "wings",
+  "vfx_color": "ff5129"
  },
  "pc_sylas": {
   "asset": "Sylas",
@@ -2247,7 +2519,9 @@
   "cooldown": 24,
   "icon": "stove",
   "badge": "res://assets/league/icons/Sylas-R.webp",
-  "portrait_icon": "res://assets/league/icons/Sylas.webp"
+  "portrait_icon": "res://assets/league/icons/Sylas.webp",
+  "vfx": "tether",
+  "vfx_color": "a77fff"
  },
  "pc_syndra": {
   "asset": "Syndra",
@@ -2264,7 +2538,10 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Syndra-R.webp",
-  "portrait_icon": "res://assets/league/icons/Syndra.webp"
+  "portrait_icon": "res://assets/league/icons/Syndra.webp",
+  "vfx": "orb",
+  "vfx_color": "858cff",
+  "pulses": 4
  },
  "pc_tahmkench": {
   "asset": "TahmKench",
@@ -2282,7 +2559,9 @@
   "cooldown": 24,
   "icon": "stove",
   "badge": "res://assets/league/icons/TahmKench-R.webp",
-  "portrait_icon": "res://assets/league/icons/TahmKench.webp"
+  "portrait_icon": "res://assets/league/icons/TahmKench.webp",
+  "vfx": "rift",
+  "vfx_color": "ff80c8"
  },
  "pc_taliyah": {
   "asset": "Taliyah",
@@ -2299,7 +2578,9 @@
   "cooldown": 48,
   "icon": "move",
   "badge": "res://assets/league/icons/Taliyah-R.webp",
-  "portrait_icon": "res://assets/league/icons/Taliyah.webp"
+  "portrait_icon": "res://assets/league/icons/Taliyah.webp",
+  "vfx": "wave",
+  "vfx_color": "ffb14e"
  },
  "pc_talon": {
   "asset": "Talon",
@@ -2316,7 +2597,9 @@
   "cooldown": 29,
   "icon": "move",
   "badge": "res://assets/league/icons/Talon-R.webp",
-  "portrait_icon": "res://assets/league/icons/Talon.webp"
+  "portrait_icon": "res://assets/league/icons/Talon.webp",
+  "vfx": "nova",
+  "vfx_color": "515cff"
  },
  "pc_taric": {
   "asset": "Taric",
@@ -2333,7 +2616,9 @@
   "cooldown": 48,
   "icon": "move",
   "badge": "res://assets/league/icons/Taric-R.webp",
-  "portrait_icon": "res://assets/league/icons/Taric.webp"
+  "portrait_icon": "res://assets/league/icons/Taric.webp",
+  "vfx": "sanctuary",
+  "vfx_color": "5c66ff"
  },
  "pc_teemo": {
   "asset": "Teemo",
@@ -2350,7 +2635,9 @@
   "cooldown": 24,
   "icon": "move",
   "badge": "res://assets/league/icons/Teemo-R.webp",
-  "portrait_icon": "res://assets/league/icons/Teemo.webp"
+  "portrait_icon": "res://assets/league/icons/Teemo.webp",
+  "vfx": "orb",
+  "vfx_color": "8aff54"
  },
  "pc_thresh": {
   "asset": "Thresh",
@@ -2367,7 +2654,9 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/Thresh-R.webp",
-  "portrait_icon": "res://assets/league/icons/Thresh.webp"
+  "portrait_icon": "res://assets/league/icons/Thresh.webp",
+  "vfx": "tether",
+  "vfx_color": "2fffd8"
  },
  "pc_tristana": {
   "asset": "Tristana",
@@ -2384,7 +2673,9 @@
   "cooldown": 29,
   "icon": "move",
   "badge": "res://assets/league/icons/Tristana-R.webp",
-  "portrait_icon": "res://assets/league/icons/Tristana.webp"
+  "portrait_icon": "res://assets/league/icons/Tristana.webp",
+  "vfx": "spear",
+  "vfx_color": "ffaf48"
  },
  "pc_trundle": {
   "asset": "Trundle",
@@ -2401,7 +2692,9 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/Trundle-R.webp",
-  "portrait_icon": "res://assets/league/icons/Trundle.webp"
+  "portrait_icon": "res://assets/league/icons/Trundle.webp",
+  "vfx": "tether",
+  "vfx_color": "38daff"
  },
  "pc_tryndamere": {
   "asset": "Tryndamere",
@@ -2418,7 +2711,9 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/Tryndamere-R.webp",
-  "portrait_icon": "res://assets/league/icons/Tryndamere.webp"
+  "portrait_icon": "res://assets/league/icons/Tryndamere.webp",
+  "vfx": "sanctuary",
+  "vfx_color": "ff8569"
  },
  "pc_twistedfate": {
   "asset": "TwistedFate",
@@ -2435,7 +2730,9 @@
   "cooldown": 48,
   "icon": "move",
   "badge": "res://assets/league/icons/TwistedFate-R.webp",
-  "portrait_icon": "res://assets/league/icons/TwistedFate.webp"
+  "portrait_icon": "res://assets/league/icons/TwistedFate.webp",
+  "vfx": "rift",
+  "vfx_color": "ffa22b"
  },
  "pc_twitch": {
   "asset": "Twitch",
@@ -2452,7 +2749,9 @@
   "cooldown": 26,
   "icon": "move",
   "badge": "res://assets/league/icons/Twitch-R.webp",
-  "portrait_icon": "res://assets/league/icons/Twitch.webp"
+  "portrait_icon": "res://assets/league/icons/Twitch.webp",
+  "vfx": "spear",
+  "vfx_color": "6cff29"
  },
  "pc_udyr": {
   "asset": "Udyr",
@@ -2470,7 +2769,9 @@
   "cooldown": 24,
   "icon": "stove",
   "badge": "res://assets/league/icons/Udyr-R.webp",
-  "portrait_icon": "res://assets/league/icons/Udyr.webp"
+  "portrait_icon": "res://assets/league/icons/Udyr.webp",
+  "vfx": "storm",
+  "vfx_color": "34d9ff"
  },
  "pc_urgot": {
   "asset": "Urgot",
@@ -2487,7 +2788,9 @@
   "cooldown": 29,
   "icon": "stove",
   "badge": "res://assets/league/icons/Urgot-R.webp",
-  "portrait_icon": "res://assets/league/icons/Urgot.webp"
+  "portrait_icon": "res://assets/league/icons/Urgot.webp",
+  "vfx": "tether",
+  "vfx_color": "ffa837"
  },
  "pc_varus": {
   "asset": "Varus",
@@ -2504,7 +2807,9 @@
   "cooldown": 29,
   "icon": "move",
   "badge": "res://assets/league/icons/Varus-R.webp",
-  "portrait_icon": "res://assets/league/icons/Varus.webp"
+  "portrait_icon": "res://assets/league/icons/Varus.webp",
+  "vfx": "tether",
+  "vfx_color": "ff7b5c"
  },
  "pc_vayne": {
   "asset": "Vayne",
@@ -2521,7 +2826,9 @@
   "cooldown": 29,
   "icon": "stove",
   "badge": "res://assets/league/icons/Vayne-R.webp",
-  "portrait_icon": "res://assets/league/icons/Vayne.webp"
+  "portrait_icon": "res://assets/league/icons/Vayne.webp",
+  "vfx": "wings",
+  "vfx_color": "2936ff"
  },
  "pc_veigar": {
   "asset": "Veigar",
@@ -2538,7 +2845,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Veigar-R.webp",
-  "portrait_icon": "res://assets/league/icons/Veigar.webp"
+  "portrait_icon": "res://assets/league/icons/Veigar.webp",
+  "vfx": "orb",
+  "vfx_color": "44dcff"
  },
  "pc_velkoz": {
   "asset": "Velkoz",
@@ -2555,7 +2864,9 @@
   "cooldown": 29,
   "icon": "stove",
   "badge": "res://assets/league/icons/Velkoz-R.webp",
-  "portrait_icon": "res://assets/league/icons/Velkoz.webp"
+  "portrait_icon": "res://assets/league/icons/Velkoz.webp",
+  "vfx": "beam",
+  "vfx_color": "ff80f7"
  },
  "pc_vex": {
   "asset": "Vex",
@@ -2572,7 +2883,9 @@
   "cooldown": 41,
   "icon": "move",
   "badge": "res://assets/league/icons/Vex-R.webp",
-  "portrait_icon": "res://assets/league/icons/Vex.webp"
+  "portrait_icon": "res://assets/league/icons/Vex.webp",
+  "vfx": "orb",
+  "vfx_color": "bc29ff"
  },
  "pc_vi": {
   "asset": "Vi",
@@ -2589,7 +2902,9 @@
   "cooldown": 41,
   "icon": "move",
   "badge": "res://assets/league/icons/Vi-R.webp",
-  "portrait_icon": "res://assets/league/icons/Vi.webp"
+  "portrait_icon": "res://assets/league/icons/Vi.webp",
+  "vfx": "dash",
+  "vfx_color": "ff5129"
  },
  "pc_viego": {
   "asset": "Viego",
@@ -2606,7 +2921,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Viego-R.webp",
-  "portrait_icon": "res://assets/league/icons/Viego.webp"
+  "portrait_icon": "res://assets/league/icons/Viego.webp",
+  "vfx": "fissure",
+  "vfx_color": "39ffda"
  },
  "pc_viktor": {
   "asset": "Viktor",
@@ -2623,7 +2940,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Viktor-R.webp",
-  "portrait_icon": "res://assets/league/icons/Viktor.webp"
+  "portrait_icon": "res://assets/league/icons/Viktor.webp",
+  "vfx": "storm",
+  "vfx_color": "3b91ff"
  },
  "pc_vladimir": {
   "asset": "Vladimir",
@@ -2640,7 +2959,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Vladimir-R.webp",
-  "portrait_icon": "res://assets/league/icons/Vladimir.webp"
+  "portrait_icon": "res://assets/league/icons/Vladimir.webp",
+  "vfx": "nova",
+  "vfx_color": "ff2951"
  },
  "pc_volibear": {
   "asset": "Volibear",
@@ -2657,7 +2978,9 @@
   "cooldown": 46,
   "icon": "stove",
   "badge": "res://assets/league/icons/Volibear-R.webp",
-  "portrait_icon": "res://assets/league/icons/Volibear.webp"
+  "portrait_icon": "res://assets/league/icons/Volibear.webp",
+  "vfx": "fissure",
+  "vfx_color": "58e0ff"
  },
  "pc_warwick": {
   "asset": "Warwick",
@@ -2674,7 +2997,9 @@
   "cooldown": 32,
   "icon": "stove",
   "badge": "res://assets/league/icons/Warwick-R.webp",
-  "portrait_icon": "res://assets/league/icons/Warwick.webp"
+  "portrait_icon": "res://assets/league/icons/Warwick.webp",
+  "vfx": "dash",
+  "vfx_color": "ff2951"
  },
  "pc_xayah": {
   "asset": "Xayah",
@@ -2691,7 +3016,10 @@
   "cooldown": 41,
   "icon": "move",
   "badge": "res://assets/league/icons/Xayah-R.webp",
-  "portrait_icon": "res://assets/league/icons/Xayah.webp"
+  "portrait_icon": "res://assets/league/icons/Xayah.webp",
+  "vfx": "spear",
+  "vfx_color": "ff59b6",
+  "pulses": 5
  },
  "pc_xerath": {
   "asset": "Xerath",
@@ -2708,7 +3036,10 @@
   "cooldown": 38,
   "icon": "stove",
   "badge": "res://assets/league/icons/Xerath-R.webp",
-  "portrait_icon": "res://assets/league/icons/Xerath.webp"
+  "portrait_icon": "res://assets/league/icons/Xerath.webp",
+  "vfx": "storm",
+  "vfx_color": "2987ff",
+  "pulses": 4
  },
  "pc_xinzhao": {
   "asset": "XinZhao",
@@ -2725,7 +3056,9 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/XinZhao-R.webp",
-  "portrait_icon": "res://assets/league/icons/XinZhao.webp"
+  "portrait_icon": "res://assets/league/icons/XinZhao.webp",
+  "vfx": "sanctuary",
+  "vfx_color": "ffc985"
  },
  "pc_yasuo": {
   "asset": "Yasuo",
@@ -2742,7 +3075,9 @@
   "cooldown": 24,
   "icon": "stove",
   "badge": "res://assets/league/icons/Yasuo-R.webp",
-  "portrait_icon": "res://assets/league/icons/Yasuo.webp"
+  "portrait_icon": "res://assets/league/icons/Yasuo.webp",
+  "vfx": "dash",
+  "vfx_color": "2987ff"
  },
  "pc_yone": {
   "asset": "Yone",
@@ -2759,7 +3094,9 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/Yone-R.webp",
-  "portrait_icon": "res://assets/league/icons/Yone.webp"
+  "portrait_icon": "res://assets/league/icons/Yone.webp",
+  "vfx": "dash",
+  "vfx_color": "ff2951"
  },
  "pc_yorick": {
   "asset": "Yorick",
@@ -2776,7 +3113,9 @@
   "cooldown": 46,
   "icon": "move",
   "badge": "res://assets/league/icons/Yorick-R.webp",
-  "portrait_icon": "res://assets/league/icons/Yorick.webp"
+  "portrait_icon": "res://assets/league/icons/Yorick.webp",
+  "vfx": "familiar",
+  "vfx_color": "2fffd8"
  },
  "pc_yunara": {
   "asset": "Yunara",
@@ -2793,7 +3132,9 @@
   "cooldown": 29,
   "icon": "move",
   "badge": "res://assets/league/icons/Yunara-R.webp",
-  "portrait_icon": "res://assets/league/icons/Yunara.webp"
+  "portrait_icon": "res://assets/league/icons/Yunara.webp",
+  "vfx": "wings",
+  "vfx_color": "9869ff"
  },
  "pc_yuumi": {
   "asset": "Yuumi",
@@ -2810,7 +3151,10 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/Yuumi-R.webp",
-  "portrait_icon": "res://assets/league/icons/Yuumi.webp"
+  "portrait_icon": "res://assets/league/icons/Yuumi.webp",
+  "vfx": "wave",
+  "vfx_color": "ffbb63",
+  "pulses": 5
  },
  "pc_zaahen": {
   "asset": "Zaahen",
@@ -2827,7 +3171,9 @@
   "cooldown": 32,
   "icon": "stove",
   "badge": "res://assets/league/icons/Zaahen-R.webp",
-  "portrait_icon": "res://assets/league/icons/Zaahen.webp"
+  "portrait_icon": "res://assets/league/icons/Zaahen.webp",
+  "vfx": "fissure",
+  "vfx_color": "ff9c85"
  },
  "pc_zac": {
   "asset": "Zac",
@@ -2844,7 +3190,10 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/Zac-R.webp",
-  "portrait_icon": "res://assets/league/icons/Zac.webp"
+  "portrait_icon": "res://assets/league/icons/Zac.webp",
+  "vfx": "nova",
+  "vfx_color": "50ff9c",
+  "pulses": 4
  },
  "pc_zed": {
   "asset": "Zed",
@@ -2861,7 +3210,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Zed-R.webp",
-  "portrait_icon": "res://assets/league/icons/Zed.webp"
+  "portrait_icon": "res://assets/league/icons/Zed.webp",
+  "vfx": "dash",
+  "vfx_color": "ff4164"
  },
  "pc_zeri": {
   "asset": "Zeri",
@@ -2878,7 +3229,9 @@
   "cooldown": 24,
   "icon": "move",
   "badge": "res://assets/league/icons/Zeri-R.webp",
-  "portrait_icon": "res://assets/league/icons/Zeri.webp"
+  "portrait_icon": "res://assets/league/icons/Zeri.webp",
+  "vfx": "nova",
+  "vfx_color": "fff77b"
  },
  "pc_ziggs": {
   "asset": "Ziggs",
@@ -2895,7 +3248,9 @@
   "cooldown": 35,
   "icon": "stove",
   "badge": "res://assets/league/icons/Ziggs-R.webp",
-  "portrait_icon": "res://assets/league/icons/Ziggs.webp"
+  "portrait_icon": "res://assets/league/icons/Ziggs.webp",
+  "vfx": "spear",
+  "vfx_color": "ffb049"
  },
  "pc_zilean": {
   "asset": "Zilean",
@@ -2912,7 +3267,9 @@
   "cooldown": 35,
   "icon": "move",
   "badge": "res://assets/league/icons/Zilean-R.webp",
-  "portrait_icon": "res://assets/league/icons/Zilean.webp"
+  "portrait_icon": "res://assets/league/icons/Zilean.webp",
+  "vfx": "sanctuary",
+  "vfx_color": "4fdeff"
  },
  "pc_zoe": {
   "asset": "Zoe",
@@ -2929,7 +3286,9 @@
   "cooldown": 24,
   "icon": "move",
   "badge": "res://assets/league/icons/Zoe-R.webp",
-  "portrait_icon": "res://assets/league/icons/Zoe.webp"
+  "portrait_icon": "res://assets/league/icons/Zoe.webp",
+  "vfx": "rift",
+  "vfx_color": "ff4f70"
  },
  "pc_zyra": {
   "asset": "Zyra",
@@ -2946,6 +3305,8 @@
   "cooldown": 32,
   "icon": "move",
   "badge": "res://assets/league/icons/Zyra-R.webp",
-  "portrait_icon": "res://assets/league/icons/Zyra.webp"
+  "portrait_icon": "res://assets/league/icons/Zyra.webp",
+  "vfx": "tether",
+  "vfx_color": "cbff58"
  }
 }

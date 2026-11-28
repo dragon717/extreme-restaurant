@@ -2,6 +2,10 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_burley, alpha_to_coverage;
 #include "res://scripts/visuals/crew_surface.gdshaderinc"
 uniform bool mirrored = false;
+#include "res://scripts/visuals/portrait_depth.gdshaderinc"
+void vertex() {
+	POSITION = upright_clip(VERTEX, MODELVIEW_MATRIX, PROJECTION_MATRIX, INV_VIEW_MATRIX);
+}
 void fragment() {
 	vec4 shaded=outlined_paint(UV)*COLOR;
 	ALBEDO=shaded.rgb;

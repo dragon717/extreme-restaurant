@@ -1,5 +1,6 @@
 extends Control
 
+const ServiceArt = preload("res://scripts/visuals/recipe_art.gd")
 const Lanterns = preload("res://scripts/visuals/restaurant_lanterns.gd")
 const Lighting = preload("res://scripts/visuals/restaurant_lighting.gd")
 const Weather = preload("res://scripts/visuals/restaurant_weather.gd")
@@ -15,7 +16,6 @@ const Plan = preload("res://scripts/visuals/canyon_plan.gd")
 const WorldSigns = preload("res://scenes/canyon/signs.tscn")
 const District3D = preload("res://scripts/visuals/district_3d.gd")
 const Crew = preload("res://scripts/core/crew_roster.gd")
-const EMBER = preload("res://assets/interface/lantern-ember.png")
 const Style = preload("res://scripts/ui/style.gd")
 const Icon = preload("res://scripts/ui/ui_icon.gd")
 const HOLD_TO_DRAG = .30
@@ -30,12 +30,14 @@ signal return_to_door_requested
 
 var door_action: Button = preload("res://scenes/ui/return_to_door.tscn").instantiate()
 
+var abilities = preload("res://scripts/visuals/ability_performance.gd").new()
 var chatter = GuestChatter.new()
 var guide_voice
 var sim:
 	set(value):
 		if sim == value: return
 		if sim != null:
+			sim.ultimate_cast.disconnect(abilities.cast)
 			sim.guest_moment.disconnect(_guest_moment)
 			sim.service_bell.disconnect(_service_bell)
 		stop_follow()
@@ -55,6 +57,7 @@ var sim:
 		decor_preview_key.clear()
 		preview_positions.clear()
 		if sim != null:
+			sim.ultimate_cast.connect(abilities.cast)
 			sim.guest_moment.connect(_guest_moment)
 			sim.service_bell.connect(_service_bell)
 var bottom_inset := 0.0
@@ -172,6 +175,8 @@ var feature_home := Vector3.ZERO
 var feature_active := false
 var feature_cell := Vector2.ZERO
 var feature_zoom := 1.0
+var feature_prior_mix := 0.
+var feature_prior_overview := false
 var feature_motion: Tween
 var drag_paused_motion: Tween
 var rendered_phase := ""
@@ -201,7 +206,31 @@ func release_stage():
 		remove_child(stage)
 	return stage
 
+func adopt_stage(stage, entrance_actors: Dictionary, atmosphere: Dictionary) -> void:
+	district_3d = stage
+	if stage != null:
+		stage.name = "District3D"
+		add_child(stage)
+		stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	actors = entrance_actors
+	for actor in actors.values(): add_child(actor)
+	if not atmosphere.is_empty():
+		var previous := release_atmosphere()
+		previous.weather.ground.free()
+		previous.weather.free()
+		weather = atmosphere.weather
+		street.elapsed = atmosphere.elapsed
+		carry_weather = true
+		weather.use_spatial_rain = district_3d != null
+		_add_scenery_layer(weather.ground, "WetStreet", 0, false)
+		_add_scenery_layer(weather, "StreetWeather", 0, false)
+		if district_3d != null:
+			weather.ground.hide()
+			weather.hide()
+
 func _ready() -> void:
+	add_child(abilities)
+	abilities.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(door_action)
 	door_action.z_index = 102
 	door_action.pressed.connect(return_to_door_requested.emit)
@@ -209,9 +238,10 @@ func _ready() -> void:
 	light_mask = 2
 	if DisplayServer.get_name() != "headless":
 		if district_3d == null: district_3d = District3D.new()
-		district_3d.name = "District3D"
-		add_child(district_3d)
-		district_3d.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		if district_3d.get_parent() == null:
+			district_3d.name = "District3D"
+			add_child(district_3d)
+			district_3d.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_add_scenery_layer(street_backdrop, "StreetBackdrop", 4, true)
 	_add_scenery_layer(street_canvas, "OutdoorStreet", 4, false)
 	street_canvas.draw.connect(_paint_street)
@@ -242,6 +272,7 @@ func _ready() -> void:
 	sun_light.shadow_filter_smooth = 2.0
 	sun_light.shadow_color = Color("171b28", .86)
 	sun_light.shadow_enabled = true
+	sun_light.enabled = district_3d == null
 	sun_light.range_item_cull_mask = light_mask | street_canvas.light_mask
 	sun_light.shadow_item_cull_mask = 2
 	sun_light.range_z_min = -4096
@@ -288,9 +319,9 @@ func _update_lighting() -> void:
 			_rebuild_room_lighting()
 	var hour = _scene_hour()
 	var dusk = Lighting.lamplight(hour)
-	var travel = 1.0 - smoothstep(0.0, 6.0, hour) if hour < 9.0 else clampf((hour - 9.0) / 12.0, 0.0, 1.0)
+	var sun := Lighting.sun_direction(hour)
 	var width = float(sim.layout.width)
-	sun_light.position = _origin() + Vector2(lerpf(-5, width + 5, travel), -8) * _unit()
+	sun_light.position = _origin() + Vector2(width * .5 + sun.x * (width * .5 + 5.), -8) * _unit()
 	sun_light.texture_scale = _unit() * (width + 26) * 2.4 / glow.get_width()
 	var overcast = weather.cloud_cover
 	var flash = weather.flash
@@ -307,7 +338,7 @@ func _update_lighting() -> void:
 	_sync_scenery(dusk)
 	for i in range(lamps.size()):
 		var lamp = lamps[i]
-		lamp.enabled = room_lamp_light > .015
+		lamp.enabled = district_3d == null and room_lamp_light > .015
 		lamp.position = screen_point(lamp_positions[i])
 		lamp.texture_scale = _unit() * (7.5 if i == 0 else 9.5) / glow.get_width()
 		lamp.energy = room_lamp_light * (.46 if i == 0 else .26)
@@ -445,7 +476,11 @@ func reset_scene_time() -> void:
 func _clock_hour() -> float:
 	if sim.phase == "NIGHT": return 22.0
 	if sim.phase == "REPORT": return 24.0
-	return minf(24.0,9.0+float(sim.tick)*12.0/float(sim.day_ticks))
+	var clock_hour:=minf(24.0,9.0+float(sim.tick)*12.0/float(sim.day_ticks))
+	if clock_hour<13.:return lerpf(7.25,12.5,(clock_hour-9.)/4.)
+	if clock_hour<16.:return lerpf(12.5,16.7,(clock_hour-13.)/3.)
+	if clock_hour<20.5:return lerpf(16.7,19.3,(clock_hour-16.)/4.5)
+	return lerpf(19.3,24.,(clock_hour-20.5)/3.5)
 
 func _scene_hour() -> float:
 	return rendered_hour if transition_time < transition_duration else _clock_hour()
@@ -456,7 +491,7 @@ func _advance_scene_time(delta: float) -> void:
 		if not rendered_phase.is_empty():
 			transition_from = rendered_hour
 			transition_time = 0.0
-			transition_duration = .92 if sim.phase == "DAY" else .64
+			transition_duration = 6.5 if sim.phase == "DAY" else 1.1
 		rendered_phase = sim.phase
 	transition_time = minf(transition_time + delta, transition_duration)
 	if transition_time == transition_duration:
@@ -465,7 +500,8 @@ func _advance_scene_time(delta: float) -> void:
 		var blend = smoothstep(0.0, transition_duration, transition_time)
 		# Opening advances through midnight and dawn, keeping the street and room on the same visual clock.
 		if sim.phase == "DAY" and transition_from > target:
-			rendered_hour = fposmod(lerpf(transition_from, target + 24.0, blend), 24.0)
+			var progress := transition_time/transition_duration
+			rendered_hour = fposmod(lerpf(transition_from,30.15,smoothstep(0.,.31,progress)) if progress<.31 else lerpf(30.15,target+24.,smoothstep(.31,1.,progress)),24.)
 		else:
 			rendered_hour = lerpf(transition_from, target, blend)
 
@@ -494,15 +530,26 @@ func _home_unit() -> float:
 
 func _wide_unit() -> float:
 	var bounds := Plan.bounds()
-	return minf(size.x / bounds.size.x, size.y / bounds.size.y)
+	return maxf(size.x / bounds.size.x, size.y / bounds.size.y)
 
 func _unit() -> float:
 	return exp(lerpf(log(maxf(.01,_home_unit())), log(maxf(.01,_wide_unit())), overview_mix))
 
-func _origin() -> Vector2:
+func _raw_origin() -> Vector2:
 	var home := home_bounds.get_center() if home_bounds.has_area() else Vector2(7,8)
 	var anchor: Vector2 = home - Vector2(1.4,.35) - camera_pan / maxf(.01,_home_unit())
-	return camera_extent().lerp(size,overview_mix) * .5 - anchor.lerp(Plan.bounds().get_center(), smoothstep(.12,1.0,overview_mix)) * _unit()
+	var wanted := camera_extent().lerp(size,overview_mix) * .5 - anchor.lerp(Plan.bounds().get_center(),smoothstep(.12,1.,overview_mix))*_unit()
+	return wanted
+
+func _origin() -> Vector2:
+	return Plan.bounded_origin(_raw_origin(),size,_unit())
+
+func _limit_pan() -> void:
+	if feature_active or (feature_motion and feature_motion.is_valid()):return
+	var influence := (1.-smoothstep(.12,1.,overview_mix))*_unit()/maxf(.01,_home_unit())
+	if influence<.08:return
+	var wanted:=_raw_origin()
+	camera_pan+=(Plan.bounded_origin(wanted,size,_unit())-wanted)/influence
 
 func play_construction(id: String) -> void:
 	if district_3d == null: return
@@ -523,7 +570,11 @@ func _service_bell(midnight: bool) -> void:
 	chatter.bell(sim, midnight)
 
 func _guest_moment(id: int, moment: StringName) -> void:
-	if moment == &"no_table": pending_complaints.append(id)
+	if moment == &"leaving_upset":
+		if id % 4 == 0 and is_inside_tree():
+			var lines := ["唉，白等这么久。","可惜，今天没吃上。","下回我可不排这队了！","等得天都黑了，走吧。"]
+			say("g_%d"%id,tr("客人"),tr(lines[floori(id/4.)%lines.size()]),3.0,false,Color("bd886f"))
+	elif moment == &"no_table": pending_complaints.append(id)
 	else: chatter.enqueue(sim, id, moment)
 
 ## Speak from any visible actor, e.g. say("g_12", "客人", "我的菜快好了吗？").
@@ -621,30 +672,62 @@ func _manual_camera() -> void:
 
 func enter_feature(cell: Vector2, magnification: float) -> void:
 	if not feature_active and (feature_motion == null or not feature_motion.is_valid()):
-		feature_home = Vector3(camera_pan.x, camera_pan.y, zoom)
+		feature_home = Vector3(camera_pan.x,camera_pan.y,zoom)
+		feature_prior_mix = overview_mix
+		feature_prior_overview = overview
+	if flight: flight.kill()
+	var initial_scale := _unit()
+	var initial_center := (size*.5 - _origin()) / initial_scale
+	var target_scale: float = _home_unit()/zoom*magnification
+	if not home_bounds.grow(5.).has_point(cell):
+		target_scale = minf(target_scale,minf(size.x/58.,size.y/40.))
+	target_scale = maxf(_wide_unit(),target_scale)
+	var goal := cell+Vector2(.5,.5) + (Vector2(.5,.5)-Vector2(.26,.54))*size/target_scale
+	goal = (size*.5-Plan.bounded_origin(size*.5-goal*target_scale,size,target_scale))/target_scale
 	feature_active = true
-	if overview_mix > .01: _fly(0.0, .85)
 	feature_cell = cell
 	feature_zoom = magnification
-	if feature_motion != null: feature_motion.kill()
-	feature_motion = null
+	_feature_flight(initial_center,initial_scale,goal,target_scale,.82)
+
+func _feature_flight(from: Vector2, from_scale: float, to: Vector2, to_scale: float, seconds: float) -> void:
+	if feature_motion: feature_motion.kill()
+	overview_mix = 0.
+	overview = false
+	feature_motion = create_tween()
+	var pan_to := func(t:float):
+		var unit := exp(lerpf(log(from_scale),log(to_scale),t))
+		zoom = unit / maxf(.001,_home_unit()/zoom)
+		var home := home_bounds.get_center() if home_bounds.has_area() else Vector2(7,8)
+		camera_pan = size*.5-camera_extent()*.5 + (home-Vector2(1.4,.35)-from.lerp(to,t))*unit
+	pan_to.call(0.)
+	feature_motion.tween_method(pan_to,0.,1.,seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func end_feature() -> void:
 	if not feature_active: return
+	var scale_before := _unit()
+	var center_before := (size*.5-_origin()) / scale_before
 	feature_active = false
-	if overview: _fly(1.0,.72)
-	feature_motion = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	feature_motion.tween_property(self, "zoom", feature_home.z, .52)
-	feature_motion.tween_property(self, "camera_pan", Vector2(feature_home.x, feature_home.y), .52)
+	zoom=feature_home.z
+	camera_pan=Vector2(feature_home.x,feature_home.y)
+	overview_mix=feature_prior_mix
+	var final_scale := _unit()
+	var final_center := (size*.5-_origin()) / final_scale
+	_feature_flight(center_before,scale_before,final_center,final_scale,.58)
+	feature_motion.tween_callback(func():
+		zoom=feature_home.z
+		camera_pan=Vector2(feature_home.x,feature_home.y)
+		overview_mix=feature_prior_mix
+		overview=feature_prior_overview
+	)
 
-func _advance_feature(delta: float) -> void:
-	if not feature_active: return
-	var blend := 1.0 - exp(-6.0 * delta)
-	var anchor := Vector2(.25, .55)
-	zoom = lerpf(zoom, feature_zoom, blend)
-	var home := home_bounds.get_center() if home_bounds.has_area() else Vector2(7,8)
-	var target := camera_extent() * (anchor - Vector2(.5,.5)) + (home - Vector2(1.4,.35) - feature_cell - Vector2(.5,.5)) * _home_unit()
-	camera_pan = camera_pan.lerp(target, blend)
+func frame_build_area() -> void:
+	_manual_camera()
+	if flight:flight.kill()
+	overview=false
+	overview_mix=0.
+	zoom=1.
+	camera_pan=Vector2.ZERO
+	set_roof_view(false,true)
 
 func pan_camera(amount: Vector2) -> void:
 	if not camera_input_enabled: return
@@ -676,8 +759,8 @@ func _camera_scale() -> float:
 func _apply_scale(point: Vector2, level: float) -> void:
 	var base: float = _home_unit() / zoom
 	var wide := minf(.99, _wide_unit() / base)
-	if not keep_cutaway and not inspect_roof and (overview_mix > .65 or level >= _roof_zoom_limit()-.001):
-		set_roof_view(true,false)
+	if level > _camera_scale() and level >= 1. and inspect_roof:
+		set_roof_view(false,true)
 	level = clampf(level, wide, _zoom_limit())
 	var before := (point - _origin()) / _unit() - Vector2(.5,.5)
 	var was_near := overview_mix <= .001
@@ -819,7 +902,7 @@ func _diagnostic_cells() -> Array[Vector2]:
 func _make_plot_button(plot: Dictionary) -> Dictionary:
 	var button = Style.button("")
 	button.mouse_filter = MOUSE_FILTER_PASS
-	button.size = Vector2(144, 54)
+	button.size = Vector2(188, 59)
 	button.pressed.connect(inspect_requested.emit.bind("plot", str(plot.id)))
 	add_child(button)
 	var center = CenterContainer.new()
@@ -878,7 +961,7 @@ func _sync_plot_buttons() -> void:
 		else:
 			marker.label.text = tr("闪星不足")
 		button.accessibility_name = tr(str(plot.name)) + " · " + marker.label.text
-		button.size.x = maxf(144., marker.lines.get_combined_minimum_size().x + 18.)
+		button.size.x = maxf(188., marker.lines.get_combined_minimum_size().x + 40.)
 		var bounds = plot.bounds
 		var center = Vector2((float(bounds.left) + float(bounds.right)) * 0.5, (float(bounds.top) + float(bounds.bottom)) * 0.5)
 		if Grid.has_room(sim.layout, Vector2i(int(bounds.left)-1, floori(center.y))):
@@ -906,13 +989,11 @@ func _sync_plot_buttons() -> void:
 		var state = 2 if ready else 1
 		if marker.ready == state: continue
 		marker.ready = state
-		var shade := Color("43372b") if ready else Color("25383c")
-		var trim := Style.GOLD if ready else Color("a5d6d7")
-		var ink := Color("ffe1a3") if ready else Color("c5e2e2")
-		button.add_theme_stylebox_override("normal", Style.box(shade, trim, 8, 6))
-		button.add_theme_stylebox_override("hover", Style.box(shade.lightened(0.15), trim, 8, 6))
-		button.add_theme_stylebox_override("pressed", Style.box(shade.darkened(0.12), trim, 8, 6))
-		button.add_theme_stylebox_override("disabled", Style.box(shade, trim, 8, 6))
+		var ink := Color("ffe1a3") if ready else Color("dae7e2")
+		button.add_theme_stylebox_override("normal", Style.standard_a(1. if ready else .83))
+		button.add_theme_stylebox_override("hover", Style.standard_a())
+		button.add_theme_stylebox_override("pressed", Style.standard_a(.84))
+		button.add_theme_stylebox_override("disabled", Style.standard_a(.64))
 		marker.glyph.set_glyph("expand" if ready else "lock", ink)
 		marker.star.set_glyph("star", Style.GOLD if state == 1 else ink)
 		marker.cost.add_theme_color_override("font_color", ink)
@@ -921,6 +1002,7 @@ func _sync_plot_buttons() -> void:
 	if district_3d != null:
 		focused = focused or (camera_input_enabled and not editing and not placing_wall and not drag_active and not _preview_plot_at(hovered).is_empty())
 		district_3d.preview_expansion(next, show_preview, ready, focused)
+		if show_preview:district_3d.warm_expansion(sim.layout,next)
 
 func _show_expansion_preview() -> bool:
 	return sim.phase == "NIGHT" and not entering_canyon and not inspect_roof and overview_mix < .40 and not feature_active
@@ -944,6 +1026,7 @@ func _update_traffic_door(delta: float) -> void:
 	traffic_aperture=move_toward(traffic_aperture,1. if traffic_door_hold>0. else 0.,delta*3.4)
 
 func _process(delta: float) -> void:
+	abilities.advance()
 	if sim == null:
 		return
 	_sync_home_bounds(delta)
@@ -970,11 +1053,13 @@ func _process(delta: float) -> void:
 			camera_pan += movement * delta * 250.0
 	_advance_scroll(delta)
 	_advance_follow(delta)
+	_limit_pan()
 	if guide_camera_active and camera_input_enabled and follow_actor_id.is_empty():
-		var blend = 1.0 - exp(-7.0 * delta)
-		zoom = lerpf(zoom, guide_zoom, blend)
-		camera_pan += (camera_extent() * Vector2(0.5, 0.57) - screen_point(guide_target)) * blend
-	_advance_feature(delta)
+		var blend := 1.0 - exp(-7.0 * delta)
+		if zoom != guide_zoom:
+			zoom = guide_zoom if absf(zoom-guide_zoom) < .001 else lerpf(zoom,guide_zoom,blend)
+		var offset := camera_extent() * Vector2(.5,.57) - screen_point(guide_target)
+		if offset.length_squared() > .25: camera_pan += offset * blend
 	if accessibility_revision != sim.revision:
 		accessibility_cache.clear()
 		street.use_layout(sim.layout)
@@ -989,9 +1074,20 @@ func _process(delta: float) -> void:
 	_advance_weather(delta)
 	if district_3d != null:
 		var hidden_fixture: String = pressed_entity if drag_active else ""
+		var moving: Dictionary = {}
+		if (drag_active or editing) and sim.phase == "NIGHT" and camera_input_enabled and not entering_canyon:
+			var selected := Grid.find(sim.layout, selected_id)
+			if not selected.is_empty() and Rect2i(1,1,int(sim.layout.width)-2,int(sim.layout.height)-2).has_point(hovered):
+				moving = selected
+				hidden_fixture = selected_id
+		var landing: Vector2i = _drop_cell(selected_id,hovered) if drag_active and not moving.is_empty() else hovered
+		district_3d.move_fixture_preview(moving,landing,decor_preview_turns)
+		var stroke := _wall_row_to(hovered) if placing_wall else {}
+		district_3d.preview_wall_run(stroke.get("cells",[]),int(stroke.get("turns",0)))
 		if stage_revision != sim.revision or district_3d.dragged_fixture != hidden_fixture:
 			district_3d.sync_layout(sim.layout, street, hidden_fixture)
 			stage_revision = sim.revision
+		district_3d.sync_stove_embers(sim)
 		var closed: bool = inspect_roof and not feature_active
 		if closed and overview_mix < .03 and zoom < _roof_zoom_limit()-.015:
 			var ease := 1.0-exp(-9.0*delta)
@@ -1002,6 +1098,7 @@ func _process(delta: float) -> void:
 		var automatic := smoothstep(.12,.48,overview_mix)
 		if entering_canyon: roof_blend = 1. if threshold_approach else maxf(automatic,smoothstep(.12,.66,threshold_mix))
 		else: roof_blend = move_toward(roof_blend,1. if closed else automatic,delta*2.7)
+		district_3d.set_table_reveal(not entering_canyon and overview_mix < .18 and roof_blend < .5)
 		district_3d.show_exterior(roof_blend,sim.layout.unlocked_plots.size())
 		district_3d.advance_construction(delta if sim.phase == "NIGHT" else district_3d.BUILD_SECONDS)
 		district_3d.frame(_origin(), _unit())
@@ -1009,6 +1106,7 @@ func _process(delta: float) -> void:
 		district_3d.open_door(threshold_aperture if entering_canyon else maxf(1.-roof_blend,traffic_aperture))
 		if entering_canyon: district_3d.frame_door(threshold_mix,threshold_cross)
 		district_3d.set_day(sim.day)
+		district_3d.set_menu(sim.menu,sim.recipes)
 		district_3d.advance_outdoors(delta,render_motion_paused or (sim.phase == "DAY" and sim.paused))
 		district_3d.sync_atmosphere(street, weather, _scene_hour(), migration_today, render_motion_paused)
 	_sync_trophy_placement()
@@ -1260,7 +1358,7 @@ func _shop_sign_at(point: Vector2) -> String:
 
 func _trophy_shop_sign(cell: Vector2i, unit: float) -> Rect2:
 	var font_size = clampi(roundi(unit * .43), 12, 16)
-	var width = font.get_string_size(tr("奖杯盲盒"), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var width = font.get_string_size(tr("海克斯奖杯盲盒"), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var start = screen_point(Vector2(cell)) - Vector2(width * .5 + 4, unit * .68 + font_size)
 	return Rect2(start, Vector2(width + 8, font_size + 5))
 
@@ -1310,6 +1408,7 @@ func _actor(id: String, kind: String):
 		add_child(actor)
 		actors[id] = actor
 	actors[id].set_visual(kind)
+	if sim.phase == "DAY" and id.begins_with("s_"): actors[id].prepare_cast()
 	return actors[id]
 
 func set_render_clock(tick: int, fraction: float, clock_held: bool) -> void:
@@ -1329,8 +1428,8 @@ func _sample_position(entity: Dictionary, fraction: float) -> Vector2:
 		return Plan.route(traversed,fraction)
 	return Vector2(entity.previous_pos).lerp(entity.pos, fraction)
 
-func _street_approach_progress(arrival_tick: int, visual_tick: float) -> float:
-	var lead := maxf(1.,street.approach_seconds(float(sim.chapter.movement.guest_speed))*1000./sim.tick_ms)
+func _street_approach_progress(arrival_tick: int, visual_tick: float, lane: int) -> float:
+	var lead := maxf(1.,street.approach_seconds(float(sim.chapter.movement.guest_speed),lane)*1000./sim.tick_ms)
 	return clampf(1.-(arrival_tick-visual_tick)/lead,0,1)
 
 # Simulation ownership stays on the logical cell. Display bodies in the free
@@ -1384,13 +1483,16 @@ func _space_staff(actor,cell: Vector2) -> Vector2:
 func _place_actor(id: String, actor, cell: Vector2, origin: Vector2, unit: float) -> void:
 	actor_cells[id] = cell
 	var visual:=cell
-	if district_3d!=null and sim.phase=="DAY" and Grid.has_room(sim.layout,Vector2i(cell.round())):
+	if district_3d!=null and not actor.seated and sim.phase=="DAY" and Grid.has_room(sim.layout,Vector2i(cell.round())):
 		visual=_space_staff(actor,cell)
-	var projected := screen_point(visual) if threshold_mix > .001 else origin + (visual + Vector2(.5, .5)) * unit
+	var projected := origin + (visual + Vector2(.5, .5)) * unit
+	if district_3d != null:
+		var ground := Plan.foot_point(visual, float(sim.layout.entrance[1]), Grid.has_room(sim.layout, Vector2i(visual.round())))
+		projected = district_3d.camera.unproject_position(ground)
 	actor.place_in_world(visual,projected,unit / 48.0)
 
-func _set_street_actor(id: String, kind: String, cell: Vector2, origin: Vector2, unit: float) -> void:
-	var actor = _actor(id, sim.guest_skin(kind, int(id.trim_prefix("g_"))))
+func _set_street_actor(id: String, kind: String, cell: Vector2, origin: Vector2, unit: float, appearance: String) -> void:
+	var actor = _actor(id, appearance)
 	actor.special_guest = sim.guest_defs[kind].rarity == "special"
 	_place_actor(id, actor, cell, origin, unit)
 	actor.modulate.a = street.threshold_alpha(cell)
@@ -1406,10 +1508,12 @@ func _sync_approaching_street(live: Dictionary, origin: Vector2, unit: float, vi
 			if arrival_tick > sim.tick + lead_ticks: break
 			var id = int(plan.id)
 			if sim.customers.has(id) or street_arrivals.has(id): continue
+			var lane: int = street.lane_for(plan)
+			if arrival_tick > sim.tick + ceili(street.approach_seconds(sim.chapter.movement.guest_speed,lane)*1000./sim.tick_ms): continue
 			var place = Grid.vec(sim.layout.entrance)
 			var member = id - int(plan.get("party_id", id))
 			place.y += .20 + .21 * (member % 2)
-			street_arrivals[id] = {"tick": arrival_tick, "type": plan.type, "target": place, "stagger":maxi(0,member)*.76}
+			street_arrivals[id] = {"tick": arrival_tick, "type": plan.type, "target":place, "lane":lane, "appearance":sim.guest_skin(plan.type,id,plan), "stagger":maxi(0,member)*.76}
 	var cull_distant: bool = district_3d != null and district_3d.door_camera == 0.
 	var approach_view: Rect2 = district_3d.ground_view.grow(4.) if cull_distant else Rect2()
 	for id in street_arrivals.keys():
@@ -1421,8 +1525,9 @@ func _sync_approaching_street(live: Dictionary, origin: Vector2, unit: float, vi
 		if sim.phase != "DAY" or age >= STREET_APPROACH_SECONDS:
 			street_arrivals.erase(id)
 			continue
-		var distance: float=street.inlet.length*_street_approach_progress(int(visit.tick),visual_tick)-float(visit.stagger)
-		var cell = street.gate_route(distance/street.inlet.length,visit.target)
+		var length: float = street.inlets[visit.lane].length
+		var distance: float = length * _street_approach_progress(int(visit.tick),visual_tick,visit.lane)-float(visit.stagger)
+		var cell = street.gate_route(distance/length, visit.target, visit.lane)
 		if age >= 0.0:
 			cell=street.exit_route(clampf(age/STREET_APPROACH_SECONDS,0,1),visit.target)
 		# The arrival clock and route remain authoritative while the guest is off camera.
@@ -1431,7 +1536,7 @@ func _sync_approaching_street(live: Dictionary, origin: Vector2, unit: float, vi
 			continue
 		var key = "g_%d" % id
 		live[key] = true
-		_set_street_actor(key, visit.type, cell, origin, unit)
+		_set_street_actor(key, visit.type, cell, origin, unit, visit.appearance)
 
 var current_sprite
 const CURRENT_TEXTURE = preload("res://assets/canyon/current.webp")
@@ -1513,19 +1618,29 @@ func _sync_actors() -> void:
 			var profile_id := str(s.get("crew_id",""))
 			var actor = _actor(id, "minion_"+str(s.get("minion","melee")) if profile_id.is_empty() else profile_id)
 			_place_actor(id, actor, _sample_position(s, fraction), origin, unit)
+			actor.cast_phase = (visual_tick-actor.cast_tick)*sim.tick_ms/1100.
+			if actor.cast_phase>1.:actor.cast_phase=-1.
+			actor.flight_height = 0.0
 			var action = "idle"
 			var label = "厨" if s.role == "chef" else "服"
 			var progress = -1.0
 			if s.task.is_empty() and not s.path.is_empty() and sim.phase == "DAY":
 				action = "walk"
 			elif not s.task.is_empty():
-				if s.task.stage == "MOVE":
+				if s.task.stage == "FLIGHT":
+					var phase := clampf((visual_tick - s.task.started_tick) / maxi(1, s.task.done_tick - s.task.started_tick), 0., 1.)
+					actor.flight_height = 3.2 * sin(phase * PI)
+					action = "carry"
+				elif s.task.stage == "MOVE":
 					action = "carry" if not s.carry_food.is_empty() or not s.carry_orders.is_empty() else "walk"
 				else:
 					action = "cook" if s.task.kind == "COOK" else "order"
 					label = "做" if s.task.kind == "COOK" else "单"
 					progress = float(sim.tick - int(s.task.started_tick)) / maxi(1, int(s.task.done_tick) - int(s.task.started_tick))
-			actor.show_flare(s.task.get("flare", false), sim.tick, sim.tick_ms)
+			var order_in_hand: bool = not s.carry_orders.is_empty() or (s.task.get("kind") == "ORDER" and s.task.get("stage") == "ACTION")
+			var carried: Dictionary = sim.foods.get(s.carry_food.front(), {}) if not s.carry_food.is_empty() else {}
+			actor.service_item = ServiceArt.image(str(carried.recipe)) if not carried.is_empty() else (ServiceArt.order_slip if order_in_hand else null)
+			actor.serving_on_table = false
 			actor.present(action, label, progress, not s.carry_food.is_empty())
 			var status := _staff_activity(s)
 			var attention: bool = Vector2i(Vector2(s.pos).round()) == hovered or id == follow_actor_id or bool(s.task.get("linked", false))
@@ -1543,13 +1658,21 @@ func _sync_actors() -> void:
 			actor.special_guest = sim.guest_defs[c.type].rarity == "special"
 			var displayed = _sample_position(c, fraction)
 			var phase = str(c.state)
+			var leaving := 0.
+			actor.departure_mood = 0.
 			if phase == "QUEUE":
 				displayed = _queue_display(id,actor,queue_index,visual_tick)
 				if party!=0: party_places[party]=true
 				queue_index += 1
 			elif phase == "EXITING" and not c.path.is_empty():
 				var departure = Vector2(c.path[0]) + Vector2(4.5, 0)
-				displayed = street.exit_route((departure.x - displayed.x) / 4.5, departure)
+				if queue_motion.has(id):
+					actor.set_meta("exit_origin",street.inlet.sample(queue_motion[id].distance))
+					queue_motion.erase(id)
+				var start_cell:Vector2=actor.get_meta("exit_origin",departure)
+				leaving=clampf((departure.x-displayed.x)/4.5,0.,1.)
+				if c.terminal in ["C","Q","O","F","R"]: actor.departure_mood = 1.
+				displayed = street.exit_route(leaving,start_cell)
 			elif phase == "AT_EXIT":
 				displayed += sim.party_offset(c)
 			elif phase == "SEATING":
@@ -1557,11 +1680,20 @@ func _sync_actors() -> void:
 			var joining: bool = phase in ["SEATING","CHOOSING","READY","TAKING","FOOD","EATING"] and queue_motion.has(id)
 			if joining: displayed=_walk_from_queue(id,c,displayed,visual_tick)
 			var entering = phase in ["SEATING", "CHOOSING", "APPROACHING"] and not joining
-			var approach = _street_approach_progress(int(c.arrival_tick), visual_tick) if entering else 1.0
+			var lane: int = street.lane_for(c) if entering else 0
+			var approach = _street_approach_progress(int(c.arrival_tick), visual_tick, lane) if entering else 1.0
 			if approach < 1.0:
-				displayed = street.gate_route(approach, displayed)
+				displayed = street.gate_route(approach, displayed, lane)
+			actor.seated = not joining and approach >= 1.0 and phase in ["CHOOSING","READY","TAKING","FOOD","EATING","STAYING"] and sim.seat_cells.has(c.seat_key)
+			if actor.seated:
+				var table := Grid.find(sim.layout, c.seat)
+				if not table.is_empty():
+					var seat := Vector2i(sim.seat_cells[c.seat_key])
+					var chair := Grid.chair_position(table, seat)
+					actor.seat_heading = (chair - Vector2(seat)).normalized()
+					displayed = chair + actor.seat_heading * .10
 			_place_actor(id, actor, displayed, origin, unit)
-			actor.modulate.a = street.threshold_alpha(displayed)
+			actor.modulate.a = street.threshold_alpha(displayed)*(1.-smoothstep(.72,1.,leaving))
 			var action = "idle"
 			var label = ""
 			var progress = -1.0
@@ -1581,14 +1713,19 @@ func _sync_actors() -> void:
 				progress = 1.0 - float(int(c.deadline) - sim.tick) / maxf(1, sim._guest_seconds(c, "eat") * 1000.0 / sim.tick_ms)
 			elif c.state == "STAYING": label = "等同桌"
 			actor.patience_ratio = float(int(c.food_max)-sim.tick) / maxf(1,sim._guest_seconds(c,"food_max")*1000/sim.tick_ms) if c.state=="FOOD" and not sim.guest_defs[c.type].get("unlimited_food_wait", false) else -1.0
+			actor.serving_on_table = actor.seated and phase == "EATING" and not str(c.recipe).is_empty()
+			if actor.serving_on_table:
+				actor.service_item = ServiceArt.image(str(c.recipe))
+			else:
+				actor.service_item = ServiceArt.order_slip if actor.seated and phase in ["CHOOSING","READY","TAKING"] else null
 			actor.present(action, label, progress, false, sim.guest_defs[c.type].name if sim.guest_defs[c.type].rarity != "normal" else "")
 			var guest: Dictionary = sim.guest_defs[c.type]
 			var attention: bool = Vector2i(Vector2(displayed).round()) == hovered or id == follow_actor_id or guest.rarity == "special" or (actor.patience_ratio >= 0 and actor.patience_ratio < .22)
 			if not sim.crew_lineup.is_empty() and attention:
 				var meter: float = actor.patience_ratio if c.state == "FOOD" else progress
 				var look: Dictionary = Crew.PROFILES.get(actor.visual_key,{})
-				var caption := tr(str(look.get("name",guest.name)))
-				var role := tr("客人") if look.is_empty() else tr(str(guest.name))
+				var caption := tr(str(guest.name if c.type == "elder" else look.get("name",guest.name)))
+				var role := tr("客人") if look.is_empty() else tr(str(look.get("name") if c.type == "elder" else guest.name))
 				actor.set_overhead(caption, role, tr(label), meter, Style.RED if meter >= 0 and meter < .22 else Style.MUTED)
 			else:
 				actor.set_overhead("", "", "", -1, Style.MUTED)
@@ -1701,17 +1838,20 @@ func _draw() -> void:
 	draw_rect(Rect2(origin + Vector2(kitchen.left,kitchen.top) * unit, Vector2(int(kitchen.right)-int(kitchen.left)+1,int(kitchen.bottom)-int(kitchen.top)+1) * unit), Color(0.24,0.36,0.27,0.24), false, 2)
 	if sim.phase == "NIGHT" and camera_input_enabled and not selected_id.is_empty():
 		_draw_work_routes()
-	_draw_linked_fire()
-	if not selected_id.is_empty() and not drag_active:
+	var moving_table: bool = district_3d != null and district_3d.table_preview.visible
+	if not selected_id.is_empty() and not drag_active and not moving_table:
 		var selected := Grid.find(l, selected_id)
 		if selected.get("type") == "table" and Grid.placed(selected):
 			_draw_selected_seats(selected, unit)
 	for f in l.facilities:
-		if not Grid.placed(f) or f.type == "trophy_shop" or (drag_active and f.id == pressed_entity): continue
+		if not Grid.placed(f) or (drag_active and f.id == pressed_entity) or (moving_table and f.id == selected_id): continue
 		if district_3d == null:
 			_draw_facility(f)
 		elif district_3d.furniture_revealed(str(f.id)) and (f.type not in ["wall", "table"] or f.id == selected_id or Grid.footprint(f).has_point(hovered)):
 			var center := screen_point(Grid.vec(f.pos))
+			if f.type=="trophy_shop":
+				_draw_hex_name(Vector2i(Grid.vec(f.pos)),unit)
+				continue
 			_draw_facility_label(f, center, center.y - unit * .52, f.id == selected_id or Grid.footprint(f).has_point(hovered))
 	var moving_staff = selected_id.begins_with("preview_")
 	if sim.phase == "NIGHT" and moving_staff and actors.has(selected_id):
@@ -1820,22 +1960,6 @@ func _path_to(source: Vector2, target: Dictionary, layout: Dictionary, obstacles
 	if not path.is_empty(): path.push_front(source)
 	return path
 
-func _draw_linked_fire() -> void:
-	if sim.phase != "DAY" or sim.tick >= sim.linked_fire_until or sim.linked_fire_stoves.is_empty(): return
-	var duration := maxf(1, .80 * 1000.0 / sim.tick_ms)
-	var fraction := clampf(1.0 - float(sim.linked_fire_until - sim.tick) / duration, 0, 1)
-	var origin := screen_point(Vector2(sim.linked_fire_origin)) - Vector2(0, _unit() * .53)
-	var hops: Array[Vector2] = [origin]
-	for pot in sim.linked_fire_stoves:
-		hops.append(screen_point(Vector2(pot)) - Vector2(0, _unit() * .38))
-		hops.append(origin)
-	var position_along := fraction * (hops.size() - 1)
-	var segment := mini(floori(position_along), hops.size() - 2)
-	var along := clampf(position_along - segment, 0, 1)
-	var spark := hops[segment].lerp(hops[segment + 1], along) - Vector2(0, sin(along * PI) * _unit() * .64)
-	draw_line(hops[segment], spark, Color("df6b38", .49 * (1.0 - fraction)), 6.0, true)
-	draw_texture_rect(EMBER, Rect2(spark - Vector2(22,22), Vector2(44,44)), false, Color(1,.77,.47,.86))
-
 func _draw_drop_preview(f: Dictionary, moving_staff: bool, origin: Vector2, unit: float) -> void:
 	var area = Rect2i(hovered, Vector2i.ONE)
 	var valid = walkable_cells.has(hovered)
@@ -1851,6 +1975,7 @@ func _draw_drop_preview(f: Dictionary, moving_staff: bool, origin: Vector2, unit
 			_draw_decoration_preview(ghost, origin, unit)
 			return
 		area = Grid.footprint(ghost)
+		if district_3d != null and f.type == "table": _draw_selected_seats(ghost,unit)
 		var hit = Grid.facility_at(sim.layout, hovered)
 		merging = not hit.is_empty() and hit.id != f.id and hit.type == "table" and f.type == "table" and Grid.table_size(f) < 4 and Grid.table_size(hit) == Grid.table_size(f)
 		if merging: area = Grid.footprint(hit)
@@ -1861,7 +1986,7 @@ func _draw_drop_preview(f: Dictionary, moving_staff: bool, origin: Vector2, unit
 			)
 			if f.type == "trophy":
 				valid = trophy_cells.has(placement)
-			if drag_active or not Grid.placed(f): _draw_facility(ghost)
+			if (drag_active or not Grid.placed(f)) and district_3d == null: _draw_facility(ghost)
 	var tint = Color("efc774", .45) if merging else (Color("74ac66", .32) if valid else Color("de5e4a", .45))
 	var bounds = Rect2(origin + Vector2(area.position) * unit, Vector2(area.size) * unit)
 	draw_rect(bounds, tint)
@@ -1895,7 +2020,7 @@ func _draw_decoration_preview(ghost: Dictionary, origin: Vector2, unit: float) -
 			for cell in preview_positions.get("waiter", []):
 				if decor_preview.cells.has(cell):
 					draw_circle(screen_point(Vector2(cell)), unit * .43, tint, false, 3, true)
-	_draw_facility(ghost)
+	if district_3d == null: _draw_facility(ghost)
 	var occupation = Grid.footprint(ghost)
 	draw_rect(Rect2(origin + Vector2(occupation.position) * unit, Vector2(occupation.size) * unit), tint, false, 2)
 
@@ -1907,7 +2032,7 @@ func _draw_wall_preview(origin: Vector2, unit: float) -> void:
 		var bounds = Rect2(origin + Vector2(cell) * unit, Vector2.ONE * unit)
 		if wall_preview.valid:
 			draw_set_transform(bounds.get_center(), float(stroke.turns) * PI / 2.0, Vector2.ONE * unit / 48.0)
-			_draw_wall_tile(.68)
+			if district_3d == null: _draw_wall_tile(.68)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		else:
 			draw_rect(bounds, Color("b86156", .38))
@@ -1945,10 +2070,13 @@ func _draw_trophy_shop(f: Dictionary, unit: float) -> void:
 	if sim.phase == "NIGHT" and (cell == hovered or f.id == selected_id):
 		draw_rect(Rect2(-22, -22, 46, 46), Style.GOLD, false, 2)
 	draw_set_transform(Vector2.ZERO)
+	_draw_hex_name(cell,unit)
+
+func _draw_hex_name(cell: Vector2i,unit: float) -> void:
 	var sign = _trophy_shop_sign(cell, unit)
 	var font_size = int(sign.size.y) - 5
 	draw_rect(sign, Color("3e3143", .95))
-	draw_string(font, sign.position + Vector2(4, font_size), tr("奖杯盲盒"), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("ffe4b4"))
+	draw_string(font, sign.position + Vector2(4, font_size), tr("海克斯奖杯盲盒"), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("ffe4b4"))
 
 func _sync_trophy_placement() -> void:
 	var next_id := ""

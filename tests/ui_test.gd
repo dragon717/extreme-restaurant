@@ -91,6 +91,8 @@ func verify_shortcuts(scene) -> void:
 	click_control(keyboard)
 	expect(scene.modal_kind == "key_settings" and scene.binding_buttons.size() == 13, "设置菜单可打开操作与页面的键位列表")
 	await process_frame
+	scene.modal_frame.scroll.ensure_control_visible(scene.binding_buttons.build)
+	await process_frame
 	click_control(scene.binding_buttons.build)
 	press_key(KEY_M)
 	expect(scene.binding_action == "build" and scene.modal_frame.feedback.visible and scene.modal_frame.feedback.text.contains("菜谱") and scene.keys.action_for(KEY_B) == "build", "重新绑定会提示重复键，原键位可继续使用")
@@ -208,7 +210,9 @@ func verify_major_notice(scene) -> void:
 	var labels = scene.modal_layer.find_children("*", "Label", true, false)
 	var reward = int(scene.sim.chapter.events.food_festival.notice.grant.reputation)
 	expect(scene.modal_kind == "major_event" and art.texture.get_size() == Vector2(960, 540) and confirm.text.contains("%d 声望" % reward), "美食节公告显示正式海报和领取按钮")
-	expect(labels.any(func(label): return label.text.contains("+15%") and label.text.contains("+30%")) and labels.any(func(label): return label.text.contains("每天各获 3 闪星")) and not labels.any(func(label): return label.text.contains("新增不足")), "海报下方显示客流规则和三天任务")
+	var challenge = scene.sim.event_challenge(scene.major_notice)
+	var goal_text = tr("每天各获 %d 闪星 · 奖励 %s") % [challenge.required, scene.MajorEventPanel.reward_text(challenge.reward)]
+	expect(labels.any(func(label): return label.text.contains("+15%") and label.text.contains("+30%")) and labels.any(func(label): return label.text == goal_text) and not labels.any(func(label): return label.text.contains("新增不足")), "海报下方显示客流规则和三天任务")
 	await shot("major_event_festival")
 	var reputation = scene.sim.reputation
 	scene._dismiss_modal()
@@ -225,6 +229,8 @@ func verify_major_notice(scene) -> void:
 		scene._refresh_all()
 		scene._show_major_event()
 		var artwork = scene.modal_layer.find_child("MajorEventArtwork", true, false)
+		var until := Time.get_ticks_msec() + 1500
+		while artwork != null and artwork.texture == null and Time.get_ticks_msec() < until: await process_frame
 		expect(scene.major_notice.name == item[1] and artwork != null and (not artwork is TextureRect or artwork.texture != null), "加载事件新闻或海报 " + str(item[1]))
 		scene._dismiss_modal()
 	scene.sim.restore_state(checkpoint)
@@ -293,7 +299,9 @@ func execute() -> void:
 	var waiter_drag = await drag_on_board(scene.world, waiter.position, scene.world.screen_point(Vector2(waiter_cell)))
 	await process_frame
 	await RenderingServer.frame_post_draw
-	var waiter_moved = Grid.vec(scene.sim.layout.waiter_starts[0]) == Vector2(waiter_cell) and waiter.position.is_equal_approx(scene.world.screen_point(Vector2(waiter_cell)))
+	var stage = scene.world.district_3d
+	var visual_foot: Vector2 = stage.camera.unproject_position(stage.actor_planes.preview_waiter_0.global_position)
+	var waiter_moved = Grid.vec(scene.sim.layout.waiter_starts[0]) == Vector2(waiter_cell) and waiter.world_cell.is_equal_approx(Vector2(waiter_cell)) and waiter.position.distance_to(visual_foot) < 1.0
 	expect(waiter_drag.picked == "preview_waiter_0" and waiter_drag.armed and waiter_moved, "鼠标拖动服务员后，夜晚角色显示在新站位")
 	var chef = scene.world.actors.preview_chef_0
 	click(scene.world, chef.position)
@@ -369,7 +377,7 @@ func execute() -> void:
 	var buttons = scene.modal_layer.find_children("PurchaseOfferAction", "Button", true, false)
 	expect(buttons.size() == 3, "采购处显示三张带价格的商品卡")
 	var labels = scene.modal_layer.find_children("*", "Label", true, false)
-	var recipe_stat = labels.filter(func(label): return label.text.contains("份/锅") and label.tooltip_text.contains("当前品质"))
+	var recipe_stat = labels.filter(func(label): return label.text.contains("秒/锅") and label.tooltip_text.contains("当前品质"))
 	expect(recipe_stat.size() == 1, "菜谱卡显示售价、制作速度、产量与悬停品质")
 	expect(labels.filter(func(label): return label.text.ends_with("★")).size() == 2 and labels.any(func(label): return label.text == "今日可购 1 件"), "增益星级与采购额度可见")
 	expect(scene._guest_effect(scene.sim.guest_defs.blogger).contains("金币倍率") and scene._guest_effect(scene.sim.guest_defs.elder).contains("用餐时间") and scene._guest_effect(scene.sim.guest_defs.thug).contains("等餐耐心"), "稀有与特别效果在信息窗可解释")
@@ -380,6 +388,7 @@ func execute() -> void:
 	expect(scene.world.feature_active and scene.world.feature_cell == counter_cell, "采购页对准扩建得到的采购处")
 	var district = scene.world.district_3d
 	expect(district.wings.has("purchase_annex") and district.fixture_models.has("slot"), "采购小厅及真实设施已建成")
+	if scene.world.feature_motion and scene.world.feature_motion.is_running(): await scene.world.feature_motion.finished
 	await shot("purchase")
 	var counter_point: Vector2 = scene.world.screen_point(counter_cell)
 	expect(Rect2(Vector2.ZERO, root.size).has_point(counter_point) and not scene.modal_frame.panel.get_global_rect().has_point(counter_point), "采购处在交易窗旁可见")

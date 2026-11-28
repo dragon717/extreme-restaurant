@@ -45,13 +45,12 @@ layout_mode = 2
 mouse_default_cursor_shape = 2
 tooltip_text = "关闭 [Esc]"
 
-[node name="GoldThread" type="TextureRect" parent="Plate/Contents"]
+[node name="GoldThread" type="HBoxContainer" parent="Plate/Contents"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 16)
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
+theme_override_constants/separation = 0
 
 [node name="Scroll" type="ScrollContainer" parent="Plate/Contents"]
 unique_name_in_owner = true

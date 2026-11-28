@@ -271,7 +271,7 @@ for side in [-1,1]:
     yard.face(roof,copper)
     yard.face(roof[::-1],copper)
 walk_spec=json.loads((ROOT/"data/architecture/entrance_walk.json").read_text(encoding="utf-8"))
-for stone_outline in walk_spec["path_stones"]:
+for stone_outline in walk_spec["path_stones"] + walk_spec["exit_stones"]:
     yard.prism([(x,-z) for x,z in stone_outline],-.50,walk_spec["stone_height"],stone)
 collections.append(export("gate_court",{"Well_and_lanterns":yard}))
 # The close-up porch is authored with its working doors and shares their atlas.

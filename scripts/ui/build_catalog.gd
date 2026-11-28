@@ -45,7 +45,7 @@ func _ready() -> void:
 	close.tooltip_text = tr("关闭建造 [Esc]")
 	close.accessibility_name = tr("关闭建造")
 	close.custom_minimum_size.x = 38
-	Icon.center_in(close, "close", Style.INK, 17)
+	Style.close_button(close)
 	close.pressed.connect(closed.emit)
 	header.add_child(close)
 	var content := HBoxContainer.new()
@@ -60,6 +60,7 @@ func _ready() -> void:
 	for key in CATEGORIES:
 		var button = Style.button("")
 		button.toggle_mode = true
+		Style.standard_a_tab(button)
 		button.custom_minimum_size = Vector2(76, 44)
 		button.tooltip_text = CATEGORIES[key][1]
 		button.accessibility_name = button.tooltip_text

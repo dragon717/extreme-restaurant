@@ -59,7 +59,7 @@ func _ready() -> void:
 	hint.add_child(prize)
 	effect = Style.text("", 14, Style.MUTED, true)
 	hint.add_child(effect)
-	var actions := HBoxContainer.new()
+	var actions := HFlowContainer.new()
 	add_child(actions)
 	buy = Style.button("", true)
 	buy.name = "OpenTrophyBox"
@@ -97,7 +97,8 @@ func refresh(offer: Dictionary = {}) -> void:
 	var empty = int(quote.remaining) == 0
 	buy.disabled = opening or empty or sim.gold < price
 	buy.text = tr("开箱中…") if opening else (tr("奖杯已集齐") if empty else tr("打开盲盒 · %d 金币") % price)
-	buy.tooltip_text = (tr("还差 %d 金币") % (price - sim.gold)) if sim.gold < price and not empty and not opening else ledger.tooltip_text
+	buy.tooltip_text = (tr("还差 %d 金币") % (price - sim.gold)) if sim.gold < price and not empty and not opening else ""
+	buy.mouse_filter = Control.MOUSE_FILTER_IGNORE if opening else Control.MOUSE_FILTER_STOP
 	skip.visible = opening
 	bag.disabled = opening
 	place.hide()
@@ -138,8 +139,13 @@ class Reel extends Control:
 	signal unsealed
 	signal tier_reached(tier: int)
 
-	static var tick_sound: AudioStreamWAV
-	static var award_sounds: Dictionary = {}
+	const CHARGE := preload("res://assets/audio/hextech/charge.wav")
+	const LATCH := preload("res://assets/audio/hextech/latch.wav")
+	const AWARDS := [preload("res://assets/audio/hextech/reveal-1.wav"),preload("res://assets/audio/hextech/reveal-2.wav"),preload("res://assets/audio/hextech/reveal-3.wav"),preload("res://assets/audio/hextech/reveal-4.wav"),preload("res://assets/audio/hextech/reveal-5.wav")]
+	var lock_sound := AudioStreamPlayer.new()
+	var sparks := CPUParticles2D.new()
+	var glints := CPUParticles2D.new()
+	var light_column := TextureRect.new()
 
 	var font: Font
 	var pending_reward: Dictionary = {}
@@ -177,8 +183,40 @@ class Reel extends Control:
 		case_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(case_art)
 		resized.connect(queue_redraw)
-		click.volume_db = -21.0
-		chime.volume_db = -13.0
+		for player in [click,chime,lock_sound]:
+			player.bus = &"Interface"
+			if OS.has_feature("web"): player.playback_type = AudioServer.PLAYBACK_TYPE_SAMPLE
+		click.volume_db = -8.
+		chime.volume_db = -5.
+		lock_sound.volume_db = -6.
+		lock_sound.stream = LATCH
+		add_child(lock_sound)
+		var additive:=CanvasItemMaterial.new()
+		additive.blend_mode=CanvasItemMaterial.BLEND_MODE_ADD
+		light_column.texture=preload("res://assets/abilities/shaft.webp")
+		light_column.material=additive
+		light_column.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		light_column.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+		light_column.z_index=1
+		add_child(light_column)
+		light_column.hide()
+		for emitter in [sparks,glints]:
+			emitter.emitting=false
+			emitter.one_shot=true
+			emitter.z_index=2
+			emitter.material=additive
+			emitter.amount=30 if emitter==sparks else 16
+			emitter.lifetime=.62
+			emitter.explosiveness=.94
+			emitter.direction=Vector2.UP
+			emitter.spread=95.
+			emitter.gravity=Vector2(0,110)
+			emitter.initial_velocity_min=38.
+			emitter.initial_velocity_max=125.
+			emitter.scale_amount_min=.012
+			emitter.scale_amount_max=.052
+			emitter.texture=preload("res://assets/abilities/crystal.webp") if emitter==sparks else preload("res://assets/abilities/brass.webp")
+			add_child(emitter)
 		add_child(click)
 		add_child(chime)
 
@@ -197,8 +235,8 @@ class Reel extends Control:
 		released = false
 		lid_phase = 0.
 		charge = 0.
-		if tick_sound == null: tick_sound = _tone(0)
-		click.stream = tick_sound
+		light_column.hide()
+		click.stream = CHARGE
 		motion = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		for grade in range(1, int(item.rarity)+1):
 			motion.tween_callback(_charge_tier.bind(grade))
@@ -213,11 +251,14 @@ class Reel extends Control:
 	func _charge_tier(tier: int) -> void:
 		click.pitch_scale = .78 + tier*.15
 		click.play()
+		_emit(sparks,Vector2(size.x*.49,size.y*.48),Trophies.grade_color(tier))
 		tier_reached.emit(tier)
 
 	func _release_latch() -> void:
 		if released: return
 		released = true
+		lock_sound.play()
+		_emit(glints,Vector2(size.x*.49,size.y*.51),Style.GOLD)
 		unsealed.emit()
 
 	func _charge_color() -> Color:
@@ -234,33 +275,26 @@ class Reel extends Control:
 		pending_reward = {}
 		shine = 0.0
 		var grade = int(reward.rarity)
-		if not award_sounds.has(grade): award_sounds[grade] = _tone(grade)
-		chime.stream = award_sounds[grade]
+		chime.stream = AWARDS[grade-1]
+		click.stop()
+		_emit(sparks,Vector2(size.x*.69,size.y*.48),Trophies.grade_color(grade))
+		light_column.size=Vector2(size.y*.54,size.y*.8)
+		light_column.position=Vector2(size.x*.69-light_column.size.x*.5,0)
+		light_column.modulate=Color(Trophies.grade_color(grade),.44)
+		light_column.show()
+		var fade:=create_tween()
+		fade.tween_property(light_column,"modulate:a",0.,.53)
+		fade.tween_callback(light_column.hide)
 		chime.play()
 		motion = create_tween()
 		motion.tween_property(self, "shine", 1.0, .58 + .17 * grade)
 		opened.emit()
 
-	static func _tone(grade: int) -> AudioStreamWAV:
-		const RATE := 16000
-		var duration = .041 if grade == 0 else .21 + grade * .073
-		var audio = AudioStreamWAV.new()
-		audio.mix_rate = RATE
-		audio.format = AudioStreamWAV.FORMAT_16_BITS
-		var count = ceili(duration * RATE)
-		var bytes := PackedByteArray()
-		bytes.resize(count * 2)
-		for index in count:
-			var t = float(index) / RATE
-			var envelope = minf(1.0, t * 220.0) * pow(1.0 - t / duration, 2.3)
-			var value = sin(TAU * (630.0 if grade == 0 else 330.0 + grade * 71.0) * t)
-			if grade > 0:
-				var sweep = maxf(0.0, t - .032)
-				value = value * .58 + sin(TAU * (495.0 + grade * 78.0) * sweep) * .37
-				if grade > 2: value += sin(TAU * (720.0 + grade * 67.0) * maxf(0.0, t - .082)) * .17
-			bytes.encode_s16(index * 2, roundi(value * envelope * 16000.0))
-		audio.data = bytes
-		return audio
+	func _emit(emitter: CPUParticles2D, at: Vector2, tint: Color) -> void:
+		emitter.position=at
+		emitter.color=tint
+		emitter.restart()
+		emitter.emitting=true
 
 	func _draw() -> void:
 		if font==null or size.x<2.:return
@@ -332,7 +366,7 @@ class Reel extends Control:
 			var angle = TAU * float(index) / count + progress * .32
 			var tint = Style.GOLD if grade == 4 else Color(Trophies.PRISM[index % Trophies.PRISM.size()])
 			var start = center + Vector2.from_angle(angle) * 29.0
-			var ray = Vector2.from_angle(angle) * lerpf(78.0, 170.0, progress)
+			var ray = Vector2.from_angle(angle) * lerpf(size.y*.16, size.y*.36, progress)
 			draw_colored_polygon(PackedVector2Array([start, start + ray + ray.orthogonal() * .042, start + ray - ray.orthogonal() * .057]), Color(tint, .10 if grade == 4 else .14))
 
 	func _diamond(center: Vector2, radius: float, tint: Color) -> void:

@@ -17,6 +17,7 @@ var runs := {}
 var heights := {}
 var height_edges: Array[PackedVector2Array] = []
 var coverage := ShaderMaterial.new()
+var front_pieces: Array[MeshInstance3D] = []
 var rim_paint: ShaderMaterial
 
 func _init() -> void:
@@ -42,6 +43,7 @@ func _paint(art: Texture2D) -> ShaderMaterial:
 	return mat
 
 func set_cover(amount: float) -> void:
+	for piece in front_pieces: piece.visible = amount > .04
 	for mat in [coverage,window_material,gable_material,ridge_material]:
 		mat.set_shader_parameter("coverage",amount)
 
@@ -53,6 +55,7 @@ func _porch_x(z: float) -> float:
 
 
 func begin() -> void:
+	front_pieces.clear()
 	runs.clear()
 	heights.clear()
 	height_edges.clear()
@@ -175,11 +178,16 @@ func build(wings: Dictionary, plots: Dictionary, wood: Material) -> Array[MeshIn
 	var covers := {}
 	var aprons := {}
 	var edges := {}
+	var front_aprons := {}
+	var front_edges := {}
+	var has_front := {}
 	for id in wings:
 		var skin := _surface()
 		var fascia := _surface()
 		covers[id] = skin
 		edges[id] = fascia
+		front_aprons[id]=_surface()
+		front_edges[id]=_surface()
 		aprons[id] = _surface()
 		elevations[id] = {"windows":_surface(),"gable":_surface(),"timbers":_surface(),"rear_windows":_surface(),"rear_gable":_surface(),"rear_timbers":_surface(),"visible":{}}
 		var rect: Rect2i = plots[id]
@@ -214,22 +222,26 @@ func build(wings: Dictionary, plots: Dictionary, wood: Material) -> Array[MeshIn
 			var lip_a := tips[i]
 			var lip_b := tips[j]
 			var id: String = ring[i].owner
-			# The apron covers the full distance from the straight roof to the polygonal bays.
-			_quad(aprons[id],b,a,lip_a,lip_b)
-			_quad(edges[id],lip_a,lip_b,lip_b-Vector3.UP*FASCIA,lip_a-Vector3.UP*FASCIA,true)
+			var axis: Vector2 = ring[i].axis
+			var seat_a: Vector2 = ring[i].base
+			var seat_b: Vector2 = ring[j].base
+			var gate := is_equal_approx(seat_a.x,1.) and is_equal_approx(seat_b.x,1.) and (seat_a.y+seat_b.y)*.5 >= 12. and (seat_a.y+seat_b.y)*.5 < 14.
+			var front := axis.x < -.5 or gate
+			var apron:SurfaceTool=front_aprons[id] if front else aprons[id]
+			var edge:SurfaceTool=front_edges[id] if front else edges[id]
+			if front:has_front[id]=true
+			else:has_eave[id]=true
+			_quad(apron,b,a,lip_a,lip_b)
+			_quad(edge,lip_a,lip_b,lip_b-Vector3.UP*FASCIA,lip_a-Vector3.UP*FASCIA,true)
 			var wall_a := _world(ring[i].p,.05)
 			var wall_b := _world(ring[j].p,.05)
 			var top_a := Vector3(wall_a.x,PLATE-.2,wall_a.z)
 			var top_b := Vector3(wall_b.x,PLATE-.2,wall_b.z)
-			var axis: Vector2 = ring[i].axis
 			var outward := Vector3(axis.y,0,-axis.x)*.145
 			wall_a += outward
 			wall_b += outward
 			top_a += outward
 			top_b += outward
-			var seat_a: Vector2 = ring[i].base
-			var seat_b: Vector2 = ring[j].base
-			var gate := is_equal_approx(seat_a.x,1.) and is_equal_approx(seat_b.x,1.) and (seat_a.y+seat_b.y)*.5 >= 12. and (seat_a.y+seat_b.y)*.5 < 14.
 			var u0 := (seat_a.x+seat_a.y)*.38
 			var u1 := (seat_b.x+seat_b.y)*.38
 			var skin: Dictionary = elevations[id]
@@ -250,9 +262,8 @@ func build(wings: Dictionary, plots: Dictionary, wood: Material) -> Array[MeshIn
 					_beam(skin[beam],top_a+outward*.4,cap_a+outward*.4,.105)
 					skin.visible[beam] = true
 			if not gate and posmod(roundi(seat_a.x+seat_a.y),3)==0 and seat_a.distance_to(seat_a.round()) < .01:
-				_beam(edges[id],wall_a,cap_a,.14)
+				_beam(edge,wall_a,cap_a,.14)
 
-			has_eave[id] = true
 	# Ridge timbers, bowed tips and the cross-gable meet the same sampled roof.
 	var truss: Dictionary = elevations.homestead
 	var last_x := 21 if large_hall else 13
@@ -271,6 +282,9 @@ func build(wings: Dictionary, plots: Dictionary, wood: Material) -> Array[MeshIn
 			if paint == null: paint = {"windows":window_material,"gable":gable_material,"timbers":ridge_material}[part]
 			_mesh(elevations[id][part],wings[id].roof,part,paint)
 		panels.append(_mesh(covers[id],wings[id].roof,"JoinedRoof",coverage))
+		if has_front.has(id):
+			front_pieces.append(_mesh(front_aprons[id],wings[id].roof,"FrontEaveTiles",rim_paint))
+			front_pieces.append(_mesh(front_edges[id],wings[id].roof,"FrontFascia",wood))
 		if has_eave.has(id):
 			_mesh(aprons[id],wings[id].roof,"EaveTiles",rim_paint)
 			_mesh(edges[id],wings[id].roof,"Fascia",wood)

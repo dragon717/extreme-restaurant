@@ -277,6 +277,9 @@ static func _weather_errors(chapter: Dictionary) -> Array:
 			continue
 		if preset.rain < 0.0 or preset.rain > 1.0 or absf(preset.wind) > 1.0 or preset.cloud < 0.0 or preset.cloud > 1.0:
 			errors.append(TranslationServer.translate("天气预设的雨量、风力或云量越界：") + str(id))
+		var dust = preset.get("dust", 0.0)
+		if not _finite_number(dust) or dust < 0.0 or dust > 1.0:
+			errors.append(TranslationServer.translate("天气预设的沙尘浓度越界：") + str(id))
 		if preset.has("thunder"):
 			var thunder = preset.thunder
 			if preset.rain <= 0.0 or not thunder is Dictionary or not _valid_weather_range(thunder.get("first_delay_seconds"), 1.0) or not _valid_weather_range(thunder.get("interval_seconds"), 4.0):

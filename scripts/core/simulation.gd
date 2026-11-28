@@ -1,5 +1,7 @@
 extends RefCounted
 
+var cast_guests: Array[int] = []
+signal ultimate_cast(id: String, origin: Vector2, targets: Array)
 signal service_bell(midnight: bool)
 signal guest_moment(id: int, moment: StringName)
 signal payment_received(cell: Vector2, amount: int)
@@ -44,6 +46,8 @@ var owned_recipes: Array = []
 var menu: Array = []
 var layout: Dictionary = {}
 var buff_states: Dictionary = {}
+const NIGHT_SHOP_REFRESHES := 1
+var shop_refreshes_left := NIGHT_SHOP_REFRESHES
 var shop: Array = []
 var buff_bag: Array = []
 var shop_rng = RandomNumberGenerator.new()
@@ -91,13 +95,17 @@ func staff_skin(role: String,slot: int) -> String:
 const LANE_MINIONS := ["minion_melee", "minion_caster", "minion_melee", "minion_caster", "minion_siege"]
 const GUEST_VISITORS := {
 	"blogger":["ferrier","hearthling"], "big_eater":["mosskeeper","ovenhand"],
-	"freeloader":["riverclaw","hearthling"], "elder":["ovenhand","mosskeeper"],
+	"freeloader":["riverclaw","hearthling"],
 	"thug":["kilnkeeper","riverclaw"], "food_inspector":["ferrier","ovenhand"]
 }
 
-func guest_skin(kind: String, id: int) -> String:
+func guest_skin(kind: String, id: int, arrival: Dictionary = {}) -> String:
+	if kind == "elder": return "mosskeeper"
 	for visitor in GUEST_VISITORS.get(kind, []):
 		if not crew_lineup.any(func(member): return member.id == visitor): return visitor
+	var party: Dictionary = arrival if not arrival.is_empty() else customers.get(id,{})
+	if int(party.get("party_size",1)) == 4 and int(party.get("party_id",0)) == id:
+		return "minion_siege"
 	return LANE_MINIONS[posmod(id - 1, LANE_MINIONS.size())]
 
 func crew_at(role: String, slot: int) -> String:
@@ -142,6 +150,8 @@ func call_linked_fire() -> bool:
 		linked_fire_stoves.append(Grid.vec(target.stove.pos))
 	linked_fire_ready = tick + Rules.ticks(LINKED_FIRE_COOLDOWN, tick_ms)
 	linked_fire_until = tick + Rules.ticks(.80, tick_ms)
+	cast_guests.clear()
+	ultimate_cast.emit("kilnkeeper", linked_fire_origin, linked_fire_stoves.duplicate())
 	return true
 
 func ultimate_cooldown(id: String) -> int:
@@ -156,6 +166,12 @@ func cast_ultimate(id: String) -> bool:
 	var hero: Dictionary = Crew.PROFILES.get(id,{})
 	if not hero.has("ability") or not crew_lineup.any(func(entry):return entry.id==id): return false
 	var kind: String = hero.ability
+	if id == "ovenhand":
+		if not _starfall_delivery(): return false
+		ultimate_ready[id] = tick + Rules.ticks(float(hero.cooldown), tick_ms)
+		return true
+	var targets := []
+	var affected: Array[int] = []
 	match kind:
 		"heat","serve","deliver":
 			ultimate_until[kind] = tick + Rules.ticks(8.,tick_ms)
@@ -166,6 +182,7 @@ func cast_ultimate(id: String) -> bool:
 				if job.get("kind")=="COOK" and job.get("stage")=="ACTION" and (oldest.is_empty() or job.started_tick < oldest.started_tick):
 					oldest=job
 			if oldest.is_empty(): return false
+			if oldest.has("stove_id"): targets.append(Grid.vec(Grid.find(layout, oldest.stove_id).pos))
 			oldest.done_tick=tick+maxi(1,ceili((oldest.done_tick-tick)*.55))
 		"calm","host":
 			var candidates: Array = []
@@ -175,6 +192,9 @@ func cast_ultimate(id: String) -> bool:
 			candidates.sort_custom(func(a,b):return a.state_tick<b.state_tick if a.state_tick!=b.state_tick else a.id<b.id)
 			for i in mini(3,candidates.size()):
 				var c: Dictionary = candidates[i]
+				if c.has("pos"):
+					targets.append(c.pos)
+					affected.append(c.id)
 				if kind=="host": c.deadline=tick+maxi(1,ceili((c.deadline-tick)*.75))
 				elif c.state=="READY": c.deadline+=Rules.ticks(6.,tick_ms)
 				else:
@@ -182,7 +202,76 @@ func cast_ultimate(id: String) -> bool:
 					c.next_penalty+=Rules.ticks(6.,tick_ms)
 		_: return false
 	ultimate_ready[id] = tick + Rules.ticks(float(hero.cooldown),tick_ms)
+	var origin := _caster_cell(id, Grid.vec(layout.entrance))
+	if targets.is_empty():
+		var stations := Grid.facilities(layout, "stove" if kind == "heat" else ("order" if kind == "serve" else "pass"))
+		if not stations.is_empty(): targets.append(Grid.vec(stations[0].pos))
+	cast_guests=affected
+	ultimate_cast.emit(id,origin,targets)
 	return true
+
+func _caster_cell(id: String, fallback: Vector2) -> Vector2:
+	for member in staff:
+		if member.get("crew_id", "") == id: return member.pos
+	return fallback
+
+func _starfall_delivery() -> bool:
+	for member in staff:
+		if member.get("crew_id", "") != "ovenhand": continue
+		var kind: String = member.task.get("kind", "")
+		if kind not in ["", "DELIVER", "TRANSFER", "PICKUP"]: return false
+		for food_id in member.carry_food:
+			var dish: Dictionary = foods[food_id]
+			if _order_active(int(dish.bound_order)) and _launch_starfall(member, dish): return true
+		if kind == "PICKUP":
+			for food_id in member.task.food_ids:
+				if _can_pickup(foods[food_id], member.id):
+					member.task.starfall = true
+					return true
+		if kind != "": return false
+		for dish: Dictionary in _active_foods("PASS"):
+			if not _order_active(int(dish.bound_order)) or int(dish.reserved_by) != 0: continue
+			var order: Dictionary = orders[dish.bound_order]
+			if int(order.delivery_owner) != 0 or customers[order.customer].state != "FOOD": continue
+			dish.reserved_by = member.id
+			order.delivery_owner = member.id
+			_set_task(member, "PICKUP", Grid.find(layout, "pass"), {"food_ids":[dish.id], "starfall":true})
+			return true
+	return false
+
+func _launch_starfall(member: Dictionary, dish: Dictionary) -> bool:
+	if not _order_active(int(dish.bound_order)): return false
+	var order: Dictionary = orders[dish.bound_order]
+	var guest: Dictionary = customers[order.customer]
+	if guest.state != "FOOD" or dish.location not in ["CHEF", "WAITER"]: return false
+	var target := Vector2(_seat_cell(guest))
+	order.delivery_owner = member.id
+	order.supply_owner = 0
+	order.supply = "WITH_WAITER"
+	dish.location = "WAITER"
+	member.path = []
+	member.task = {"kind":"STARFALL", "stage":"FLIGHT", "from":member.pos, "target":target,
+		"started_tick":tick, "done_tick":tick + Rules.ticks(1.1, tick_ms), "order_id":order.id}
+	cast_guests.assign([int(guest.id)])
+	ultimate_cast.emit("ovenhand",member.pos,[target])
+	return true
+
+func _advance_starfall(member: Dictionary) -> void:
+	var flight: Dictionary = member.task
+	var t := clampf(float(tick - flight.started_tick) / maxi(1, flight.done_tick - flight.started_tick), 0., 1.)
+	member.previous_pos = member.pos
+	member.position_tick = tick
+	member.turns_this_tick = []
+	member.pos = Vector2(flight.from).lerp(flight.target, smoothstep(0.,1.,t))
+	member.time.move += 1
+	if t < 1.: return
+	if _order_active(int(flight.order_id)):
+		member.task = {"kind":"DELIVER", "order_id":flight.order_id}
+		_arrive_task(member)
+	var home := Vector2i(member.home_cell)
+	member.task = {"kind":"RETURN_TO_POST", "stage":"MOVE", "target":Vector2(home)}
+	member.path = service_routes.path(member.pos, home)
+
 
 func call_current() -> bool:
 	if phase != "DAY" or paused or tick < current_ready: return false
@@ -190,6 +279,8 @@ func call_current() -> bool:
 	current_cell = Grid.vec(Grid.find(layout, "pass").pos)
 	current_until = tick + Rules.ticks(8.0, tick_ms)
 	current_ready = tick + Rules.ticks(28.0, tick_ms)
+	cast_guests.clear()
+	ultimate_cast.emit("ferrier", _caster_cell("ferrier", current_cell), [current_cell])
 	return true
 
 var modifiers: Dictionary = {}
@@ -792,13 +883,30 @@ func remove_menu(slot: int) -> Dictionary:
 	revision += 1
 	return {"ok": true}
 
-func _refresh_shop() -> void:
+func refresh_purchase_offers() -> Dictionary:
+	if phase != "NIGHT" or not purchase_unlocked() or purchase_spent() or shop_refreshes_left <= 0:
+		return {"ok":false, "error":tr("今晚无法刷新")}
+	var previous := shop.duplicate(true)
+	var bag := buff_bag.duplicate()
+	var rng_state: int = shop_rng.state
+	_refresh_shop(previous)
+	if shop == previous:
+		buff_bag = bag
+		shop_rng.state = rng_state
+		return {"ok":false, "error":tr("当前没有其他可选货品")}
+	shop_refreshes_left -= 1
+	revision += 1
+	return {"ok":true}
+
+func _refresh_shop(previous: Array = []) -> void:
+	if previous.is_empty(): shop_refreshes_left = NIGHT_SHOP_REFRESHES
 	shop.clear()
 	var available_recipes = []
 	for id in recipes:
 		var r = recipes[id]
 		if id not in owned_recipes and day >= int(r.offer_from_day) and day <= int(r.offer_until_day):
 			available_recipes.append(id)
+	if available_recipes.size() > 1 and not previous.is_empty(): available_recipes.erase(previous[0].id)
 	if available_recipes.is_empty():
 		shop.append({"type": "empty", "id": "", "price": 0, "bought": false})
 	else:
@@ -810,11 +918,11 @@ func _refresh_shop() -> void:
 		var guaranteed = false
 		for offer_day in chapter.get("guaranteed_traffic_offer_days", []):
 			if int(offer_day) == day: guaranteed = true
-		if index == 0 and guaranteed and int(buff_states.get("crowd_magnet", {}).get("stack_count", 0)) < int(buff_defs.crowd_magnet.max_stacks):
+		if index == 0 and previous.is_empty() and guaranteed and int(buff_states.get("crowd_magnet", {}).get("stack_count", 0)) < int(buff_defs.crowd_magnet.max_stacks):
 			id = "crowd_magnet"
 			buff_bag.erase(id)
 		else:
-			id = _draw_buff(selected)
+			id = _draw_buff(selected, str(previous[index+1].id) if not previous.is_empty() else "")
 		if id.is_empty():
 			shop.append({"type": "empty_buff", "id": "", "price": 0, "bought": false})
 		else:
@@ -823,12 +931,14 @@ func _refresh_shop() -> void:
 			var price = int(ceil(buff_defs[id].base_cost * (1.0 + buff_defs[id].stack_cost_growth * layers)))
 			shop.append({"type": "buff", "id": id, "price": price, "bought": false})
 
-func _draw_buff(excluded: Array) -> String:
+func _draw_buff(excluded: Array, previous_id := "") -> String:
 	var eligible = []
 	for id in buff_defs:
 		if buff_defs[id].offer_enabled and id not in excluded and int(buff_states.get(id, {}).get("stack_count", 0)) < int(buff_defs[id].max_stacks):
 			eligible.append(id)
-	var tier = _weighted_shop_items(eligible, buff_defs, "level", _shop_weights(chapter.buff_shop_weights), shop_rng)
+	var weights := _shop_weights(chapter.buff_shop_weights)
+	if not previous_id.is_empty() and eligible.any(func(item): return item != previous_id and int(weights.get(str(buff_defs[item].level),0))>0): eligible.erase(previous_id)
+	var tier = _weighted_shop_items(eligible, buff_defs, "level", weights, shop_rng)
 	if tier.is_empty(): return ""
 	var bag_index = _first_in_buff_bag(tier)
 	if bag_index < 0:
@@ -1034,7 +1144,7 @@ func start_day() -> Dictionary:
 		for slot in range(positions[role].size()):
 			var cell = positions[role][slot]
 			var crew_id := str(members[slot]) if slot < members.size() else ""
-			staff.append({"id": staff.size() + 1, "role": role, "crew_id": crew_id, "minion":helper_at(role,slot), "pos": Vector2(cell), "task": {}, "path": [], "carry_orders": [], "carry_food": [], "reason": "暂无任务", "time": {"move": 0, "cook": 0, "interact": 0, "idle": 0, "blocked": 0}})
+			staff.append({"id": staff.size() + 1, "role": role, "crew_id": crew_id, "minion":helper_at(role,slot), "home_cell":Vector2(cell), "pos": Vector2(cell), "task": {}, "path": [], "carry_orders": [], "carry_food": [], "reason": "暂无任务", "time": {"move": 0, "cook": 0, "interact": 0, "idle": 0, "blocked": 0}})
 			if role == "waiter":
 				staff.back().idle_walk_after = _idle_walk_delay(2.6, 5.8)
 	_build_arrivals()
@@ -1239,6 +1349,18 @@ func clock_text() -> String:
 	var minutes = clock_minutes()
 	return "%02d:%02d" % [int(minutes / 60) % 24, minutes % 60]
 
+func try_auto_ultimates(only_id := "") -> void:
+	if phase != "DAY" or paused or tick % maxi(1,Rules.ticks(.20,tick_ms)) != 0: return
+	if crew_lineup.is_empty():
+		if only_id in ["","ferrier"] and ultimate_cooldown("ferrier")==0 and not _active_foods("PASS").is_empty():call_current()
+		return
+	for member in crew_lineup:
+		var id: String = member.id
+		if not only_id.is_empty() and id != only_id: continue
+		if not Crew.PROFILES[id].has("ability") or ultimate_cooldown(id)>0: continue
+		if id=="ferrier" and _active_foods("PASS").is_empty(): continue
+		cast_ultimate(id)
+
 func step() -> void:
 	if phase != "DAY" or paused:
 		return
@@ -1295,6 +1417,7 @@ func _disperse_queue() -> void:
 	for c in active_customers.values():
 		if c.state != "QUEUE": continue
 		c.pos = queue_spot(c, index, party_places)
+		c.departure_delay = Rules.ticks(.55 + mini(index,12)*.28,tick_ms)
 		_terminal(c, "C")
 		index += 1
 	_clear_guest_queues()
@@ -1417,7 +1540,8 @@ func _advance_customer(c: Dictionary) -> void:
 					for id in party.members: _exit_street(customers[id])
 					parties.erase(int(c.party_id))
 	elif c.state == "EXITING" and int(c.state_tick) < tick:
-		if _move(c, guest_walk_speed):
+		if tick < int(c.state_tick)+int(c.get("departure_delay",0)): return
+		if _move(c,guest_walk_speed*(.52 if c.terminal in ["C","Q","F","O","R"] else 1.)):
 			c.state = "GONE"
 
 func _exit_street(c: Dictionary, from_door: bool = false) -> void:
@@ -1426,6 +1550,7 @@ func _exit_street(c: Dictionary, from_door: bool = false) -> void:
 	c.previous_pos = c.pos
 	c.state_tick = tick
 	c.path = [c.pos + Vector2(-4.5, 0)]
+	if c.terminal in ["C","Q","F","O","R"]:guest_moment.emit(c.id,&"leaving_upset")
 
 func _apply_patience(c: Dictionary) -> void:
 	if not c.terminal.is_empty():
@@ -1580,6 +1705,9 @@ func _advance_staff(s: Dictionary) -> void:
 	if s.task.is_empty():
 		s.time["blocked" if s.reason.begins_with("等待") else "idle"] += 1
 		return
+	if s.task.kind == "STARFALL":
+		_advance_starfall(s)
+		return
 	if not _task_valid(s):
 		_abort_task(s)
 		return
@@ -1595,6 +1723,7 @@ func _advance_staff(s: Dictionary) -> void:
 				s.haste_until = tick + Rules.ticks(linger, tick_ms)
 			if tick < int(s.get("haste_until", 0)):
 				speed *= 1.5
+		if t.kind == "RETURN_TO_POST": speed *= 1.35
 		speed *= Minions.movement(str(s.get("minion","")),s.role,t.kind)
 		if t.kind in ["DELIVER","TRANSFER"] and tick < int(ultimate_until.get("deliver",0)): speed *= 1.35
 		if _move(s, speed):
@@ -1672,6 +1801,9 @@ func _arrive_task(s: Dictionary) -> void:
 			f.reserved_by = 0
 			orders[int(f.bound_order)].supply = "WITH_WAITER"
 			s.carry_food.append(f.id)
+		if t.get("starfall", false):
+			for food_id in s.carry_food:
+				if _launch_starfall(s, foods[food_id]): return
 	elif t.kind == "DELIVER":
 		var o = orders[int(t.order_id)]
 		var c = customers[int(o.customer)]
@@ -2253,7 +2385,7 @@ func invariant_errors() -> Array:
 
 func export_state() -> Dictionary:
 	# DAY is intentionally saved only as its already-committed pre-opening checkpoint.
-	return {"save_version": chapter.save_version, "config_version": chapter.config_version, "chapter_id": chapter.id, "phase": phase, "day": day, "seed": seed_value, "gold": gold, "reputation": reputation, "total_reputation": total_reputation, "stars": stars, "owned_relics": owned_relics.duplicate(), "trophy_draws_total": trophy_draws_total, "trophy_draws_today": trophy_draws_today, "last_trophy_id": last_trophy_id, "trophy_rng_state": str(trophy_rng.state), "attributes": attributes.duplicate(true), "upgrade_purchases": upgrade_purchases.duplicate(true), "owned_recipes": owned_recipes.duplicate(), "menu": menu.duplicate(), "layout": layout.duplicate(true), "buff_states": buff_states.duplicate(true), "shop": shop.duplicate(true), "buff_bag": buff_bag.duplicate(), "shop_rng_state": str(shop_rng.state), "night_spend": night_spend, "reports": reports.duplicate(true), "last_report": last_report.duplicate(true), "major_event_claims": major_event_claims.duplicate(), "major_event_views": major_event_views.duplicate(), "crew_lineup":crew_lineup.duplicate(true), "helper_staff":helper_staff.duplicate(true), "legacy_trophies":legacy_trophies.duplicate()}
+	return {"save_version": chapter.save_version, "config_version": chapter.config_version, "chapter_id": chapter.id, "phase": phase, "day": day, "seed": seed_value, "gold": gold, "reputation": reputation, "total_reputation": total_reputation, "stars": stars, "owned_relics": owned_relics.duplicate(), "trophy_draws_total": trophy_draws_total, "trophy_draws_today": trophy_draws_today, "last_trophy_id": last_trophy_id, "trophy_rng_state": str(trophy_rng.state), "attributes": attributes.duplicate(true), "upgrade_purchases": upgrade_purchases.duplicate(true), "owned_recipes": owned_recipes.duplicate(), "menu": menu.duplicate(), "layout": layout.duplicate(true), "buff_states": buff_states.duplicate(true), "shop": shop.duplicate(true), "shop_refreshes_left": shop_refreshes_left, "buff_bag": buff_bag.duplicate(), "shop_rng_state": str(shop_rng.state), "night_spend": night_spend, "reports": reports.duplicate(true), "last_report": last_report.duplicate(true), "major_event_claims": major_event_claims.duplicate(), "major_event_views": major_event_views.duplicate(), "crew_lineup":crew_lineup.duplicate(true), "helper_staff":helper_staff.duplicate(true), "legacy_trophies":legacy_trophies.duplicate()}
 
 # A 0.8 gallery purchase is retained as an owned exhibit. It was paid for in
 # stars, so it does not raise the first gold box price or the draw-based odds.
@@ -2434,6 +2566,7 @@ func restore_state(saved: Dictionary) -> Dictionary:
 		buff_states[id].stack_count = int(buff_states[id].stack_count)
 		buff_states[id].remaining_days = int(buff_states[id].remaining_days)
 	shop = saved.shop.duplicate(true)
+	shop_refreshes_left = clampi(int(saved.get("shop_refreshes_left",NIGHT_SHOP_REFRESHES)),0,NIGHT_SHOP_REFRESHES)
 	for offer in shop: offer.price = int(offer.price)
 	buff_bag = saved.get("buff_bag", []).duplicate()
 	shop_rng.seed = abs(hash("%d/shop" % seed_value))

@@ -119,6 +119,104 @@ class Landmark:
         assets.append((self.key,self.base.copy()))
 
 assets=[]
+def build_dock():
+    dock = Landmark("dock", (1390, 756))
+    main_deck = [(1206,776),(1378,706),(1584,782),(1584,852),(1380,756),(1222,795)]
+    shore_deck = [(1371,706),(1441,686),(1584,742),(1584,819),(1464,785)]
+    dock.part("Pontoon", [[(*p, -4.1) for p in main_deck]])
+    dock.part("South_walkway", [[(*p, -3.9) for p in shore_deck]])
+    for i, (x, y) in enumerate([(1216,789),(1250,780),(1359,748),(1403,749),(1489,805),(1547,825)]):
+        dock.beam("Mooring_post_%d" % i, (x,y-10,-3), (x,y+29,-9), .35)
+    dock.building("Wharf_shelter", [(1412,665),(1472,645),(1570,681),(1494,704)],
+                  [(1418,738),(1472,714),(1566,759),(1495,775)], [(1445,640),(1512,646)], -4,6.5,8.3)
+
+    timber = dock_timber()
+    faces = []
+
+    def plumb(point, height, deck_height=-4.1):
+        x, y = point
+        return xyz((x, y + (deck_height - height) * LIFT * SCALE, height))
+
+    def beam(start, end, radius):
+        axis = (end - start).normalized()
+        up = Vector((0,0,1)) if abs(axis.z) < .86 else Vector((1,0,0))
+        side = axis.cross(up).normalized() * radius
+        top = axis.cross(side).normalized() * radius
+        lower = [start + side*s + top*t for s,t in [(-1,-1),(1,-1),(1,1),(-1,1)]]
+        upper = [point + end - start for point in lower]
+        faces.extend([lower[::-1],upper]+[[lower[k],lower[(k+1)%4],upper[(k+1)%4],upper[k]] for k in range(4)])
+
+    for footprint, level, exterior_edges in ((main_deck,-4.1,[0,2,3,4,5]),(shore_deck,-3.9,[0,1,2])):
+        lower = [plumb(p, level-.54, level) for p in footprint]
+        upper = [plumb(p, level-.02, level) for p in footprint]
+        faces.append(lower)
+        for i in exterior_edges:
+            j = (i+1) % len(footprint)
+            faces.append([upper[i],upper[j],lower[j],lower[i]])
+
+    # Twin pile rows and cross braces follow each arm. Wood continues through
+    # the waterline so the old river and the enhanced surface both meet it.
+    for front, back in [
+        ([(1221,794),(1265,784),(1312,773),(1360,761)],
+         [(1219,775),(1260,759),(1307,744),(1357,723)]),
+        ([(1396,764),(1440,785),(1483,806),(1527,827),(1578,851)],
+         [(1397,718),(1449,735),(1491,750),(1535,769),(1576,782)]),
+    ]:
+        for a, b in zip(front, back):
+            for point in (a,b):
+                beam(plumb(point,-9.8),plumb(point,-4.2),.48 if point == a else .34)
+            beam(plumb(a,-4.67),plumb(b,-4.67),.32)
+            beam(plumb(a,-6.71),plumb(b,-4.73),.17)
+        for row in (front,back):
+            for a,b in zip(row,row[1:]):
+                beam(plumb(a,-4.75),plumb(b,-4.75),.25)
+                beam(plumb(a,-5.64),plumb(b,-5.64),.18)
+                beam(plumb(a,-6.61),plumb(b,-4.76),.17)
+                beam(plumb(b,-6.61),plumb(a,-4.76),.17)
+    build_dock_underside(dock,faces,timber)
+    dock.export()
+
+def dock_timber():
+    timber = bpy.data.materials.new("Wharf_Timber")
+    timber.use_nodes = True
+    nodes, links = timber.node_tree.nodes, timber.node_tree.links
+    shader = nodes.get("Principled BSDF")
+    shader.inputs["Roughness"].default_value = .85
+    wood = nodes.new("ShaderNodeTexImage")
+    wood.image = bpy.data.images.load(str(ROOT/"assets/materials/inn-oak.jpg"), check_existing=True)
+    links.new(wood.outputs["Color"],shader.inputs["Base Color"])
+    grain = nodes.new("ShaderNodeTexImage")
+    grain.image = bpy.data.images.load(str(ROOT/"assets/materials/inn-oak-normal.png"), check_existing=True)
+    grain.image.colorspace_settings.name = "Non-Color"
+    normal = nodes.new("ShaderNodeNormalMap")
+    normal.inputs["Strength"].default_value = .50
+    links.new(grain.outputs["Color"],normal.inputs["Color"])
+    links.new(normal.outputs["Normal"],shader.inputs["Normal"])
+    return timber
+
+def build_dock_underside(dock, faces, timber):
+    points, polygons = [], []
+    for face in faces:
+        polygons.append(tuple(range(len(points),len(points)+len(face))))
+        points.extend(point-dock.base for point in face)
+    mesh = bpy.data.meshes.new("Wharf_Deck_Edges_Piles_Braces")
+    mesh.from_pydata(points,[],polygons)
+    mesh.materials.append(timber)
+    uv = mesh.uv_layers.new(name="TimberUV")
+    for poly in mesh.polygons:
+        for i in poly.loop_indices:
+            point = points[mesh.loops[i].vertex_index]
+            uv.data[i].uv = ((point.x-point.y)*.28, point.z*.35+(point.x+point.y)*.10)
+    mesh.update()
+    obj = bpy.data.objects.new("Wharf_Deck_Edges_Piles_Braces",mesh)
+    dock.group.objects.link(obj)
+    obj.location = dock.base
+    dock.objects.append(obj)
+
+if "--dock-only" in sys.argv:
+    build_dock()
+    raise SystemExit(0)
+
 land=Landmark("valley",(511,479))
 river=[(0,648,82),(122,681,63),(220,800,42),(325,793,59),(430,866,68),(525,947,57),(620,891,85),(720,951,150),(826,1065,167),(991,1372,273)]
 def cross(y):
@@ -144,6 +242,8 @@ nx,ny=109,69
 coords=[[(1585*x/nx,992*y/ny,elevation(1585*x/nx,992*y/ny)) for x in range(nx+1)] for y in range(ny+1)]
 land.part("Cliffs_banks_and_riverbed",[[coords[y][x],coords[y][x+1],coords[y+1][x+1],coords[y+1][x]] for y in range(ny) for x in range(nx)])
 land.export()
+from bake_valley_walk import bake
+bake(OUT/"valley.glb", ROOT/"data/architecture/valley_walk.json")
 
 def painted_shell(landmark, name, border, creases):
     """Triangulated elevations under the approved painted outline. Every
@@ -292,13 +392,7 @@ def bridge(key, spec):
 bridge_specs = json.loads((ROOT/"data/architecture/bridges.json").read_text(encoding="utf-8"))
 bridge("stone_bridge",bridge_specs["stone_bridge"])
 bridge("timber_bridge",bridge_specs["timber_bridge"])
-dock=Landmark("dock",(1390,756))
-dock.part("Pontoon",[[(1206,776,-4.1),(1378,706,-4.1),(1584,782,-4.1),(1584,852,-4.1),(1380,756,-4.1),(1222,795,-4.1)]])
-dock.part("South_walkway", [[(1371,706,-3.9),(1441,686,-3.9),(1584,742,-3.9),(1584,819,-3.9),(1464,785,-3.9)]])
-for i,(x,y) in enumerate([(1216,789),(1250,780),(1359,748),(1403,749),(1489,805),(1547,825)]):
-    dock.beam("Mooring_post_%d"%i,(x,y-10,-3),(x,y+29,-9),.35)
-dock.building("Wharf_shelter",[(1412,665),(1472,645),(1570,681),(1494,704)],[(1418,738),(1472,714),(1566,759),(1495,775)],[(1445,640),(1512,646)],-4,6.5,8.3)
-dock.export()
+build_dock()
 
 def persist():
     bpy.ops.file.pack_all()

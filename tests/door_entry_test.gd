@@ -84,7 +84,7 @@ func run() -> void:
 	await process_frame
 	var hub = title.get_node("Menu/CanyonHub")
 	for i in range(24):
-		wheel(Vector2(root.size)*Vector2(.55,.72))
+		wheel(root.get_visible_rect().size * Vector2(.55,.72))
 		await process_frame
 	await create_timer(.6).timeout
 	var entry_button: Button = hub.get_node("ReturnToDoor")
@@ -130,8 +130,8 @@ func run() -> void:
 	hall._show_groups(true)
 	hall.get_node("%GroupName").text="门厅回归班组 %d"%Time.get_ticks_usec()
 	hall.get_node("%SaveGroup").pressed.emit()
-	var saved_group: int=hall.get_node("%GroupList").selected
-	check(saved_group>0 and hall.profile.groups[saved_group-1].crew.size()==5,"在酒馆保存有名称的五人编队")
+	var saved_group: int=hall.editing_group
+	check(saved_group>=0 and hall.profile.groups[saved_group].crew.size()==5,"在酒馆保存有名称的五人编队")
 	hall.get_node("%Cancel").pressed.emit()
 	await click_page(title,"ServiceTab")
 	check(d.camera.projection==Camera3D.PROJECTION_PERSPECTIVE and absf(d.camera.global_basis.z.y)<.20,"镜头到达实际门口的平视位置")
@@ -176,9 +176,7 @@ func run() -> void:
 	draft.get_node("%Clear").pressed.emit()
 	check(draft.lineup.is_empty() and not draft.get_node("%GroupDrawer").visible,"手动重选返回候选角色")
 	draft.get_node("%EditGroups").pressed.emit()
-	draft.get_node("%GroupList").select(group_index)
-	draft.get_node("%GroupList").item_selected.emit(group_index)
-	draft.get_node("%Apply").pressed.emit()
+	draft.get_node("%GroupList").get_child(group_index).pressed.emit()
 	check(draft.lineup.size()==5 and not draft.get_node("%GroupDrawer").visible and draft.lineup[draft._index("ovenhand")].role=="waiter","套用自定义分组后仍可修改名单")
 	await snap("draft")
 	draft.get_node("%Confirm").pressed.emit()

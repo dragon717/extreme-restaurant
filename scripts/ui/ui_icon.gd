@@ -38,6 +38,13 @@ const GLYPHS = ["district","history","follow","income","coins","reputation",
 	"split","store","keys","stove","bag","trophy",
 	"chef","crowd","door","sun","moon","rain"]
 
+static func texture_for(key: String) -> Texture2D:
+	var art := AtlasTexture.new()
+	art.atlas = SHEET
+	art.region = region(key)
+	art.filter_clip = true
+	return art
+
 static func region(name: String) -> Rect2:
 	var i := GLYPHS.find(name)
 	if i < 0: return Rect2()

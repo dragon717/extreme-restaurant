@@ -1,4 +1,7 @@
 extends Control
+const Preferences = preload("res://scripts/core/game_preferences.gd")
+const RecipeArt = preload("res://scripts/visuals/recipe_art.gd")
+const Inputs = preload("res://scripts/ui/input_surface.gd")
 
 const Crew = preload("res://scripts/core/crew_roster.gd")
 const Actor = preload("res://scripts/visuals/actor_view.gd")
@@ -47,6 +50,12 @@ var arrive_from_hub := false
 var entry_stage: SubViewportContainer
 var entry_actors := {}
 var entry_atmosphere := {}
+var prepared_sim
+var prepared_checkpoint := {}
+var preparing_entry := false
+var entry_hud: CanvasLayer
+var entry_load_message := ""
+var entry_needs_save := false
 var landmark_context := ""
 var sim:
 	set(value):
@@ -101,7 +110,13 @@ func _ready() -> void:
 	theme = Style.theme()
 	if not OS.has_feature("web") and not OS.has_feature("mobile"):
 		DisplayServer.window_set_min_size(Vector2i(1100, 720))
-	sim = Sim.new(Catalog.load_all(chapter_id))
+	testing = "--ui-test" in OS.get_cmdline_user_args()
+	if save_path.is_empty(): save_path = Store.default_path(chapter_id, testing)
+	var saved := Store.read_checkpoint(save_path) if starting_crew.is_empty() else {}
+	var already_prepared: bool = prepared_sim != null and prepared_checkpoint == saved
+	sim = prepared_sim if already_prepared else Sim.new(Catalog.load_all(chapter_id))
+	prepared_sim = null
+	prepared_checkpoint.clear()
 	if not sim.catalog.errors.is_empty():
 		var box = _new_modal("config_error", tr("无法载入章节"), 640)
 		box.add_child(Style.text("\n".join(sim.catalog.errors), 16, Style.INK, true))
@@ -111,16 +126,13 @@ func _ready() -> void:
 		set_process(false)
 		sim = null
 		return
-	testing = "--ui-test" in OS.get_cmdline_user_args()
 	keys = KeyBindings.new(Store.default_path("keyboard_bindings", testing))
-	if save_path.is_empty(): save_path = Store.default_path(chapter_id, testing)
-	var saved = Store.read_checkpoint(save_path)
 	var load_message = ""
-	if not starting_crew.is_empty():
+	if not starting_crew.is_empty() and not already_prepared:
 		sim.set_crew(starting_crew)
 		sim.helper_staff=starting_helpers.duplicate(true)
 	elif not saved.is_empty():
-		var result = sim.restore_state(saved)
+		var result = {"ok":true} if already_prepared else sim.restore_state(saved)
 		if not result.ok: load_message = result.error
 		else: load_message=Store.archive_v7(save_path,saved)
 	if soundtrack == null:
@@ -138,8 +150,31 @@ func _ready() -> void:
 	if tutorial_path.is_empty(): tutorial_path = Store.default_path("tutorial_progress", testing)
 	guide.setup(self, tutorial_path)
 	get_window().focus_exited.connect(_on_focus_lost)
-	if load_message.is_empty(): _save()
+	entry_load_message = load_message
+	entry_needs_save = load_message.is_empty() and (saved.is_empty() or int(saved.get("save_version", 0)) != int(sim.chapter.save_version))
 	_refresh_all()
+	if preparing_entry:
+		world.hide()
+		ui.overlay.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+		ui.overlay.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+		return
+	_complete_entry()
+
+func activate_prepared(stage: SubViewportContainer, actors: Dictionary, atmosphere: Dictionary, rise: bool) -> void:
+	preparing_entry = false
+	arrive_from_hub = rise
+	world.adopt_stage(stage, actors, atmosphere)
+	world.show()
+	mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
+	focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
+	ui.overlay.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
+	ui.overlay.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
+	process_mode = Node.PROCESS_MODE_INHERIT
+	_complete_entry()
+
+func _complete_entry() -> void:
+	var load_message := entry_load_message
+	if entry_needs_save: _save_after_entry()
 	if load_message.is_empty():
 		if arrive_from_hub:
 			ui.overlay.hide()
@@ -158,9 +193,15 @@ func _ready() -> void:
 		box.add_child(leave)
 
 func _begin_visit() -> void:
+	entry_hud.layer = 1
 	ui.overlay.show()
 	guide.start_visit()
 	if sim.phase == "REPORT": _show_report()
+
+func _save_after_entry() -> void:
+	await get_tree().process_frame
+	if DisplayServer.get_name() != "headless": await RenderingServer.frame_post_draw
+	if is_inside_tree() and sim != null and sim.phase in ["NIGHT","REPORT"]: _save()
 
 func _fill(control: Control) -> void:
 	control.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -181,6 +222,22 @@ func _icon_button(glyph: String, description: String) -> Button:
 	button.accessibility_name = description
 	Icon.center_in(button, glyph, Style.INK, 21.0)
 	return button
+
+func _icon_tray(overlay: Control) -> PanelContainer:
+	var tray := PanelContainer.new()
+	tray.add_theme_stylebox_override("panel",Style.standard_a(1.,8,4))
+	tray.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tray.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation",3)
+	tray.add_child(row)
+	overlay.add_child(tray)
+	return tray
+
+func _position_tray(tray: PanelContainer, bottom: float) -> void:
+	var extent := tray.get_combined_minimum_size()
+	_rect(tray,-14.-extent.x,bottom-extent.y,-14.,bottom,1,1)
 
 func _build_interface() -> void:
 	world = World.new(entry_atmosphere)
@@ -203,18 +260,19 @@ func _build_interface() -> void:
 	world.return_to_door_requested.connect(_request_door)
 	world.follow_changed.connect(_sync_follow_button)
 	var hud = CanvasLayer.new()
-	hud.layer = 1
+	hud.layer = -1 if preparing_entry else 1
+	entry_hud = hud
 	add_child(hud)
 	var overlay = Control.new()
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(overlay)
-	_fill(overlay)
+	Inputs.contain(overlay)
 	overlay.theme = theme
 	ui.overlay = overlay
 	ui.hub = HUB.instantiate()
 	overlay.add_child(ui.hub)
 	ui.rent_card = Style.card()
-	ui.rent_card.add_theme_stylebox_override("panel", Style.surface(Style.GREEN, 8))
+	ui.rent_card.add_theme_stylebox_override("panel", Style.standard_a(.86))
 	overlay.add_child(ui.rent_card)
 	_rect(ui.rent_card, 14, 78, 310, 120)
 	var rent_row = HBoxContainer.new()
@@ -241,6 +299,9 @@ func _build_interface() -> void:
 	ui.diagnostic_button.pressed.connect(_dismiss_diagnostic)
 	diagnostic_body.add_child(ui.diagnostic_button)
 	ui.diagnostic_card.hide()
+	ui.traits = preload("res://scripts/ui/crew_bonds.gd").new()
+	ui.traits.live_tracker = true
+	overlay.add_child(ui.traits)
 	var top_row: HBoxContainer = ui.hub.get_node("Service")
 	ui.badge = DayBadge.new()
 	top_row.add_child(ui.badge)
@@ -319,10 +380,12 @@ func _build_interface() -> void:
 	_rect(ui.shift, -120, 82, -72, 126, 1, 0)
 	ui.history.hide()
 	ui.shift.hide()
-	ui.open = Style.button(tr("开店"),true)
+	ui.open = Style.button(tr("开店"))
+	Style.open_shop_button(ui.open)
 	ui.open.add_theme_font_size_override("font_size",21)
 	overlay.add_child(ui.open)
-	_rect(ui.open, -104, -67, 104, -19, .5, 1)
+	_fit_open_button()
+	ui.open.minimum_size_changed.connect(_fit_open_button)
 	ui.open.pressed.connect(_open_day)
 	ui.skills = preload("res://scenes/service_skills.tscn").instantiate()
 	overlay.add_child(ui.skills)
@@ -333,19 +396,19 @@ func _build_interface() -> void:
 		pair[1].configure(pair[0])
 		pair[1].pressed.connect(_use_ultimate.bind(pair[0]))
 		active_buttons[pair[0]]=pair[1]
-	ui.menu = _icon_button("recipe", tr("菜谱"))
-	overlay.add_child(ui.menu)
-	_rect(ui.menu, -65, -67, -18, -19, 1, 1)
-	ui.menu.pressed.connect(_show_menu_page)
-	ui.build = _icon_button("build", tr("建造"))
-	ui.build.name = "OpenBuildInventory"
-	overlay.add_child(ui.build)
-	_rect(ui.build, -124, -67, -77, -19, 1, 1)
-	ui.build.pressed.connect(_show_build_page)
+	ui.tool_tray = _icon_tray(overlay)
+	var tools: HBoxContainer = ui.tool_tray.get_child(0)
 	ui.trophy_bag = _icon_button("bag", tr("奖杯背包"))
 	ui.trophy_bag.name = "OpenTrophyBag"
-	overlay.add_child(ui.trophy_bag)
 	ui.trophy_bag.pressed.connect(_show_trophy_bag)
+	ui.build = _icon_button("build", tr("建造"))
+	ui.build.name = "OpenBuildInventory"
+	ui.build.pressed.connect(_show_build_page)
+	ui.menu = _icon_button("recipe", tr("菜谱"))
+	ui.menu.pressed.connect(_show_menu_page)
+	for button in [ui.trophy_bag,ui.build,ui.menu]:
+		Style.grouped_icon(button)
+		tools.add_child(button)
 	ui.trophy_bag.hide()
 	ui.build_catalog = BuildCatalog.new()
 	ui.build_catalog.name = "BuildCatalog"
@@ -361,7 +424,7 @@ func _build_interface() -> void:
 	ui.build_catalog.closed.connect(_close_build_page)
 	ui.build_catalog.hide()
 	ui.toast_card = Style.card()
-	ui.toast_card.add_theme_stylebox_override("panel", Style.surface(Style.GREEN, 10))
+	ui.toast_card.add_theme_stylebox_override("panel", Style.standard_a())
 	overlay.add_child(ui.toast_card)
 	_rect(ui.toast_card, 14, -77, 399, -19, 0, 1)
 	ui.toast_label = Style.text("",14,Style.INK,true)
@@ -410,12 +473,8 @@ func _build_interface() -> void:
 	ui.guest_profile = GuestProfile.new()
 	profile_body.add_child(ui.guest_profile)
 	ui.guest_profile.hide()
-	ui.action_bar = HBoxContainer.new()
-	ui.action_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ui.action_bar.alignment = BoxContainer.ALIGNMENT_END
-	ui.action_bar.add_theme_constant_override("separation", 6)
-	overlay.add_child(ui.action_bar)
-	_rect(ui.action_bar, -272, -119, -18, -73, 1, 1)
+	ui.action_tray = _icon_tray(overlay)
+	ui.action_bar = ui.action_tray.get_child(0)
 	for tool in [
 		["move", "move", tr("移动"), _begin_move],
 		["rotate", "rotate", tr("旋转"), _rotate_selection],
@@ -424,11 +483,13 @@ func _build_interface() -> void:
 		["cancel_placement", "close", tr("取消布置 [Esc]"), _cancel_placement],
 	]:
 		var button = _icon_button(tool[1], tool[2])
-		button.custom_minimum_size = Vector2(44, 44)
+		Style.grouped_icon(button)
 		button.pressed.connect(tool[3])
 		ui.action_bar.add_child(button)
 		ui[tool[0]] = button
 		button.hide()
+	ui.action_tray.minimum_size_changed.connect(_position_toolbars)
+	ui.tool_tray.minimum_size_changed.connect(_position_toolbars)
 	ui.info_panel.visible = false
 	service_feedback = ServiceFeedback.new()
 	service_feedback.wallet = ui.gold_label
@@ -453,6 +514,7 @@ func _process(delta: float) -> void:
 		while accumulator >= tick_seconds and sim.phase == "DAY" and count < MAX_SIM_TICKS_PER_FRAME:
 			accumulator -= tick_seconds
 			sim.step()
+			if Preferences.auto_ultimate: sim.try_auto_ultimates()
 			guide.after_step()
 			count += 1
 			if guide.blocks_clock or Time.get_ticks_usec() - started >= SIM_FRAME_BUDGET_US: break
@@ -488,6 +550,23 @@ func _update_hud() -> void:
 		opening_check_revision = sim.revision
 	ui.open.disabled = sim.phase != "NIGHT" or not opening_issue.is_empty()
 	ui.skills.visible = sim.phase == "DAY"
+	for action in ["open","pause","fast"]:
+		var command: Button = ui[action]
+		var key := int(keys.bindings[action])
+		var badge: TextureRect = command.get_node_or_null("ShortcutCap")
+		if badge == null:
+			badge = TextureRect.new()
+			badge.name = "ShortcutCap"
+			badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			command.add_child(badge)
+			badge.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+			badge.offset_left = -20.
+			badge.offset_right = -1.
+			badge.offset_top = -14.
+		badge.visible = Inputs.mode != "touch" and not command.disabled
+		if badge.visible: badge.texture = Inputs.pad(3 if action == "fast" else 2) if Inputs.mode == "gamepad" else Inputs.keycap(key)
 	ui.shift.visible = false
 	ui.hub.get_node("Service/Phase").text = tr("夜间规划") if sim.phase == "NIGHT" else (tr("营业中") if sim.phase == "DAY" else tr("营业复盘"))
 	_sync_ultimates()
@@ -523,6 +602,9 @@ func _update_hud() -> void:
 	ui.rent_label.get_parent().tooltip_text = ui.rent_card.tooltip_text
 	var peak = _peak_forecast(sim.day, true)
 	ui.peak_card.visible = not peak.is_empty() and sim.phase in ["NIGHT", "DAY"]
+	ui.traits.visible = sim.phase in ["NIGHT","DAY"] and not ui.build_catalog.visible and not ui.diagnostic_card.visible
+	ui.traits.update_roster(sim.crew_lineup)
+	ui.traits.position = Vector2(14., ui.peak_card.position.y + ui.peak_card.size.y + 8. if ui.peak_card.visible else ui.rent_card.position.y + ui.rent_card.size.y + 8.)
 	ui.peak_label.text = peak
 	ui.peak_label.tooltip_text = _peak_forecast(sim.day)
 	ui.peak_label.get_parent().tooltip_text = ui.peak_label.tooltip_text
@@ -593,11 +675,11 @@ func _sync_ultimates() -> void:
 				slot.pressed.connect(_use_ultimate.bind(id))
 				active_buttons[id]=slot
 	var count := maxi(1,today.size())
-	var slot_width := clampf((size.x-20.-6.*(count-1))/count,52.,124.)
+	var slot_width := clampf((ui.overlay.size.x-20.-6.*(count-1))/count,52.,124.)
 	var bar_width := slot_width*count+6.*(count-1)
 	ui.skills.offset_left = -bar_width*.5
 	ui.skills.offset_right = bar_width*.5
-	ui.skills.offset_bottom = -68. if size.x<760. else -12.
+	ui.skills.offset_bottom = -68. if ui.overlay.size.x<760. else -12.
 	ui.skills.offset_top = ui.skills.offset_bottom-99.
 	for id in active_buttons:
 		var button = active_buttons[id]
@@ -606,6 +688,7 @@ func _sync_ultimates() -> void:
 		if not button.visible or not ui.skills.visible: continue
 		var blocked: bool = sim.paused or guide.blocks_clock or not modal_kind.is_empty()
 		if id=="kilnkeeper" and sim.ultimate_cooldown(id)==0: blocked=blocked or sim.linked_fire_targets().is_empty()
+		button.show_binding(today.find(id), keys)
 		button.refresh(sim.ultimate_cooldown(id),ceili(float(Crew.PROFILES[id].cooldown)*1000./sim.tick_ms),sim.tick_ms,blocked)
 
 func _build_special_notice(overlay: Control) -> void:
@@ -683,7 +766,7 @@ func _set_toast_text(message: String, error: bool) -> void:
 	ui.toast_label.text = message
 	ui.toast_label.add_theme_color_override("font_color",Style.RED if error else Style.INK)
 	var width = Style.font().get_string_size(message, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-	ui.toast_card.offset_right = ui.toast_card.offset_left + clampf(width + 54.0, 100.0, 385.0)
+	ui.toast_card.offset_right = ui.toast_card.offset_left + clampf(width + 70.0, 154.0, 420.0)
 
 func _command(result: Dictionary, message: String = tr("已更新")) -> bool:
 	if not result.ok:
@@ -714,7 +797,7 @@ func _on_focus_lost() -> void:
 	if is_instance_valid(gamepad):
 		gamepad.release_pointer()
 		gamepad.hide()
-	if sim != null and sim.phase == "DAY":
+	if Preferences.pause_on_blur and sim != null and sim.phase == "DAY":
 		sim.paused = true
 		accumulator = minf(accumulator, float(sim.tick_ms) / 1000.0)
 		_update_hud()
@@ -1005,7 +1088,6 @@ func _show_plot_confirmation(id: String) -> void:
 	ui.info_panel.hide()
 	var box = _new_modal("plot_unlock", str(plot.name), 430)
 	var status = sim.land_plot_status(id)
-	var waiting_for_date = sim.day < int(plot.unlock_day)
 	var conditions = HBoxContainer.new()
 	conditions.add_theme_constant_override("separation", 20)
 	box.add_child(conditions)
@@ -1026,10 +1108,10 @@ func _show_plot_confirmation(id: String) -> void:
 			counts[fixture.type] = int(counts.get(fixture.type, 0)) + 1
 	for type in counts:
 		Style.readout(gifts, str(type), "+%d" % int(counts[type]), tr("赠送灶台") if type == "stove" else tr("赠送餐桌"), Style.GREEN)
-	if not status.ok and not waiting_for_date:
+	if not status.ok:
 		box.add_child(Style.text(str(status.error), 15, Style.MUTED, true))
 	guide.plot_note(box, id)
-	var confirm = Style.button(tr("确认解锁"), true)
+	var confirm = Style.button(tr("确认解锁") if status.ok else tr("未达解锁条件"), true)
 	confirm.name = "ConfirmLandUnlock"
 	confirm.disabled = not status.ok
 	confirm.pressed.connect(_unlock_land.bind(id))
@@ -1049,6 +1131,7 @@ func _sync_major_notice() -> void:
 		major_event_delay = MAJOR_EVENT_DELAY
 	var fresh = not major_notice.is_empty() and major_notice.id not in sim.major_event_claims
 	var state = "%s/%s" % [major_notice.id, fresh] if not major_notice.is_empty() else ""
+	MajorEventPanel.prepare_cover(str(major_notice.get("notice", {}).get("art", "")))
 	if state == major_notice_state: return
 	major_notice_state = state
 	if major_notice_pulse != null and major_notice_pulse.is_valid(): major_notice_pulse.kill()
@@ -1205,8 +1288,8 @@ func _upgrade_card(key: String, entry: Array, unlock_day := 0) -> Control:
 	card.body.add_child(capacity)
 	var status = sim.upgrade_status(key)
 	var increase = mini(int(sim.chapter.upgrade_rules[key].get("step", 1)), cap - count)
-	var caption = "+%d · %d 声望 + %d$" % [increase, sim.upgrade_cost(key), sim.upgrade_gold_cost(key)]
-	if locked: caption = "第 %d 天解锁" % unlock_day
+	var caption = tr("+%d · %d 声望 + %d$") % [increase, sim.upgrade_cost(key), sim.upgrade_gold_cost(key)]
+	if locked: caption = tr("第 %d 天解锁") % unlock_day
 	elif increase <= 0: caption = "已达上限"
 	var hint = "招聘" if key in ["chefs", "waiters"] else "改造"
 	var button = card.action(caption, status.ok, hint if status.ok else str(status.error))
@@ -1222,6 +1305,7 @@ func _show_build_page() -> void:
 		return
 	ui.info_panel.hide()
 	ui.build_catalog.show()
+	world.frame_build_area()
 	_sync_build_dock()
 	_sync_build_tools()
 	guide.build_opened()
@@ -1239,13 +1323,23 @@ func _sync_build_dock() -> void:
 	ui.menu.visible = night and not building
 	ui.build.visible = night and not building
 	ui.trophy_bag.visible = sim.trophy_shop_unlocked() and sim.phase != "REPORT"
-	var bag_left = -330 if building else -183
-	var bag_bottom = -21 - world.bottom_inset if building else -19.0
-	_rect(ui.trophy_bag, bag_left, bag_bottom - 47, bag_left + 47, bag_bottom, 1, 1)
-	var toolbar_bottom = -21 - world.bottom_inset if building else -73.0
-	_rect(ui.action_bar, -272, toolbar_bottom - 46, -18, toolbar_bottom, 1, 1)
+	ui.tool_tray.visible = ui.menu.visible or ui.build.visible or ui.trophy_bag.visible
+	_position_toolbars()
 	ui.toast_card.offset_top = -77 - world.bottom_inset
 	ui.toast_card.offset_bottom = -19 - world.bottom_inset
+
+func _fit_open_button() -> void:
+	var extent: Vector2 = ui.open.get_combined_minimum_size()
+	var title_width: float = ui.open.get_theme_font("font").get_string_size(ui.open.text,HORIZONTAL_ALIGNMENT_LEFT,-1,ui.open.get_theme_font_size("font_size")).x
+	var em: float = ui.open.get_theme_font_size("font_size")
+	extent.x = maxf(extent.x, minf(ui.overlay.size.x - 32., maxf(title_width + 6.*em,ui.overlay.size.x*.145)))
+	_rect(ui.open,-extent.x*.5,-16.-extent.y,extent.x*.5,-16.,.5,1)
+
+func _position_toolbars() -> void:
+	var bottom: float = -12. - world.bottom_inset
+	_position_tray(ui.tool_tray,bottom)
+	if ui.tool_tray.visible: bottom -= ui.tool_tray.get_combined_minimum_size().y + 5.
+	_position_tray(ui.action_tray,bottom)
 
 func _sync_build_tools() -> void:
 	var night = sim.phase == "NIGHT" and not world.drag_active
@@ -1256,6 +1350,8 @@ func _sync_build_tools() -> void:
 	ui.split.visible = night and not placing and Grid.can_split(fixture)
 	ui.store.visible = night and not placing and Grid.can_store(fixture)
 	ui.cancel_placement.visible = night and placing
+	ui.action_tray.visible = ui.action_bar.get_children().any(func(b): return b.visible)
+	_position_toolbars()
 	if ui.build_catalog.visible:
 		var current = ""
 		var status = tr("选一件物件，再到地图上放置")
@@ -1421,11 +1517,13 @@ func _show_decoration_shop() -> void:
 		details.add_child(Style.text(definition.name, 16))
 		details.add_child(Style.text(Decor.description(definition), 13, Style.MUTED, true))
 		details.add_child(Style.text("%d×%d 格" % [definition.extent[0], definition.extent[1]], 12, Style.MUTED))
-		var buy = Style.button("%d 闪星" % int(definition.star_cost))
+		var buy = Style.button(tr("%d 闪星") % int(definition.star_cost))
+		buy.icon = Icon.texture_for("star")
+		buy.add_theme_constant_override("icon_max_width",20)
 		buy.name = "Buy_" + str(definition.id)
 		buy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		buy.disabled = sim.stars < int(definition.star_cost)
-		buy.tooltip_text = "还差 %d 闪星" % (int(definition.star_cost) - sim.stars) if buy.disabled else "购买 " + str(definition.name)
+		buy.tooltip_text = tr("还差 %d 闪星") % (int(definition.star_cost) - sim.stars) if buy.disabled else "购买 " + str(definition.name)
 		buy.pressed.connect(_buy_decoration.bind(str(definition.id)))
 		row.add_child(buy)
 	var bag = Style.button(tr("打开建造背包"))
@@ -1450,51 +1548,101 @@ func _show_purchase_page() -> void:
 	guide.shop_opened("slot")
 	var box = _new_modal("purchase", "采购处", 746)
 	_management_header(box, "今日已采购" if sim.purchase_spent() else "今日可购 1 件")
+	var prompt := Style.text(tr("三选一 · 今晚只可采购一项"),20,Style.GOLD,true)
+	box.add_child(prompt)
+	var offers := GridContainer.new()
+	offers.name = "PurchaseChoices"
+	box.add_child(offers)
+	var fit_choices := func(): offers.columns = 3 if offers.size.x >= 532. else 1
+	offers.resized.connect(fit_choices)
+	fit_choices.call()
 	var mods = sim.effective_modifiers()
-	for index in sim.shop.size():
-		box.add_child(_purchase_card(index, mods))
-	var actions := HBoxContainer.new()
-	actions.alignment = BoxContainer.ALIGNMENT_END
+	for index in sim.shop.size(): offers.add_child(_purchase_card(index, mods))
+	var actions := HFlowContainer.new()
 	box.add_child(actions)
+	var refresh := Style.button(tr("刷新整组 · 剩余 %d/%d") % [sim.shop_refreshes_left,sim.NIGHT_SHOP_REFRESHES])
+	refresh.name = "RefreshPurchase"
+	refresh.icon = Icon.texture_for("rotate")
+	refresh.add_theme_constant_override("icon_max_width",19)
+	refresh.disabled = sim.shop_refreshes_left <= 0 or sim.purchase_spent()
+	refresh.pressed.connect(func():
+		if _command(sim.refresh_purchase_offers(),tr("已更换今晚的货品")): _show_purchase_page()
+	)
+	actions.add_child(refresh)
 	var menu = Style.button("查看菜谱")
 	menu.pressed.connect(_show_menu_page)
 	actions.add_child(menu)
 
 func _purchase_card(index: int, mods: Dictionary) -> Control:
 	var offer = sim.shop[index]
-	var card = ManagementCard.new()
+	var card := PanelContainer.new()
 	card.name = "PurchaseOffer_%d" % index
-	if offer.type in ["empty", "empty_buff"]:
-		var recipe_slot = offer.type == "empty"
-		card.build("recipe" if recipe_slot else "star_outline", "菜谱已集齐" if recipe_slot else "暂无增益", Style.MUTED)
-		return card
-	if offer.type == "recipe":
-		var recipe = sim.recipes[offer.id]
-		var quality = sim.preview_quality(offer.id)
-		var price = sim.meal_price(str(offer.id), quality, mods)
-		var seconds = float(recipe.cook_seconds) / (1.0 + float(mods.cook))
-		card.build("recipe", recipe.name, Style.GOLD)
-		card.heading.add_child(Style.text("菜谱", 13, Style.GOLD))
-		var stats = Style.text("%d 金币/份 · %.1f 秒/锅 · %d 份/锅" % [price, seconds, int(recipe.batch_yield)], 14, Style.MUTED)
-		stats.tooltip_text = "基础价值 %d 金币 · 当前品质 %d%%\n%s" % [int(recipe.base_value), roundi(quality * 100.0), recipe.description]
-		stats.mouse_filter = Control.MOUSE_FILTER_PASS
-		card.body.add_child(stats)
-	else:
-		var buff = sim.buff_defs[offer.id]
-		var glyph = {"speed": "move", "cook": "stove", "patience": "clock", "quality": "star",
-			"normal_arrivals": "crowd", "eat_time_reduction": "table", "flat_gold": "coins", "reputation": "reputation"}.get(buff.effect_type, "star")
-		card.build(glyph, buff.name, Style.GREEN)
-		card.heading.add_child(Style.text("%d★" % int(buff.level), 13, Style.GOLD))
-		var summary = Style.text("%s · %d 天" % [buff.description, int(buff.duration_days)], 14, Style.MUTED, true)
-		var active = sim.buff_states.get(offer.id, {})
-		summary.tooltip_text = "当前 %d / %d 层" % [int(active.get("stack_count", 0)), int(buff.max_stacks)]
-		summary.mouse_filter = Control.MOUSE_FILTER_PASS
-		card.body.add_child(summary)
-	var status = sim.purchase_offer_status(index)
-	var buy = card.action("已采购" if offer.bought else "%d 金币" % int(offer.price), status.ok, "采购" if status.ok else str(status.error))
-	buy.name = "PurchaseOfferAction"
-	buy.pressed.connect(_buy.bind(index))
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var skin := StyleBoxTexture.new()
+	skin.texture = preload("res://assets/interface/market-offer.webp")
+	for edge in [SIDE_LEFT,SIDE_RIGHT,SIDE_TOP,SIDE_BOTTOM]: skin.set_content_margin(edge,12)
+	card.add_theme_stylebox_override("panel",skin)
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation",7)
+	card.add_child(layout)
+	var empty: bool = offer.type in ["empty","empty_buff"]
+	var recipe: bool = offer.type in ["recipe","empty"]
+	var title := tr("菜谱已集齐") if recipe else tr("暂无增益")
+	var description := ""
+	var details := ""
+	var category := tr("菜谱") if recipe else tr("增益")
+	var emblem: Control
+	if not empty and recipe:
+		var dish: Dictionary = sim.recipes[offer.id]
+		var quality: float = sim.preview_quality(offer.id)
+		title = tr(dish.name)
+		description = tr("%d 金币/份 · %.1f 秒/锅 · %d 份/锅") % [sim.meal_price(offer.id,quality,mods),dish.cook_seconds/(1.+float(mods.cook)),int(dish.batch_yield)]
+		details = tr("基础价值 %d 金币 · 当前品质 %d%%\n%s") % [dish.base_value,roundi(quality*100),tr(dish.description)]
+		emblem = RecipeArt.photo(offer.id,68)
+	elif not empty:
+		var buff: Dictionary = sim.buff_defs[offer.id]
+		title = tr(buff.name)
+		category = "%d★" % int(buff.level)
+		description = tr("%s · %d 天") % [tr(buff.description),int(buff.duration_days)]
+		details = tr("当前 %d / %d 层") % [int(sim.buff_states.get(offer.id,{}).get("stack_count",0)),int(buff.max_stacks)]
+		emblem = Icon.make({"speed":"move","cook":"stove","patience":"clock","quality":"star","normal_arrivals":"crowd","eat_time_reduction":"table","flat_gold":"coins","reputation":"reputation"}.get(buff.effect_type,"star"),Style.GOLD,49)
+	var center := CenterContainer.new()
+	center.custom_minimum_size.y = 75
+	layout.add_child(center)
+	if emblem: center.add_child(emblem)
+	for entry in [[category,13,Style.GOLD],[title,18,Style.INK],[description,14,Style.MUTED]]:
+		var label := Style.text(entry[0],entry[1],entry[2],true)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		layout.add_child(label)
+		if entry[0] == description:
+			label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			label.tooltip_text = details
+			label.mouse_filter = Control.MOUSE_FILTER_PASS
+	if not empty:
+		var inspect := Style.button(tr("查看属性"))
+		inspect.pressed.connect(_show_offer_details.bind(index,title,description,details))
+		layout.add_child(inspect)
+		var status: Dictionary = sim.purchase_offer_status(index)
+		var buy := Style.button(tr("已采购") if offer.bought else tr("%d 金币") % int(offer.price),true)
+		buy.name = "PurchaseOfferAction"
+		buy.disabled = not status.ok
+		buy.tooltip_text = details if status.ok else tr(str(status.error))
+		buy.pressed.connect(_buy.bind(index))
+		layout.add_child(buy)
 	return card
+
+func _show_offer_details(index: int, title: String, summary: String, detail: String) -> void:
+	var page := _new_modal("offer_details",title,490)
+	page.add_child(Style.text(summary,18,Style.GOLD,true))
+	page.add_child(Style.text(detail,15,Style.INK,true))
+	var state: Dictionary = sim.purchase_offer_status(index)
+	var select := Style.button(tr("选择 · %d 金币") % int(sim.shop[index].price),true)
+	select.disabled = not state.ok
+	select.pressed.connect(_buy.bind(index))
+	page.add_child(select)
+	var back := Style.button(tr("返回采购处"))
+	back.pressed.connect(_show_purchase_page)
+	page.add_child(back)
 
 func _buy(index: int) -> void:
 	var status = sim.purchase_offer_status(index)
@@ -1532,37 +1680,51 @@ func _commit_purchase(index: int, slot: int) -> void:
 
 func _show_menu_page() -> void:
 	if sim.phase != "NIGHT": return
-	var box = _new_modal("menu",tr("当前菜单"),780)
-	box.add_child(Style.text(tr("已上架 %d / %d 道菜。点击槽位换菜，新菜谱可在采购处购买。") % [sim.menu.size(),sim.attributes.menu_slots],15,Style.MUTED,true))
+	var book_width := roundi(clampf(ui.overlay.size.y-190.,305.,610.)*.75)+76
+	var box := RecipeArt.page(_new_modal("menu",tr("今日菜谱"),book_width))
+	var count := Style.text(tr("今日供应 · %d / %d") % [sim.menu.size(),sim.attributes.menu_slots],18,RecipeArt.INK,true)
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(count)
 	for slot in range(int(sim.attributes.menu_slots)):
-		var row = HBoxContainer.new()
-		box.add_child(row)
-		var name = tr(str(sim.recipes[sim.menu[slot]].name)) if slot<sim.menu.size() else tr("空槽")
-		var button = Style.button(tr("%d  ·  %s    →  选择") % [slot+1,name])
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.pressed.connect(_show_collection.bind(slot))
-		row.add_child(button)
-		if slot<sim.menu.size() and sim.menu.size()>1:
-			var remove = Style.button(tr("下架"))
+		var occupied: bool = slot < sim.menu.size()
+		var entry := VBoxContainer.new()
+		box.add_child(entry)
+		if occupied:
+			var dish: Dictionary = sim.recipes[sim.menu[slot]]
+			entry.add_child(RecipeArt.photo(sim.menu[slot],155 if sim.menu.size()==1 else 70))
+			var title := Style.text(tr(dish.name),22,RecipeArt.INK,true)
+			title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+			entry.add_child(title)
+			var serving := Style.text(tr("%.1f 秒 / 锅 · %d 份") % [float(dish.cook_seconds),int(dish.batch_yield)],14,RecipeArt.INK,true)
+			serving.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			entry.add_child(serving)
+			if sim.menu.size()==1:
+				var note := Style.text(tr(dish.description),14,RecipeArt.INK,true)
+				note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				entry.add_child(note)
+		var actions := HFlowContainer.new()
+		actions.alignment = FlowContainer.ALIGNMENT_CENTER
+		entry.add_child(actions)
+		var select := Style.button(tr("更换菜品") if occupied else tr("添加菜品"),true)
+		select.pressed.connect(_show_collection.bind(slot))
+		actions.add_child(select)
+		if occupied and sim.menu.size()>1:
+			var remove := Style.button(tr("下架"))
+			Style.standard_a_tab(remove)
 			remove.pressed.connect(_remove_menu.bind(slot))
-			row.add_child(remove)
+			actions.add_child(remove)
 
 func _show_collection(slot: int) -> void:
 	if sim.phase != "NIGHT": return
-	var box = _new_modal("collection",tr("菜单槽 %d · 选择菜谱") % (slot+1),790)
-	box.add_child(Style.text(tr("更换已解锁菜谱免费。菜单多样性会影响客人的随机选菜。"),14,Style.MUTED,true))
-	var scroll = ScrollContainer.new()
-	scroll.custom_minimum_size.y = minf(420,get_viewport_rect().size.y-360)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	box.add_child(scroll)
-	var list = VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(list)
+	var box := RecipeArt.page(_new_modal("collection",tr("菜单槽 %d · 选择菜谱") % (slot+1),roundi(clampf(ui.overlay.size.y-190.,305.,610.)*.75)+76))
+	box.add_child(Style.text(tr("更换已解锁菜谱免费。菜单多样性会影响客人的随机选菜。"),14,RecipeArt.INK,true))
+	var list := box
 	for id in sim.owned_recipes:
 		var r = sim.recipes[id]
 		var row = HBoxContainer.new()
 		list.add_child(row)
-		var label = Style.text(tr("%s\n%d 基础金币 · %.0f 秒 / 锅 · %d 份") % [tr(str(r.name)),r.base_value,r.cook_seconds,r.batch_yield],14,Style.INK,true)
+		row.add_child(RecipeArt.photo(id,72))
+		var label = Style.text(tr("%s\n%d 基础金币 · %.0f 秒 / 锅 · %d 份") % [tr(str(r.name)),r.base_value,r.cook_seconds,r.batch_yield],14,RecipeArt.INK,true)
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(label)
 		var button = Style.button(tr("已上架") if id in sim.menu else tr("换入"),id not in sim.menu)
@@ -1583,9 +1745,33 @@ func _remove_menu(slot: int) -> void:
 
 func _show_settings() -> void:
 	var during_service = sim.phase == "DAY"
-	var box = _new_modal("settings", tr("营业已暂停") if during_service else tr("设置"), 560)
+	var box = _new_modal("settings", tr("营业已暂停") if during_service else tr("设置"), clampf(ui.overlay.size.x*.72,480.,820.))
 	var menu := PAUSE_MENU.instantiate()
 	box.add_child(menu)
+	var sections := menu.get_node("%Sections") as TabContainer
+	for i in sections.get_tab_count(): sections.set_tab_title(i,tr(str(sections.get_child(i).name)))
+	var blur := menu.get_node("%PauseOnBlur") as CheckButton
+	blur.set_pressed_no_signal(Preferences.pause_on_blur)
+	blur.toggled.connect(func(on): Preferences.pause_on_blur=on; Preferences.save())
+	var automatic := menu.get_node("%AutoUltimate") as CheckButton
+	automatic.set_pressed_no_signal(Preferences.auto_ultimate)
+	automatic.toggled.connect(func(on): Preferences.auto_ultimate=on; Preferences.save())
+	var enhanced := menu.get_node("%EnhancedLighting") as CheckButton
+	enhanced.set_pressed_no_signal(Preferences.enhanced_lighting)
+	enhanced.toggled.connect(func(on: bool):
+		Preferences.enhanced_lighting = on
+		Preferences.save()
+	)
+	var scale_choice := menu.get_node("%InterfaceScale") as OptionButton
+	var scales := [.9,1.,1.15,1.3,1.5]
+	for i in scales.size():
+		scale_choice.add_item("%d%%"%roundi(scales[i]*100.))
+		if is_equal_approx(scales[i],Preferences.ui_scale): scale_choice.select(i)
+	scale_choice.item_selected.connect(func(i):
+		Preferences.ui_scale=scales[i]
+		Preferences.save()
+		get_node("/root/InputSurface")._request_fit()
+	)
 	menu.get_node("%Chapter").text = tr("%s  ·  第 %d 天") % [tr(str(sim.chapter.title)), sim.day]
 	var resume := menu.get_node("%Resume") as Button
 	resume.text = tr("继续营业") if during_service else tr("返回餐厅")
@@ -1619,11 +1805,11 @@ func _show_settings() -> void:
 	menu.get_node("%TitleMenu").pressed.connect(_return_to_title)
 	if sim.phase == "NIGHT":
 		var staff_button := Style.button(tr("今日排班"))
-		menu.add_child(staff_button)
+		menu.get_node("%ProgressActions").add_child(staff_button)
 		staff_button.pressed.connect(_show_shift_roster)
 	if not sim.reports.is_empty():
 		var history_button := Style.button(tr("历史日报"))
-		menu.add_child(history_button)
+		menu.get_node("%ProgressActions").add_child(history_button)
 		history_button.pressed.connect(_show_report_history)
 	resume.grab_focus()
 
@@ -1645,13 +1831,48 @@ func _show_handbook() -> void:
 	actions.add_child(back)
 
 func _show_key_settings() -> void:
-	var box = _new_modal("key_settings", tr("按键设置"), 720)
-	box.add_child(Style.text(tr("点按右侧键位，再按一个键。Esc 取消改键。"), 15, Style.MUTED))
-	box.add_child(Style.text(tr("键盘：Shift＋方向键移动地图指针，Enter 点按或长按，Tab 返回界面。"), 15, Style.MUTED, true))
-	box.add_child(Style.text(tr("手柄：方向键切换焦点，A／✕ 确认，B／○ 返回。左摇杆移镜头，右摇杆移指针，肩键缩放。"), 15, Style.MUTED, true))
-	box.add_child(Style.text(tr("触屏：点按选择，长按拖动设施。拖动空地平移，双指移动或捏合可平移、缩放。"), 15, Style.MUTED, true))
-	var columns = HBoxContainer.new()
-	box.add_child(columns)
+	var box = _new_modal("key_settings", tr("按键设置"), clampf(ui.overlay.size.x*.86,540.,1040.))
+	var devices := TabContainer.new()
+	box.add_child(devices)
+	var pages := []
+	for label in ["键盘与鼠标","手柄","触屏"]:
+		var page := VBoxContainer.new()
+		page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		page.name = label
+		devices.add_child(page)
+		devices.set_tab_title(page.get_index(), tr(label))
+		pages.append(page)
+	devices.current_tab = ["keyboard","gamepad","touch"].find(Inputs.mode)
+	for tab in 2:
+		var diagram := TextureRect.new()
+		diagram.texture = Inputs.diagram() if tab == 1 else load("res://assets/input/keyboard-mouse.png")
+		diagram.custom_minimum_size.y = clampf(ui.overlay.size.y*.24,145.,224.)
+		diagram.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		diagram.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pages[tab].add_child(diagram)
+	pages[0].add_child(Style.text(tr("点按右侧键位，再按一个键。Esc 取消改键。"), 15, Style.MUTED, true))
+	pages[0].add_child(Style.text(tr("键盘：Shift＋方向键移动地图指针，Enter 点按或长按，Tab 返回界面。"), 15, Style.MUTED, true))
+	pages[0].add_child(Style.text(tr("鼠标滚轮缩放，数字 1–5 施放对应栏位的大招。"),15,Style.MUTED,true))
+	for pair in [[0,"确认或点按"],[1,"返回"],[9,"设置"],[4,"拉远"],[5,"拉近"],[12,"切换焦点"],[17,"移动镜头"],[21,"移动指针"],[6,"按住并配合面键或右肩键施放大招"]]:
+		var row := HBoxContainer.new()
+		var glyph := TextureRect.new()
+		glyph.texture = Inputs.pad(pair[0])
+		glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		glyph.custom_minimum_size = Vector2(34,34)
+		row.add_child(glyph)
+		var description := Style.text(tr(pair[1]),17,Style.INK,true)
+		description.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.custom_minimum_size.y = 44
+		row.add_child(description)
+		pages[1].add_child(row)
+	pages[2].add_child(Style.text(tr("触屏：点按选择，长按拖动设施。拖动空地平移，双指移动或捏合可平移、缩放。"), 17, Style.INK, true))
+	var columns := GridContainer.new()
+	columns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	columns.columns = 1 if ui.overlay.size.x < 650. else 2
+	columns.resized.connect(func(): columns.columns = 1 if columns.size.x < 560. else 2)
+	pages[0].add_child(columns)
 	var grids = []
 	for title in [tr("营业与布置"), tr("打开页面")]:
 		var card = Style.card()
@@ -1673,6 +1894,8 @@ func _show_key_settings() -> void:
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		rows.add_child(label)
 		var button = Style.button(keys.text(action))
+		button.icon = Inputs.keycap(int(keys.bindings[action]))
+		button.add_theme_constant_override("icon_max_width",36)
 		button.name = "KeyBind_" + action
 		button.custom_minimum_size.x = 102
 		button.pressed.connect(_begin_key_binding.bind(action))
@@ -1694,7 +1917,9 @@ func _begin_key_binding(action: String) -> void:
 	binding_buttons[action].text = tr("请按键")
 
 func _end_key_binding() -> void:
-	if binding_buttons.has(binding_action): binding_buttons[binding_action].text = keys.text(binding_action)
+	if binding_buttons.has(binding_action):
+		binding_buttons[binding_action].text = keys.text(binding_action)
+		binding_buttons[binding_action].icon = Inputs.keycap(int(keys.bindings[binding_action]))
 	binding_action = ""
 	if modal_frame != null: modal_frame.show_error("")
 
@@ -1704,7 +1929,9 @@ func _reset_key_bindings() -> void:
 	if not error.is_empty():
 		modal_frame.show_error(error)
 		return
-	for action in binding_buttons: binding_buttons[action].text = keys.text(action)
+	for action in binding_buttons:
+		binding_buttons[action].text = keys.text(action)
+		binding_buttons[action].icon = Inputs.keycap(int(keys.bindings[action]))
 	_update_hud()
 
 func _request_door() -> void:
@@ -1733,6 +1960,7 @@ func _return_to_title(at_door := false) -> void:
 			tree.scene_changed.connect(func(): tree.current_scene._select_place("tavern"), CONNECT_ONE_SHOT)
 
 func _new_modal(kind: String, title: String, width: int = 780) -> VBoxContainer:
+	if ui.has("traits"): ui.traits._close()
 	if world != null: world.stop_follow()
 	var opener = modal_opener if modal_layer != null else get_viewport().gui_get_focus_owner()
 	var previous_layer = modal_layer if modal_layer != null else fading_modal
@@ -1764,8 +1992,7 @@ func _new_modal(kind: String, title: String, width: int = 780) -> VBoxContainer:
 		return hall
 	modal_frame = MODAL_FRAME.instantiate()
 	modal_frame.theme = theme
-	modal_layer.add_child(modal_frame)
-	_fill(modal_frame)
+	Inputs.mount(modal_layer,modal_frame)
 	if feature != null:
 		modal_frame.anchor_left = .38
 		modal_frame.offset_right = -14
@@ -2025,6 +2252,12 @@ func _restart_run(new_seed: int) -> void:
 
 func _input(event: InputEvent) -> void:
 	if world != null and world.entering_canyon: return
+	if event is InputEventJoypadButton and Input.get_joy_axis(event.device,JOY_AXIS_TRIGGER_LEFT) > .5 and modal_layer == null and sim != null and sim.phase == "DAY":
+		var slot := [JOY_BUTTON_A,JOY_BUTTON_B,JOY_BUTTON_X,JOY_BUTTON_Y,JOY_BUTTON_RIGHT_SHOULDER].find(event.button_index)
+		if slot >= 0:
+			get_viewport().set_input_as_handled()
+			if event.pressed and slot < skill_roster.size(): _use_ultimate(skill_roster[slot])
+			return
 	if gamepad != null: gamepad.handle(event, self)
 	if world != null and (event.is_pressed() or event is InputEventGesture):
 		world.stop_follow()
@@ -2034,6 +2267,11 @@ func _input(event: InputEvent) -> void:
 	if binding_action.is_empty():
 		if modal_layer != null or modified or get_viewport().gui_get_focus_owner() is LineEdit: return
 		var action = keys.action_for(key)
+		var ability_slot := KeyBindings.SKILL_KEYS.find(key)
+		if action.is_empty() and ability_slot >= 0 and ability_slot < skill_roster.size() and sim.phase == "DAY":
+			get_viewport().set_input_as_handled()
+			_use_ultimate(skill_roster[ability_slot])
+			return
 		if not action.is_empty():
 			get_viewport().set_input_as_handled()
 			_activate_shortcut(action)

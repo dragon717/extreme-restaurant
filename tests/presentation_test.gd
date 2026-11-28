@@ -232,11 +232,11 @@ func run() -> void:
 	scene.status_timer = 0
 	world._process(0.0)
 	check(world._scene_hour() >= 20.0 and scene.sim.clock_text() == "09:00", "开店立即开始营业，画面从夜色过渡")
-	world._process(.68)
+	world._process(2.4)
 	check(world._scene_hour() > 5.0 and world._scene_hour() < 9.0 and scene.sim.tick == 0, "晨光过渡经过黎明，视觉时间不推进经营")
 	await shot("dawn-motion")
-	world._process(1.0)
-	check(is_equal_approx(world._scene_hour(), 9.0), "过渡后画面回到营业时钟")
+	world._process(4.2)
+	check(is_equal_approx(world._scene_hour(), 7.25) and scene.sim.clock_text() == "09:00", "晨光过渡完成时仍是早班，经营时钟独立")
 	var observed_bells: Array = []
 	scene.sim.service_bell.connect(func(midnight): observed_bells.append([scene.sim.tick, midnight]))
 	var saw_payment := false
@@ -318,13 +318,13 @@ func run() -> void:
 	pulse_effect.rolls[wallet].custom_step(1.0)
 	check(wallet.text == "%d$" % (prior_gold - 40), "扣款动画结束后落到目标值")
 	check(not report_panel.earned_goals.is_empty() and report_panel.earned_goals[0].modulate.a < 1.0, "首次结算依次点亮已获得的闪星")
-	world._process(1.0)
+	world._process(1.2)
 	scene._continue_night()
 	world._process(0.0)
 	check(is_equal_approx(world._scene_hour(), 24.0), "进入下一夜时灯光从结算场景接续")
 	world._process(.32)
 	check(world._scene_hour() > 22.0 and world._scene_hour() < 24.0, "次夜灯光平滑过渡")
-	world._process(.50)
+	world._process(.80)
 	check(is_equal_approx(world._scene_hour(), 22.0), "次夜过渡结束后光照稳定")
 	scene._open_day()
 	scene.sim.paused = false

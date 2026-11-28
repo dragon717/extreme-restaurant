@@ -26,7 +26,11 @@ static func _profiles() -> Dictionary:
 			result[id].passive = ORIGINAL[id].copy
 	return result
 
+static var FAUNA: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/rift_fauna.json"))
+const MAP_UNITS={"riverclaw":"Scuttler","mosskeeper":"Gromp","minion_melee":"MeleeMinion","minion_caster":"CasterMinion","minion_siege":"SiegeMinion","waiter":"MeleeMinion","chef":"MeleeMinion","normal":"MeleeMinion"}
 static func artwork(id: String) -> String:
+	if id.begins_with("wild_") and FAUNA.has(id.trim_prefix("wild_")):return id.trim_prefix("wild_")
+	if MAP_UNITS.has(id):return MAP_UNITS[id]
 	return PIZZA if id == "ferrier" and cosmetic_choices.get(id) == PIZZA else str(PROFILES.get(id,{}).get("asset",""))
 
 var unlocked: Array = []

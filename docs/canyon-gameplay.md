@@ -27,7 +27,7 @@
 
 峡谷首页、顶栏和场景招牌采用原型画稿与生图素材。六位特色员工使用重新绘制的岗位动作，选将与技能栏的原图标接自 PC 版资源。建筑、桥梁及室内岗位共用固定机位的三维场景。[素材与版本依据](原型/设计依据.md)
 
-两章各有 28 个营业日，第 1、8、15、22 天起分别播放春、夏、秋、冬的配乐。标题场景的 Soundtrack 会按所选章节的存档选曲，进入餐厅、开店和看日报时沿用同一播放位置。四首游戏版录音在 `assets/music/`，各为 144 拍，速度统一为每分钟 84 拍。每首在乐句内循环，换季从下一拍起用两拍交叉淡化。
+两章各有 28 个营业日，第 1、8、15、22 天起分别播放春、夏、秋、冬的配乐。标题场景的 Soundtrack 会按所选章节的存档选曲，进入餐厅、开店和看日报时沿用同一播放位置。四首游戏版录音在 `assets/music/`，各为 144 拍，速度统一为每分钟 84 拍。每首在乐句内循环，换季从下一拍起用两拍交叉淡化。 游戏平时只播放当季一轨，交接时临时开启第二轨。Web 版用浏览器音频时钟循环雨声与音乐，解码下一季后再按拍切入。桌面混音分为背景音乐、天气、大招与界面四路。
 
 场景和音乐读取同一份章节日历。春季庭院飘花，夏季草木转绿，秋季河岸转金，落叶沿石径和进店路散布。近处的客人和行人会把脚旁几片叶子拨开，叶子停在新的位置。冬天地面积雪，交替脚印留在行走路线上，落脚时扬起的雪粉和细冰粒各自落下。营业天气继续取当天预报。切换屋顶、进出菜单及开店均保留配乐进度，设置页可单独开关音乐。
 
@@ -63,3 +63,8 @@
 | 炮车兵 | 搬运成菜到出餐口时移速提高 8% | 持菜送往客桌时移速提高 8% |
 
 三种小兵的外形参考 PC 客户端对应单位，侧面与背面动作按本项目角色图重绘。[近战小兵](https://raw.communitydragon.org/16.23/game/assets/characters/sru_orderminionmelee/hud/bluemelee_square.png) · [法师小兵](https://raw.communitydragon.org/16.23/game/assets/characters/sru_orderminionranged/hud/bluerange_square.png) · [炮车兵](https://raw.communitydragon.org/16.23/game/assets/characters/sru_orderminionsiege/hud/bluemechcannon_square.png)
+
+
+英雄施法以当班员工和实际目标为起终点。英雄音色与粒子按各自的大招分配，布兰德在已备锅之间弹射，潘森携已确认订单的成菜跃至客桌，再沿通道返回原岗位。等餐标记使用 PC 版的敌人消失问号。参考 [布兰德技能展示](https://www.leagueoflegends.com/en-us/champions/brand/)、[潘森技能展示](https://www.leagueoflegends.com/en-us/champions/pantheon/) 和 [客户端问号素材](https://raw.communitydragon.org/latest/game/assets/ux/minimap/pings/mia_new.png)。
+
+客人从东岸木桥、北侧货运驿站或上游石桥进场，在餐厅门前的石板路并入队列。四人兵线从驿站下山，由炮车兵领队。每组沿同一条路进店，离店客人走另一列石板。

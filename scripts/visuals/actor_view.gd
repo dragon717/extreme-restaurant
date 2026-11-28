@@ -9,8 +9,18 @@ const HeroArt = preload("res://scripts/visuals/hero_art.gd")
 var appearance := ""
 var visual_key = ""
 var uses_world_sprite := false
+var departure_mood := 0.0
+var spell_frames:SpriteFrames
+var spell_look:=""
+var cast_phase:=-1.
+var cast_tick:=-100000
+var flight_height := 0.0
+var wing_phase := -1.0
+var seated := false
+var seat_heading := Vector2.DOWN
 var specialty_staff := false
 var special_guest := false
+const MISSING_PING := preload("res://assets/league/missing-ping.png")
 const PLATE_ART = preload("res://assets/interface/crew-plate.webp")
 const NAMEPLATE = preload("res://scenes/ui/crew_nameplate.tscn")
 var overhead: PanelContainer
@@ -20,6 +30,12 @@ var animation_map: Dictionary = {}
 var indicator = ""
 var progress = -1.0
 var has_food = false
+var service_item: Texture2D:
+	set(value):
+		if service_item == value: return
+		service_item = value
+		queue_redraw()
+var serving_on_table := false
 var patience_ratio = -1.0:
 	set(value):
 		if is_equal_approx(patience_ratio, value): return
@@ -102,10 +118,13 @@ func _apply_hero_frames(frames: SpriteFrames, asset: String) -> void:
 	if frames == null or asset != appearance: return
 	sprite.sprite_frames = frames
 	var size_in_pixels := frames.get_frame_texture(&"idle",0).get_width()
-	art_scale = 54.0 / float(size_in_pixels)
+	var relative_size := 1.
+	if visual_key.begins_with("wild_") or visual_key.begins_with("minion_"):
+		relative_size=float(Roster.FAUNA.get(asset,{}).get("scale",1.))
+	art_scale = 54.0*relative_size / float(size_in_pixels)
 	sprite_base_scale = 1.
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	sprite_base_offset = Vector2(0,-23.)
+	sprite_base_offset = Vector2(0,-23.*relative_size)
 	faces_left = true
 	animation_map = {"carry":"walk","order":"idle","cook":"idle","eat":"idle","wave":"idle"}
 	animation_dirty = true
@@ -132,22 +151,14 @@ func present(action: String, state_label: String = "", amount: float = -1.0, car
 		if sprite.animation != animation or not sprite.is_playing(): sprite.play(animation)
 	queue_redraw()
 
-var flare_sprite: Sprite2D
-const FLAME = preload("res://assets/canyon/flame.webp")
+func prepare_cast() -> void:
+	if spell_look==appearance or not HeroArt.casts.has(appearance):return
+	spell_look=appearance
+	spell_frames=null
+	HeroArt.cast_frames_for(appearance,_cast_ready.bind(appearance))
 
-func show_flare(active: bool, tick: int, tick_ms: int) -> void:
-	if active and flare_sprite == null:
-		flare_sprite = Sprite2D.new()
-		flare_sprite.texture = FLAME
-		flare_sprite.hframes = 4
-		flare_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		add_child(flare_sprite)
-	if flare_sprite != null:
-		flare_sprite.visible = active
-		if active:
-			flare_sprite.position = Vector2(12, -8) * display_zoom
-			flare_sprite.scale = Vector2.ONE * display_zoom * 0.35
-			flare_sprite.frame = floori(tick * tick_ms / 140.0) % 4
+func _cast_ready(frames:SpriteFrames,look:String) -> void:
+	if spell_look==look:spell_frames=frames
 
 func set_sunlight(minutes: float) -> void:
 	var band = floori(minutes / 3.0)
@@ -252,19 +263,19 @@ func _draw() -> void:
 		draw_set_transform(feet, 0, Vector2(footprint, footprint * .3))
 		draw_circle(Vector2.ZERO, 8, Color("393746", .24), true, -1, true)
 		draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
-	if has_food:
-		draw_rect(Rect2(9, -8, 13, 5), Color("efead6"))
-		draw_rect(Rect2(11, -11, 9, 4), Color("edaa56"))
-	if overhead != null and overhead.visible: return
+	if service_item != null and not uses_world_sprite:
+		draw_texture_rect(service_item, Rect2(9.,-25.,23.,23.), false)
+	if overhead != null and overhead.visible and indicator != "等餐": return
 	var chip_top = _sprite_top() - 29.0
 	if indicator == "等餐":
-		var center = Vector2(0, chip_top + 10)
+		var center := Vector2(0, chip_top + 10)
+		if overhead != null and overhead.visible: center.y = overhead.position.y - 20.
 		draw_circle(center, 16, Color("21373d"), true, -1, true)
 		draw_arc(center, 12, -PI / 2, 3 * PI / 2, 32, Color("657660"), 3)
 		draw_arc(center, 12, -PI / 2, -PI / 2 + TAU * clampf(progress, 0, 1), 32, Color("f0bb63"), 3)
 		if patience_ratio >= 0:
 			draw_arc(center, 19, -PI / 2, -PI / 2 + TAU * clampf(patience_ratio, 0, 1), 32, Color("ef917b") if patience_ratio < 0.3 else Color("8ec6a0"), 2)
-		draw_string(label_font, center + Vector2(-7, 5), tr("餐"), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Style.INK)
+		draw_texture_rect(MISSING_PING, Rect2(center - Vector2(10, 10), Vector2(20, 20)), false)
 	elif not indicator.is_empty():
 		var text_width = label_font.get_string_size(tr(indicator), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 		var chip_width = text_width + 12

@@ -44,6 +44,10 @@ var options: Array = []
 var completed_chapters: Array = []
 var selected_chapter = Catalog.DEFAULT_CHAPTER
 var testing = false
+var preview_sim
+var preview_saved := {}
+var standby_game
+var standby_generation := 0
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -71,6 +75,7 @@ func _ready() -> void:
 		command.add_theme_font_size_override("font_size",19)
 	register.get_node("%BackToCanyon").pressed.connect(_show_canyon)
 	_show_canyon()
+	$Menu/CanyonHub.warm_entrance.call_deferred()
 
 func _build_menu() -> void:
 	menu = $Menu
@@ -89,13 +94,8 @@ func _build_menu() -> void:
 		chapters.add_child(Style.text("无法加载章节列表。", 17, Style.RED))
 
 	start_button = register.get_node("%Start")
-	start_button.add_theme_stylebox_override("normal",Style.inset(4,8))
-	for state in ["hover","pressed","focus"]:
-		var ink_wash := Style.wash(.16,4,8)
-		ink_wash.modulate_color = Color(.51,.30,.16,.19 if state=="focus" else .12)
-		start_button.add_theme_stylebox_override(state,ink_wash)
-	for state in ["font_color","font_focus_color","font_hover_color","font_pressed_color"]:
-		start_button.add_theme_color_override(state,PAGE_RUST)
+	for button: Button in register.find_children("*", "Button", true, false):
+		_paper_button(button)
 	start_button.pressed.connect(_start_chapter)
 	register.get_node("%NewRun").pressed.connect(func(): _choose_crew(register.get_node("%NewRun")))
 	register.get_node("%Previous").pressed.connect(_cycle_save.bind(-1))
@@ -111,6 +111,17 @@ func _build_menu() -> void:
 	quit_button.pressed.connect(func(): get_tree().quit())
 	register.get_node("%CrewGroups").pressed.connect(func(): _open_hero_tavern(register.get_node("%CrewGroups"),true))
 	_refresh_language()
+
+func _paper_button(button: Button) -> void:
+	button.add_theme_stylebox_override("normal", Style.inset(4,8))
+	button.add_theme_stylebox_override("disabled", Style.inset(4,8))
+	for state in ["hover","pressed","focus"]:
+		var ink_wash := Style.wash(.16,4,8)
+		ink_wash.modulate_color = Color(.51,.30,.16,.19 if state=="focus" else .12)
+		button.add_theme_stylebox_override(state,ink_wash)
+	for state in ["font_color","font_focus_color","font_hover_color","font_pressed_color"]:
+		button.add_theme_color_override(state,PAGE_RUST)
+	button.set_meta("printed_action", true)
 
 func _load_language() -> void:
 	if testing or "--language" in OS.get_cmdline_args() or "-l" in OS.get_cmdline_args(): return
@@ -188,7 +199,7 @@ func _select_chapter(id: String) -> void:
 		var active = key == id
 		var locked = _chapter_locked(key)
 		var won = key in completed_chapters
-		Style.quiet_button(item.button,active)
+		_paper_button(item.button)
 		item.label.add_theme_color_override("font_color", PAGE_MUTED if locked else (PAGE_RUST if active else PAGE_INK))
 		item.summary.add_theme_color_override("font_color",PAGE_MUTED)
 		item.label.text = tr(str(item.option.name))
@@ -220,6 +231,7 @@ func _cycle_save(direction: int) -> void:
 	_select_save(posmod(slot_index+direction,slots.size()))
 
 func _select_save(index: int) -> void:
+	_discard_standby()
 	slot_index = index
 	register.get_node("%Previous").visible = slots.size() > 1
 	register.get_node("%Next").visible = slots.size() > 1
@@ -231,10 +243,14 @@ func _select_save(index: int) -> void:
 	selected_save = str(slots[index].path) if index >= 0 and index < slots.size() and slots[index].valid else ""
 	if not selected_save.is_empty(): last_slot[selected_chapter] = selected_save
 	var saved := Store.read_checkpoint(selected_save) if not selected_save.is_empty() else {}
+	preview_sim = null
+	preview_saved = {}
 	var catalog := Catalog.load_all(selected_chapter)
 	if catalog.chapter.has("initial_layout"):
 		var preview = preload("res://scripts/core/simulation.gd").new(catalog)
-		if not saved.is_empty(): preview.restore_state(saved)
+		if saved.is_empty() or preview.restore_state(saved).ok:
+			preview_sim = preview
+			preview_saved = saved
 		$Menu/CanyonHub.show_layout(preview.layout)
 		$Menu/CanyonHub.preview_workers(preview)
 	if not locked:
@@ -247,9 +263,40 @@ func _select_save(index: int) -> void:
 	if not saved.is_empty():
 		start_button.text = tr("查看结算" if saved.get("last_report",{}).get("result","") in ["WIN","LOSE"] else "继续经营")
 	register.get_node("%NewRun").visible = not locked and not slots.is_empty()
+	page.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_prepare_resume.call_deferred(standby_generation)
+
+func _discard_standby() -> void:
+	standby_generation += 1
+	if is_instance_valid(standby_game): standby_game.queue_free()
+	standby_game = null
+
+func _prepare_resume(generation: int) -> void:
+	if not OS.has_feature("web") or selected_save.is_empty() or preview_sim == null: return
+	if int(preview_saved.get("save_version",0)) != int(preview_sim.chapter.save_version): return
+	await get_tree().create_timer(.45).timeout
+	if generation != standby_generation or starting or standby_game != null: return
+	if chapter_panel and not register_enabled: return
+	var stage = $Menu/CanyonHub.model
+	if stage == null: return
+	# Prepare the real gameplay UI behind the opaque map. This draws its first
+	# frame before the player's continue action, along with the prepared save.
+	standby_game = GAME.instantiate()
+	standby_game.preparing_entry = true
+	standby_game.process_mode = Node.PROCESS_MODE_DISABLED
+	standby_game.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+	standby_game.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+	standby_game.soundtrack = $Soundtrack
+	standby_game.chapter_id = selected_chapter
+	standby_game.save_path = selected_save
+	standby_game.prepared_sim = preview_sim
+	standby_game.prepared_checkpoint = preview_saved.duplicate(true)
+	standby_game.entry_stage = stage
+	add_child(standby_game)
 
 func _show_canyon() -> void:
 	$Menu/ArrivalControls.hide()
+	page.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_release_page()
 	register_enabled = false
 	register_pointer = false
@@ -263,6 +310,7 @@ func _select_place(id: String) -> void:
 	if starting or chapter_panel: return
 	if id == "tavern":
 		chapter_panel = true
+		page.render_target_update_mode = SubViewport.UPDATE_ONCE
 		$Menu/CanyonHub.approach()
 		return
 	if id == "heroes":
@@ -280,8 +328,7 @@ func _select_place(id: String) -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var frame := MODAL_FRAME.instantiate()
 	frame.theme = theme
-	place_layer.add_child(frame)
-	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	preload("res://scripts/ui/input_surface.gd").mount(place_layer,frame)
 	frame.build(id,tr($Menu/CanyonHub.Plan.LABELS[id]),480,_close_place)
 	frame.body.add_child(Style.text(tr(details[id]),17,Style.INK,true))
 	var back := Style.button(tr("返回峡谷"),true)
@@ -314,6 +361,7 @@ func _close_place() -> void:
 	if is_instance_valid(place_opener): place_opener.grab_focus()
 
 func _set_section(section: String) -> void:
+	page.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var changed := section != register_section
 	register_section = section
 	for key in ["ServicePage","ChapterPage","Options"]:
@@ -322,7 +370,7 @@ func _set_section(section: String) -> void:
 		var tab := register.get_node("%"+key) as Button
 		var target: String = REGISTER_TABS[key]
 		var selected := target==section
-		Style.quiet_button(tab)
+		_paper_button(tab)
 		tab.get_node("Current").visible = selected
 		tab.add_theme_color_override("font_color",PAGE_RUST if selected else PAGE_MUTED)
 		tab.add_theme_color_override("font_hover_color",PAGE_RUST)
@@ -339,6 +387,7 @@ func _toggle_door() -> void:
 	door_is_open = not door_is_open
 	$Menu/CanyonHub.preview_open(door_is_open)
 	register.get_node("%DoorToggle").text = tr("合上店门") if door_is_open else tr("推开店门")
+	page.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 func _at_door() -> void:
 	if not chapter_panel or starting: return
@@ -347,6 +396,7 @@ func _at_door() -> void:
 	register.get_node("%DoorToggle").text = tr("合上店门")
 	register_enabled = true
 	_focus_start()
+	if standby_game == null: _prepare_resume.call_deferred(standby_generation)
 
 func _start_chapter() -> void:
 	if game != null or crew_layer != null or not chapter_buttons.has(selected_chapter) or _chapter_locked(selected_chapter): return
@@ -440,6 +490,7 @@ func _input(event: InputEvent) -> void:
 	elif not (event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion): return
 	if event.is_action_pressed("ui_cancel") or (event is InputEventJoypadButton and event.button_index==JOY_BUTTON_B): return
 	page.push_input(translated_event,true)
+	page.render_target_update_mode = SubViewport.UPDATE_ONCE
 	get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -456,6 +507,7 @@ func _enter_chapter(lineup: Array,helpers: Dictionary = {}) -> void:
 	_release_page()
 	if starting or _chapter_locked(selected_chapter): return
 	if lineup.is_empty() and selected_save.is_empty(): return
+	if not lineup.is_empty(): _discard_standby()
 	starting = true
 	pending_crew = lineup.duplicate(true)
 	pending_helpers = helpers.duplicate(true)
@@ -490,6 +542,8 @@ func _admit_lineup(lineup: Array) -> void:
 		var preview = preload("res://scripts/core/simulation.gd").new(Catalog.load_all(selected_chapter))
 		preview.set_crew(lineup)
 		preview.helper_staff = pending_helpers.duplicate(true)
+		preview_sim = preview
+		preview_saved = {}
 		$Menu/CanyonHub.show_layout(preview.layout)
 		$Menu/CanyonHub.preview_workers(preview)
 		if $Menu/CanyonHub.model != null: $Menu/CanyonHub.model.set_day(1)
@@ -511,11 +565,25 @@ func _march_rate() -> void:
 
 func _launch_game() -> void:
 	if not starting or game != null: return
+	if is_instance_valid(standby_game) and pending_crew.is_empty() and standby_game.save_path == selected_save and Store.read_checkpoint(selected_save) == preview_saved:
+		game = standby_game
+		standby_game = null
+		var hub = $Menu/CanyonHub
+		game.return_to_title.connect(func(): _show_menu.call_deferred())
+		menu.hide()
+		page.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		game.activate_prepared(hub.take_stage(), hub.take_workers(), hub.take_atmosphere(), not hub.arrived_overhead)
+		return
+	_discard_standby()
 	game = GAME.instantiate()
 	game.soundtrack = $Soundtrack
 	game.chapter_id = selected_chapter
 	game.starting_crew = pending_crew
 	game.starting_helpers = pending_helpers
+	game.prepared_sim = preview_sim
+	game.prepared_checkpoint = preview_saved
+	preview_sim = null
+	preview_saved = {}
 	game.save_path = selected_save if pending_crew.is_empty() else Store.new_slot(selected_chapter,testing)
 	last_slot[selected_chapter] = game.save_path
 	game.arrive_from_hub = not $Menu/CanyonHub.arrived_overhead
@@ -524,6 +592,7 @@ func _launch_game() -> void:
 	game.entry_atmosphere = $Menu/CanyonHub.take_atmosphere()
 	game.return_to_title.connect(func(): _show_menu.call_deferred())
 	menu.hide()
+	page.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(game)
 
 func _show_menu() -> void:
@@ -556,6 +625,7 @@ func _show_menu() -> void:
 		_select_place("tavern")
 
 func _focus_start() -> void:
+	page.render_target_update_mode = SubViewport.UPDATE_ONCE
 	if start_button.disabled and chapter_buttons.has(selected_chapter):
 		chapter_buttons[selected_chapter].button.grab_focus()
 	else:

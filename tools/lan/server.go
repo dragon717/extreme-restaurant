@@ -136,7 +136,7 @@ func validHeroID(id string) bool {
 }
 
 func serveGame(site, id string) http.Handler {
-	types := map[string]string{".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".wasm": "application/wasm", ".pck": "application/octet-stream", ".png": "image/png", ".ico": "image/x-icon", ".webp": "image/webp"}
+	types := map[string]string{".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".wasm": "application/wasm", ".pck": "application/octet-stream", ".png": "image/png", ".ico": "image/x-icon", ".webp": "image/webp", ".glb": "model/gltf-binary"}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			w.Header().Set("Allow", "GET, HEAD")
@@ -154,7 +154,7 @@ func serveGame(site, id string) http.Handler {
 		}
 		mime, supported := types[filepath.Ext(name)]
 		hero := strings.Split(name, "/")
-		heroAsset := len(hero) == 3 && hero[0] == "champion-art" && validHeroID(hero[1]) && (hero[2] == "atlas.webp" || hero[2] == "normal.webp" || hero[2] == "portrait.webp")
+		heroAsset := len(hero) == 3 && hero[0] == "champion-art" && validHeroID(hero[1]) && (hero[2] == "atlas.webp" || hero[2] == "normal.webp" || hero[2] == "portrait.webp" || hero[2] == "figure.webp" || hero[2] == "stage.glb" || hero[2] == "cast.webp" || hero[2] == "cast-normal.webp")
 		if !supported || (!heroAsset && (strings.ContainsAny(name, "/\\:") || !(strings.HasPrefix(name, "index.") || name == "favicon.ico"))) {
 			http.NotFound(w, r)
 			return

@@ -11,11 +11,13 @@ var profile: RefCounted
 var lineup: Array = []
 var cards := {}
 var editing_group := -1
+var drafts := {}
 @export var management_only := false
 var initial_lineup: Array = []
 var shift_only := false
 var helper_staff := {}
 var capacity := {"chef":2,"waiter":4}
+var bonds := preload("res://scripts/ui/crew_bonds.gd").new()
 var helper_controls
 
 
@@ -23,12 +25,26 @@ func _ready() -> void:
 	profile = Roster.new("--ui-test" in OS.get_cmdline_user_args())
 	%Confirm.pressed.connect(_confirm)
 	%Cancel.pressed.connect(cancelled.emit)
-	%Apply.pressed.connect(_apply_group)
 	%Clear.pressed.connect(_clear_selection)
 	%SaveGroup.pressed.connect(_save_group)
 	%NewGroup.pressed.connect(_new_group)
-	%GroupList.item_selected.connect(func(_index): _update())
+	%GroupName.text_changed.connect(func(_value): _sync_group_rows())
+	%GroupName.text_submitted.connect(func(_value):
+		if management_only and not %SaveGroup.disabled: _save_group()
+	)
+	%DraftRow.pressed.connect(_select_draft)
+	%DraftRow.set_meta("unframed_readout",true)
+	Style.quiet_button(%DraftRow)
+	%DraftRow.add_theme_stylebox_override("focus",Style.wash(.18))
 	Style.accent_button(%Confirm)
+	if not has_node("%Lineup") and not %Counts.get_parent().has_node("PartyCountIcon"):
+		var people := Icon.make("crowd", Style.GREEN, 19)
+		people.name = "PartyCountIcon"
+		%Counts.get_parent().add_child(people)
+		%Counts.get_parent().move_child(people,%Counts.get_index())
+	if has_node("%Lineup"): get_node("%Lineup").add_child(bonds)
+	else: %Cooperation.get_parent().add_child(bonds)
+	%Cooperation.hide()
 	lineup = initial_lineup.duplicate(true)
 	if not management_only:
 		helper_controls = preload("res://scripts/ui/helper_assignment.gd").new()
@@ -44,7 +60,13 @@ func _ready() -> void:
 	for id in available: _add_candidate(str(id))
 	_refresh_groups()
 	_update()
-	if not cards.is_empty(): cards.values()[0].pick.grab_focus()
+	_focus_first_candidate()
+
+func _focus_first_candidate() -> void:
+	for card in cards.values():
+		if card.pick.is_visible_in_tree() and not card.pick.disabled:
+			card.pick.grab_focus()
+			break
 
 func _add_candidate(id: String) -> void:
 	var definition: Dictionary = Roster.PROFILES[id]
@@ -86,12 +108,13 @@ func _add_candidate(id: String) -> void:
 func _index(id: String) -> int:
 	return lineup.find_custom(func(entry): return entry.id == id)
 
-func _toggle(id: String) -> void:
+func _toggle(id: String, preferred_role := "") -> void:
 	var index := _index(id)
 	if index >= 0:
 		lineup.remove_at(index)
 	elif lineup.size() < Roster.LIMIT:
-		lineup.append({"id":id,"role":Roster.PROFILES[id].roles[0]})
+		var roles: Array = Roster.PROFILES[id].roles
+		lineup.append({"id":id,"role":preferred_role if preferred_role in roles else roles[0]})
 	_update()
 
 func _swap_role(id: String) -> void:
@@ -101,33 +124,77 @@ func _swap_role(id: String) -> void:
 	_update()
 
 func _refresh_groups() -> void:
-	%GroupList.clear()
-	%GroupList.add_item(tr("选择已保存分组"))
-	for group in profile.groups: %GroupList.add_item(group.name)
-	%GroupList.select(0)
+	for item in %GroupList.get_children():
+		%GroupList.remove_child(item)
+		item.queue_free()
+	for i in profile.groups.size():
+		var group: Dictionary = profile.groups[i]
+		var row := Style.button(str(group.name))
+		row.name = "SavedGroup%d" % i
+		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		row.tooltip_text = str(group.name)
+		row.custom_minimum_size.y = 44
+		row.pressed.connect(_apply_group.bind(i))
+		%GroupList.add_child(row)
+	%GroupScroll.visible = not profile.groups.is_empty()
+	%GroupScroll.custom_minimum_size.y = minf(218.,profile.groups.size()*48.)
+	_sync_group_rows()
 
-func _apply_group() -> void:
-	if %GroupList.selected <= 0: return
-	editing_group = %GroupList.selected - 1
-	var group: Dictionary = profile.groups[editing_group]
+func _remember_edit() -> void:
+	if not management_only: return
+	var current := {"name":%GroupName.text, "crew":lineup.duplicate(true)}
+	if editing_group >= 0 and current == profile.groups[editing_group]: drafts.erase(editing_group)
+	elif editing_group >= 0 or not lineup.is_empty() or not %GroupName.text.is_empty() or drafts.has(-1):
+		drafts[editing_group] = current
+
+func _sync_group_rows() -> void:
+	_remember_edit()
+	for i in %GroupList.get_child_count():
+		var row := %GroupList.get_child(i) as Button
+		row.text = str(profile.groups[i].name)
+		if drafts.has(i): row.text += "  ·  " + tr("未保存修改")
+		row.add_theme_stylebox_override("normal",Style.standard_a(1. if editing_group==i else .66,14,8))
+		row.icon = Icon.texture_for("check") if editing_group==i else null
+		row.add_theme_constant_override("icon_max_width",16)
+	%DraftRow.visible = management_only and drafts.has(-1)
+	if %DraftRow.visible:
+		var label := str(drafts[-1].name).strip_edges()
+		%DraftRow.text = (tr("新编队") if label.is_empty() else label) + "  ·  " + tr("未保存")
+
+func _apply_group(index: int) -> void:
+	if index < 0 or index >= profile.groups.size(): return
+	_remember_edit()
+	editing_group = index
+	var group: Dictionary = drafts.get(index,profile.groups[index])
 	lineup = group.crew.duplicate(true)
 	%GroupName.text = group.name
 	_status("")
 	_update()
 
-func _clear_selection() -> void:
-	lineup.clear()
-	_new_group()
-	if not cards.is_empty(): cards.values()[0].pick.grab_focus()
+func _select_draft() -> void:
+	_remember_edit()
+	if not drafts.has(-1): return
+	editing_group = -1
+	lineup = drafts[-1].crew.duplicate(true)
+	%GroupName.text = drafts[-1].name
+	_status("")
 	_update()
+	%GroupName.grab_focus()
 
-func _new_group() -> void:
+func _clear_selection() -> void:
+	_remember_edit()
+	lineup.clear()
 	editing_group = -1
 	%GroupName.clear()
-	%GroupList.select(0)
 	_status("")
-	%GroupName.grab_focus()
 	_update()
+	_focus_first_candidate()
+
+func _new_group() -> void:
+	_remember_edit()
+	if not drafts.has(-1): drafts[-1] = {"name":"", "crew":[]}
+	_select_draft()
 
 func _save_group() -> void:
 	var before: int = profile.groups.size()
@@ -135,9 +202,10 @@ func _save_group() -> void:
 	if not error.is_empty():
 		_status(error, true)
 		return
+	drafts.erase(editing_group)
 	if profile.groups.size() > before: editing_group = profile.groups.size() - 1
+	%GroupName.text = profile.groups[editing_group].name
 	_refresh_groups()
-	%GroupList.select(editing_group + 1)
 	_status(tr("分组已保存。"))
 	_update()
 
@@ -159,20 +227,11 @@ func _update() -> void:
 	%Skills.visible = not manual.is_empty()
 	%Skills.text = tr("白天手动应急 · %s") % " / ".join(manual)
 	%Skills.add_theme_color_override("font_color", Style.MUTED)
-	var cooperation: Array[String] = []
-	var kitchen := Roster.by_role(lineup, "chef")
-	var floor_staff := Roster.by_role(lineup, "waiter")
-	if "ferrier" in floor_staff and "riverclaw" in floor_staff:
-		cooperation.append(tr("前厅羁绊 · 希维尔与峡谷迅捷蟹同班，迅捷蟹的急送余速延长 1 秒。"))
-	if "kilnkeeper" in kitchen and "hearthling" in kitchen:
-		cooperation.append(tr("后厨羁绊 · 布兰德与安妮相邻备锅时，安妮的锅可提前点燃。"))
-	%Cooperation.text = "\n".join(cooperation)
-	%Cooperation.visible = not cooperation.is_empty()
-	%Cooperation.add_theme_color_override("font_color", Style.GREEN)
+	bonds.update_roster(lineup)
 	if helper_controls != null: helper_controls.roster(lineup,capacity,helper_staff)
 	%Confirm.disabled = not ready and not (shift_only and lineup.is_empty() and initial_lineup.is_empty())
 	%SaveGroup.disabled = not ready
-	%Apply.disabled = %GroupList.selected <= 0
+	_sync_group_rows()
 	_update_cards()
 
 func _update_cards() -> void:

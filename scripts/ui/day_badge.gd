@@ -24,6 +24,8 @@ func set_state(value: int, mode: String, ratio: float) -> void:
 		if icon_motion != null and icon_motion.is_valid(): icon_motion.kill()
 		icon_motion = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		icon_motion.tween_property(self, "daylight", 1.0 if mode == "DAY" else 0.0, .38)
+	if mode=="DAY" and mode==phase and (icon_motion==null or not icon_motion.is_running()):
+		daylight=1.-smoothstep(.64,.94,ratio)
 	day = value
 	phase = mode
 	progress = ratio
@@ -44,6 +46,25 @@ func _draw() -> void:
 	if rainy:
 		draw_texture_rect_region(Icon.SHEET, icon_bounds, Icon.region("rain"), Color("ddd6ff") if storm else Color.WHITE)
 	else:
-		draw_texture_rect_region(Icon.SHEET, icon_bounds, Icon.region("moon"), Color(Color.WHITE, 1.0 - daylight))
+		_draw_moon(icon_bounds,1.-daylight)
 		draw_texture_rect_region(Icon.SHEET, icon_bounds, Icon.region("sun"), Color(Color.WHITE, daylight))
 	draw_string(font, Vector2(0, center.y + 18), tr("第 %d 天") % day, HORIZONTAL_ALIGNMENT_CENTER, size.x, 16, Style.INK)
+
+func _draw_moon(area: Rect2, opacity: float) -> void:
+	if opacity<.01:return
+	var center:=area.get_center()
+	var radius:=area.size.y*.34
+	var phase_angle:=TAU*fposmod(day-1.,29.53)/29.53
+	var sign_x:=1. if phase_angle<=PI else -1.
+	draw_circle(center,radius,Color("495974",opacity),true,-1,true)
+	if absf(1.-cos(phase_angle))>.001:
+		var lit:=PackedVector2Array()
+		for i in 19:
+			var v:=-1.+i/9.
+			lit.append(center+Vector2(sign_x*sqrt(maxf(0.,1.-v*v)),v)*radius)
+		for i in range(18,-1,-1):
+			var v:=-1.+i/9.
+			lit.append(center+Vector2(sign_x*cos(phase_angle)*sqrt(maxf(0.,1.-v*v)),v)*radius)
+		draw_colored_polygon(lit,Color("e8e6cc",opacity))
+	for offset in [Vector2(-1.3,-.6),Vector2(1.24,.55)]:
+		draw_circle(center+offset*radius,1.1,Color("bfd5f2",opacity),true,-1,true)

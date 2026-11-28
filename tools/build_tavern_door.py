@@ -347,6 +347,8 @@ def build_porch():
         k.stud("Lintel join pin",side*1.19,-1.723,2.758,.034,BRASS)
     k.silhouette("Enamel lozenge mount",[(0,2.86),(.13,2.70),(0,2.52),(-.13,2.70)],-.015-1.713,-1.683,BRASS,.012)
     k.silhouette("Glazed harbour seal",[(0,2.814),(.089,2.70),(0,2.561),(-.089,2.70)],-1.741,-1.715,TEAL,.012)
+    roof_pivot=k.pivot("PorchCanopy",(0,0,0))
+    roof_begin=len(k.parts)
     roof=shingle_material()
     for side in (-1,1):
         path=[(0,3.48),(.21,3.36),(.49,3.17),(.80,2.965),(1.12,2.79),(1.39,2.69),(1.61,2.67)]
@@ -367,6 +369,7 @@ def build_porch():
         for idx,(x,z) in enumerate(upper[1:-1:2]):
             k.stud("Copper eave nail %d"%idx,x,-1.968,z-.08,.014,BRASS)
     k.line("Capped roof ridge",(0,-2.015,3.505),(0,.66,4.235),.145,.145,WOOD,.023)
+    for piece in k.parts[roof_begin:]:piece.parent=roof_pivot
     return k.finish()
 
 

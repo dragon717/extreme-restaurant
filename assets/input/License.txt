@@ -1,0 +1,48 @@
+
+
+	Input Prompts (1.1)
+
+	Created/distributed by Kenney (www.kenney.nl)
+	Creation date: 04-03-2024
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	You can use this content for personal, educational, and commercial purposes.
+
+	Support by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)
+
+			------------------------------
+
+	• Website : www.kenney.nl
+	• Donate  : www.kenney.nl/donate
+
+	• Patreon : patreon.com/kenney
+
+	Follow on social media for updates:
+
+	• Twitter:	twitter.com/KenneyNL
+	• Instagram: 	instagram.com/kenney_nl
+	• Mastodon:	mastodon.gamedev.place/@kenney
+Device outlines in the input settings
+
+The device contours and interactive overlays are original line drawings.
+The following manufacturer references were used to verify the layout and button positions.
+
+Sony Interactive Entertainment — PS5 DualSense, Techno Red (Hyperpop Collection).
+https://www.playstation.com/en-us/accessories/dualsense-wireless-controller/
+
+Microsoft — XBOX Nano Controller and XBOX Wireless Controller X25 Special Edition.
+https://www.xbox.com/en-us/accessories/controllers/xbox-nano-controller
+https://www.xbox.com/en-us/accessories/controllers/xbox-25th-anniversary/
+
+Nintendo — Nintendo Switch 2 Pro Controller.
+https://www.nintendo.com/us/store/products/nintendo-switch-2-pro-controller-123674/
+
+ASUS Republic of Gamers — ROG Falchion Ace 75 HE.
+https://rog.asus.com/us/keyboards/keyboards/aura-rgb/rog-falchion-ace-75-he/gallery/
+
+Logitech G — PRO X2 SUPERSTRIKE.
+https://www.logitechg.com/en-us/products/gaming-mice/pro-x2-superstrike.html

@@ -86,14 +86,38 @@ static func quiet_button(b: Button, selected := false) -> void:
 	b.add_theme_color_override("font_focus_color",Color("fff0cb"))
 	b.add_theme_color_override("font_hover_color",Color("fff0cb"))
 
+# Nine-sliced painted enamel. The brass bevel keeps its screen thickness
+# on a square slot, a long notice and a shared toolbar alike.
+static func standard_a(strength := 1.0, horizontal := 14, vertical := 7) -> StyleBoxTexture:
+	var plate := StyleBoxTexture.new()
+	plate.texture = preload("res://assets/interface/standard-a.png")
+	plate.modulate_color = Color(strength,strength,strength,1.)
+	for side in [SIDE_LEFT,SIDE_RIGHT,SIDE_TOP,SIDE_BOTTOM]:
+		plate.set_texture_margin(side,9.)
+		plate.set_content_margin(side,horizontal if side in [SIDE_LEFT,SIDE_RIGHT] else vertical)
+	return plate
+
+static func standard_a_tab(button: Button) -> void:
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	button.add_theme_stylebox_override("normal", standard_a(.43,10,5))
+	button.add_theme_stylebox_override("hover", standard_a(.70,10,5))
+	button.add_theme_stylebox_override("pressed", standard_a(1.,10,5))
+	button.add_theme_stylebox_override("hover_pressed", standard_a(1.,10,5))
+	button.add_theme_color_override("font_pressed_color", Color("ffe3a1"))
+
+static func grouped_icon(button: Button) -> void:
+	for state in ["normal","disabled"]: button.add_theme_stylebox_override(state,inset(0,0))
+	for state in ["hover","pressed"]: button.add_theme_stylebox_override(state,wash(.27,0,0))
+	button.custom_minimum_size = Vector2(48,48)
+
 static func list_theme() -> Theme:
 	var t := theme()
 	t.set_stylebox("panel","PanelContainer",inset())
 	for kind in ["Button","OptionButton"]:
-		t.set_stylebox("normal",kind,inset())
-		t.set_stylebox("hover",kind,wash(.21))
-		t.set_stylebox("pressed",kind,wash(.29))
-		t.set_stylebox("disabled",kind,inset())
+		t.set_stylebox("normal",kind,standard_a(.64,13,7))
+		t.set_stylebox("hover",kind,standard_a(.96,13,7))
+		t.set_stylebox("pressed",kind,standard_a(.80,13,7))
+		t.set_stylebox("disabled",kind,standard_a(.38,13,7))
 	t.set_stylebox("panel","PopupMenu",art_plate())
 	t.set_stylebox("hover","PopupMenu",wash(.22))
 	return t
@@ -102,14 +126,18 @@ static func theme() -> Theme:
 	var t = Theme.new()
 	t.default_font = font()
 	t.default_font_size = 15
+	for kind in ["TabContainer","TabBar"]:
+		t.set_stylebox("tab_selected",kind,standard_a(1.,17,8))
+		t.set_stylebox("tab_unselected",kind,standard_a(.43,17,8))
+		t.set_stylebox("tab_hovered",kind,standard_a(.70,17,8))
 	t.set_color("font_color", "Label", INK)
 	t.set_color("font_color", "Button", INK)
 	t.set_color("font_hover_color", "Button", INK)
 	t.set_color("font_disabled_color", "Button", Color("a5b6b3"))
-	t.set_stylebox("normal", "Button", frame(Color("25383c"), Color("596d6a"), 10))
-	t.set_stylebox("hover", "Button", frame(Color("31484a"), Color("b89a65"), 10))
-	t.set_stylebox("pressed", "Button", frame(Color("16282d"), Color("bd975e"), 10))
-	t.set_stylebox("disabled", "Button", frame(Color("263136"), Color("465655"), 10))
+	t.set_stylebox("normal", "Button", standard_a(.62,13,7))
+	t.set_stylebox("hover", "Button", standard_a(.97,13,7))
+	t.set_stylebox("pressed", "Button", standard_a(.80,13,7))
+	t.set_stylebox("disabled", "Button", standard_a(.38,13,7))
 	var focus := frame(Color.TRANSPARENT, Color("ffd597"), 0, 7)
 	for edge in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		focus.set_expand_margin(edge, 2)
@@ -147,11 +175,61 @@ static func button(value: String, accent: bool = false) -> Button:
 	return b
 
 static func accent_button(button: Button) -> void:
-	button.add_theme_stylebox_override("normal", box(Color("d6a65c"), Color("f1cd8b"), 7, 10))
-	button.add_theme_stylebox_override("hover", box(Color("edbf78"), Color("f1cd8b"), 7, 10))
-	button.add_theme_stylebox_override("pressed", box(Color("ba8d45"), Color("f1cd8b"), 7, 10))
-	for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-		button.add_theme_color_override(color, Color("213325"))
+	button.set_meta("primary_action", true)
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for state in ["normal","hover","pressed","disabled"]:
+		var strength: float = {"normal":1.,"hover":1.16,"pressed":.83,"disabled":.43}[state]
+		button.add_theme_stylebox_override(state,standard_a(strength,22,10))
+	button.add_theme_color_override("font_color", Color("ffebbf"))
+
+static func open_shop_button(button: Button) -> void:
+	button.set_meta("open_shop_action",true)
+	button.set_meta("primary_action",true)
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var strengths := {"normal":1., "hover":1.22, "pressed":.77, "disabled":.40}
+	for state in strengths:
+		var value: float = strengths[state]
+		var plate := StyleBoxTexture.new()
+		plate.texture = preload("res://assets/interface/action-teal.webp")
+		plate.modulate_color = Color(value,value,value)
+		for edge in [SIDE_LEFT,SIDE_RIGHT,SIDE_TOP,SIDE_BOTTOM]:
+			var horizontal: bool = edge == SIDE_LEFT or edge == SIDE_RIGHT
+			plate.set_texture_margin(edge, 23. if horizontal else 7.)
+			plate.set_content_margin(edge, 27. if horizontal else 12.)
+		button.add_theme_stylebox_override(state,plate)
+	for state in ["font_color","font_focus_color","font_hover_color","font_pressed_color"]:
+		button.add_theme_color_override(state, Color("e7ffff"))
+
+static func close_button(button: Button) -> void:
+	button.text = ""
+	button.accessibility_name = TranslationServer.translate("关闭")
+	button.tooltip_text = TranslationServer.translate("关闭 [Esc]")
+	button.icon = Icon.texture_for("close")
+	button.expand_icon = true
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.custom_minimum_size = Vector2(44,44)
+	button.add_theme_constant_override("icon_max_width",18)
+	button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	standard_a_tab(button)
+
+static func press_feedback(button: BaseButton) -> void:
+	if button.disabled or button.has_meta("printed_action") or button.has_meta("unframed_readout") or not button.is_visible_in_tree(): return
+	var old := button.get_node_or_null("PressGlint")
+	if old: button.remove_child(old); old.queue_free()
+	var gleam := TextureRect.new()
+	gleam.name = "PressGlint"
+	gleam.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gleam.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	gleam.texture = preload("res://assets/interface/action-teal.webp") if button.has_meta("open_shop_action") else preload("res://assets/interface/standard-a.png")
+	var paint := ShaderMaterial.new()
+	paint.shader = preload("res://scripts/ui/action_press.gdshader")
+	paint.set_shader_parameter("gleam_tint",Color("91eced") if button.has_meta("open_shop_action") else GOLD)
+	gleam.material = paint
+	button.add_child(gleam)
+	gleam.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var motion := gleam.create_tween()
+	motion.tween_method(func(t: float): paint.set_shader_parameter("progress",t),0.,1.,.24).set_trans(Tween.TRANS_SINE)
+	motion.tween_callback(gleam.queue_free)
 
 static func facility_name(value: String) -> String:
 	var translated := str(TranslationServer.translate(value))

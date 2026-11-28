@@ -3,7 +3,6 @@ extends RefCounted
 const ROAD_LEFT := -7.85
 const ROAD_RIGHT := -2.85
 const ROAD_CENTER := -5.35
-const CARS_PER_LANE := 3
 const WEST_EDGE := -16.0
 const NORTH_EDGE := -8.0
 const ORCHARD := Color("9bab79")
@@ -11,7 +10,6 @@ const GRASS := Color("b5bd8c")
 const PAVERS := Color("bcb29e")
 const ASPHALT := Color("526671")
 const MARKING := Color("eee0c2")
-const CAR_COLORS := [Color("a85d4d"), Color("c5a85d"), Color("869e98"), Color("c3c1b1"), Color("65818b"), Color("a68a79")]
 const COATS := [Color("a85346"), Color("567d73"), Color("caa05a"), Color("587799"), Color("8a6680"), Color("667d51")]
 
 var dimensions := Vector2i.ZERO
@@ -201,9 +199,6 @@ func _draw_furniture(board: Control) -> void:
 	for p in [Vector2(-8.40,entrance_y-1.5),Vector2(-9.32,entrance_y+1.44), Vector2(-.68,9.13),
 		Vector2(-.65,10.10),Vector2(22.41,-.14),Vector2(w+4.33,7.16),Vector2(16.88,h+6.27)]:
 		_planter(board,p,Color("bd9585"))
-	_draw_bicycle(board,Vector2(-.46,5.2),Color("76584c"))
-	_draw_bicycle(board,Vector2(-.51,5.96),Color("526e67"))
-	_draw_bicycle(board,Vector2(w+3.42,11.76),Color("694c51"))
 	for i in range(6):
 		var p = Vector2(-15.22 + i * 1.22, entrance_y+1.49)
 		board.draw_rect(Rect2(p,Vector2(.10,.38)),Color("64675c"))
@@ -231,37 +226,6 @@ func _planter(board: Control, p: Vector2, tint: Color) -> void:
 	board.draw_rect(Rect2(p.x - 0.2, p.y - 0.07, 0.4, 0.26), Color("735e4d"))
 	board.draw_circle(p - Vector2(0.02, 0.12), 0.23, Color("557554"))
 	board.draw_circle(p - Vector2(0.08, 0.21), 0.12, tint.lightened(0.35))
-
-func _draw_bicycle(board: Control, p: Vector2, color: Color) -> void:
-	var front = p - Vector2(0.04, 0.27)
-	var back = p + Vector2(0.05, 0.25)
-	board.draw_circle(front, 0.16, Color("424c47"), false, 0.043)
-	board.draw_circle(back, 0.16, Color("424c47"), false, 0.043)
-	board.draw_polyline(PackedVector2Array([front, p - Vector2(0.14, 0.05), back, p + Vector2(0.13, -0.04), front]), color, 0.06)
-	board.draw_line(p + Vector2(0.13, -0.04), p + Vector2(0.19, -0.14), Color("494e47"), 0.052)
-
-func _draw_car(board: Control, p: Vector2, index: int, evening: float) -> void:
-	var direction = 1.0 if index % 2 == 0 else -1.0
-	var paint_color = CAR_COLORS[(index * 5) % CAR_COLORS.size()]
-	var length = 2.02 if index % 4 == 2 else 1.64
-	var half = length * 0.5
-	var front = p.y + direction * half
-	var back = p.y - direction * half
-	for side in [-1.0, 1.0]:
-		if evening > 0.0:
-			var headlight = Vector2(p.x + side * 0.32, front)
-			board.draw_colored_polygon(PackedVector2Array([headlight, headlight + Vector2(-0.3, direction * 1.2), headlight + Vector2(0.3, direction * 1.2)]), Color("f6d394", evening * 0.20))
-		board.draw_rect(Rect2(p.x + side * 0.49 - 0.055, p.y - half + 0.22, 0.11, 0.29), Color("292f30"))
-		board.draw_rect(Rect2(p.x + side * 0.49 - 0.055, p.y + half - 0.50, 0.11, 0.29), Color("292f30"))
-	board.draw_rect(Rect2(p + Vector2(-0.49, -half + 0.09), Vector2(1.10, length)), Color("2b3434", 0.52))
-	board.draw_rect(Rect2(p.x - 0.46, p.y - half + 0.08, 0.92, length - 0.16), paint_color.darkened(0.24))
-	board.draw_rect(Rect2(p.x - 0.36, p.y - half, 0.72, length), paint_color)
-	board.draw_rect(Rect2(p.x - 0.36, p.y - 0.40, 0.72, 0.80), Color("344d58"))
-	board.draw_rect(Rect2(p.x - 0.28, p.y - 0.25, 0.56, 0.50), paint_color.lightened(0.13))
-	board.draw_line(Vector2(p.x - 0.34, p.y + direction * 0.35), Vector2(p.x + 0.34, p.y + direction * 0.35), Color("9db3af"), 0.055)
-	for side in [-1.0, 1.0]:
-		board.draw_rect(Rect2(p.x + side * 0.29 - 0.085, front - direction * 0.11 - 0.041, 0.17, 0.082), Color("f0da9f"))
-		board.draw_rect(Rect2(p.x + side * 0.32 - 0.065, back + direction * 0.11 - 0.039, 0.13, 0.078), Color("b04a44"))
 
 func _draw_pedestrian(board: Control, p: Vector2, index: int) -> void:
 	var coat = COATS[index % COATS.size()]

@@ -2,6 +2,7 @@ extends RefCounted
 ## Fixed-camera projection shared by the imported architectural set, signs, guest paths and camera.
 const DEPTH := 1.2018504
 static var porch: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/architecture/entrance_walk.json"))
+static var valley: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/architecture/valley_walk.json"))
 static var paving: Array[PackedVector2Array] = []
 const PIXELS := 6.8
 const MAP_ORIGIN := Vector2(511,479)
@@ -12,7 +13,13 @@ const LANDMARKS := {
 	"heroes":Vector2(310,461), "wood_bridge":Vector2(916,634), "stone_bridge":Vector2(807,183)
 }
 const GUEST_PATH := [Vector2(1280,580),Vector2(1170,575),Vector2(1132,603),Vector2(1090,651),Vector2(996,629),Vector2(937,628),Vector2(885,634),Vector2(826,649),Vector2(773,674),Vector2(725,694),Vector2(678,716),Vector2(623,679),Vector2(552,658),Vector2(512,646)]
-const CARGO_PATH := [Vector2(225,286),Vector2(336,257),Vector2(455,238),Vector2(559,218),Vector2(658,214)]
+# All three routes end on the same landing under the restaurant. The north
+# road follows the painted ridge and stairs, clear of the freight building.
+const NORTH_ROAD := [Vector2(343,247),Vector2(266,270),Vector2(197,296),Vector2(151,327),
+	Vector2(143,353),Vector2(149,384),Vector2(175,420),Vector2(180,445),Vector2(163,482),
+	Vector2(169,518),Vector2(200,553),Vector2(268,589),Vector2(348,612),Vector2(426,636),Vector2(512,646)]
+const STONE_APPROACH := [Vector2(1370,291),Vector2(1240,311),Vector2(1181,307),Vector2(1130,279),
+	Vector2(1114,245),Vector2(1055,212),Vector2(959,186)]
 const LABELS := {"heroes":"英雄酒馆","tavern":"峡谷餐厅","freight":"货运驿站","supply":"采购处","workshop":"装饰工坊","gallery":"奖杯展廊","dock":"下游河埠"}
 
 static func from_art(point: Vector2) -> Vector2:
@@ -72,6 +79,31 @@ static func porch_height(cell: Vector2,gate_y := 12.) -> float:
 			height=maxf(height,float(step[2]))
 	return height
 
+static func terrain_height(cell: Vector2) -> float:
+	var art := (MAP_ORIGIN + (cell + Vector2(.5,.5))*PIXELS) / ART_SIZE
+	var rows: Array = valley.height_mm
+	var extent := Vector2i(rows[0].size()-1,rows.size()-1)
+	var sample := (art * Vector2(extent)).clamp(Vector2.ZERO, Vector2(extent))
+	var tile := Vector2i(sample.floor()).min(extent-Vector2i.ONE)
+	var u := sample.x-tile.x
+	var v := sample.y-tile.y
+	var a := float(rows[tile.y][tile.x])
+	var b := float(rows[tile.y][tile.x+1])
+	var c := float(rows[tile.y+1][tile.x])
+	var d := float(rows[tile.y+1][tile.x+1])
+	if valley.diagonal[tile.y][tile.x] == "1":
+		return (a + (b-a)*u + (d-b)*v if u >= v else a + (d-c)*u + (c-a)*v) * .001
+	return (a+(b-a)*u+(c-a)*v if u+v <= 1. else d+(c-d)*(1.-u)+(b-d)*(1.-v)) * .001
+
+static func stone_road() -> Array:
+	var path := STONE_APPROACH.duplicate()
+	var deck: Dictionary = bridges.stone_bridge
+	for i in range(deck.sections.size()-1,-1,-1):
+		var row: Array = deck.sections[i]
+		path.append(Vector2(deck.origin[0]+row[0],deck.origin[1]+(row[1]+row[2])*.5))
+	path.append_array([Vector2(662,207),Vector2(563,221),Vector2(458,235)])
+	return path + NORTH_ROAD
+
 static func foot_point(cell: Vector2,gate_y := 12., indoors := false) -> Vector3:
 	var z := (cell.y+.5)*DEPTH
 	var stair := porch_height(cell,gate_y) if cell.x>-3.5 and cell.x<2.8 and absf(cell.y-gate_y)<4. else -INF
@@ -81,20 +113,35 @@ static func foot_point(cell: Vector2,gate_y := 12., indoors := false) -> Vector3
 	var bridge := walk_height(cell)
 	if bridge>0.: return Vector3(cell.x+.5,bridge+.012,(cell.y+.5+bridge*.5547)*DEPTH)
 	var x:=cell.x+.5
-	if x>=-4.4 and x<=0. and z>=12. and z<=21.:
+	var paving_z := z - (gate_y-12.)*DEPTH
+	if x>=-4.5 and x<=2.4 and paving_z>=15. and paving_z<=32.:
 		if paving.is_empty():
-			for outline in porch.path_stones:
+			for outline in porch.path_stones + porch.exit_stones:
 				var polygon:=PackedVector2Array()
 				for vertex in outline:polygon.append(Vector2(vertex[0],vertex[1]))
-				paving.append(polygon)
+				var support := Geometry2D.offset_polygon(polygon,.035)
+				paving.append(support[0] if not support.is_empty() else polygon)
 		for polygon in paving:
-			if Geometry2D.is_point_in_polygon(Vector2(x,z),polygon):
+			if Geometry2D.is_point_in_polygon(Vector2(x,paving_z),polygon):
 				return Vector3(x,float(porch.stone_height)+.008,z)
-	return Vector3(x,-.472,z)
+	var elevation := terrain_height(cell)
+	return Vector3(x,elevation+.012,z+elevation*.5547*DEPTH)
 
-static func entry_lane(gate_y := 12.) -> Array:
+static func entry_lane(gate_y := 12., exiting := false) -> Array:
 	var shift := (gate_y-12.)*DEPTH
-	return [from_world(.05,28.6+shift),from_world(-.36,25.65+shift),from_world(-2.75,22.7+shift),
-		from_world(-3.38,21.36+shift),from_world(-3.16,20.08+shift),porch_cell(0,3.20,gate_y),
-		porch_cell(0,2.70,gate_y),porch_cell(0,1.66,gate_y),porch_cell(0,.58,gate_y),
-		from_world(.855,(gate_y+1.)*DEPTH),Vector2(1.,gate_y)]
+	var lane: Array = []
+	for stone in (porch.exit_stones if exiting else porch.path_stones):
+		var center := Vector2.ZERO
+		for corner in stone: center += Vector2(corner[0],corner[1])
+		center /= stone.size()
+		lane.append(from_world(center.x,center.y+shift))
+	var side := .52 if exiting else -.36
+	lane.append_array([porch_cell(side,2.70,gate_y),porch_cell(side,1.66,gate_y),porch_cell(side*.7,.58,gate_y),
+		from_world(.855,(gate_y+1.)*DEPTH),Vector2(1.,gate_y)])
+	return lane
+
+static func bounded_origin(wanted: Vector2, viewport: Vector2, unit: float) -> Vector2:
+	var land := bounds()
+	var lower := viewport - land.end*unit
+	var upper := -land.position*unit
+	return wanted.clamp(lower.min(upper),upper.max(lower))

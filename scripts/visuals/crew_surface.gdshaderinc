@@ -2,6 +2,7 @@
 // painted folds. Mirroring the art reverses the tangent-X component as well.
 uniform sampler2D paint : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D relief : hint_normal, filter_linear_mipmap, repeat_disable;
+uniform vec2 atlas_grid = vec2(4.,4.);
 uniform float armour = 0.0;
 vec3 portrait_normal(vec2 at,bool mirrored) {
 	vec2 xy = texture(relief,at).rg*2.-1.;
@@ -24,7 +25,7 @@ vec4 outlined_paint(vec2 at) {
 	float stride = max(length(dx*pixels),length(dy*pixels));
 	float width = mix(2.1,1.35,smoothstep(1.,5.,stride));
 	if(fill.a>.96) return fill;
-	vec2 grid = vec2(4., max(1., round(pixels.y*4./pixels.x)));
+	vec2 grid = atlas_grid;
 	vec2 a = floor(at*grid)/grid + .5/pixels;
 	vec2 b = a + 1./grid - 1./pixels;
 	float edge=0.;

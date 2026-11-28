@@ -126,10 +126,11 @@
   },
   "weather": {
     "default": "clear",
-    "calendar": [],
+    "calendar": [{"day": 15, "weather": "sandstorm"}],
     "presets": {
       "clear": {"name": "晴朗", "rain": 0, "wind": 0, "cloud": 0},
       "rain": {"name": "下雨", "rain": 0.64, "wind": 0.28, "cloud": 0.48},
+      "sandstorm": {"name": "黄沙", "rain": 0, "wind": 0.82, "cloud": 0.36, "dust": 0.86},
       "thunderstorm": {
         "name": "雷雨",
         "rain": 0.96,

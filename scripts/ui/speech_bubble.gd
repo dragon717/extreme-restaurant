@@ -3,16 +3,20 @@ extends PanelContainer
 ## the same control can be placed inline in a menu without a world or simulation.
 
 const Style = preload("res://scripts/ui/style.gd")
-const Actor = preload("res://scripts/visuals/actor_view.gd")
+const SERVER_FRAMES := preload("res://assets/crew/blue-melee.tres")
 const PAPER = Color("fff2d6")
 const LETTERS = Color("302b24")
 var content := VBoxContainer.new()
-var actions := HBoxContainer.new()
+var actions := HFlowContainer.new()
 var tail := Polygon2D.new()
 var anchor: Callable
 var remaining := -1.0
 var keep_on_screen := false
 var compact := false
+var message_line: Label
+var previous_layout := Rect2(Vector2.INF,Vector2.ZERO)
+var last_tail := Vector3.INF
+var place_above := true
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -39,15 +43,13 @@ func set_line(speaker: String, message: String, portrait := "") -> void:
 		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		var actor = Actor.new()
-		actor.set_visual(portrait)
-		actor.present("idle")
-		if actor.sprite.sprite_frames.get_frame_count(actor.sprite.animation) > 0:
-			face.texture = actor.sprite.sprite_frames.get_frame_texture(actor.sprite.animation, 0)
-		actor.free()
+		# Inline notes use the counter guide's portrait, without spawning a
+		# world actor, allocating its nameplate or requesting an animation atlas.
+		face.texture = SERVER_FRAMES.get_frame_texture(&"idle", 0)
 		header.add_child(face)
 	header.add_child(Style.text(speaker, 15, Color("72502f")))
 	var line = Style.text(message, 16, LETTERS, true)
+	message_line = line
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_child(line)
 	content.move_child(actions, -1)
@@ -78,11 +80,22 @@ func follow(get_anchor: Callable, seconds: float, dock_if_offscreen := false) ->
 	anchor = get_anchor
 	remaining = seconds
 	keep_on_screen = dock_if_offscreen
-	if not compact: custom_minimum_size.x = 332
+	if not compact:
+		custom_minimum_size.x = minf(366., maxf(1.,get_parent_control().size.x - 24.))
+		mouse_filter = Control.MOUSE_FILTER_STOP
 	size.x = custom_minimum_size.x
+	_measure_line()
 	z_index = 4095
 	set_process(true)
 	_place()
+
+func _measure_line() -> void:
+	if message_line == null: return
+	var paper := get_theme_stylebox("panel")
+	var inner := maxf(1.,size.x-paper.get_minimum_size().x)
+	content.size.x = inner
+	actions.size.x = inner
+	message_line.size.x = inner
 
 func dismiss() -> void:
 	hide()
@@ -100,24 +113,50 @@ func _process(delta: float) -> void:
 func _place(after_world_update := false) -> void:
 	var board = get_parent_control()
 	var extent: Vector2 = board.camera_extent() if board.has_method("camera_extent") else board.size
+	if not compact:
+		var width := minf(366., maxf(1.,extent.x - 24.))
+		if custom_minimum_size.x != width:
+			custom_minimum_size.x = width
+			size.x = width
+			_measure_line()
 	var point = anchor.call() if anchor.is_valid() else null
-	var on_screen = point is Vector2 and Rect2(Vector2.ZERO, extent).has_point(point)
+	var on_screen: bool = point is Vector2 and Rect2(Vector2.ZERO, extent).has_point(point)
 	if not on_screen and not keep_on_screen:
 		hide()
 		if point == null and after_world_update: dismiss()
 		return
-	show()
-	size.y = get_combined_minimum_size().y
-	var center: Vector2 = point if on_screen else Vector2(extent.x * 0.5, extent.y - 100)
-	var tail_length = 5.0 if compact else 12.0
-	var above = center.y - size.y - tail_length - 2 >= 78
-	var bubble_y = center.y - size.y - tail_length if above else center.y + tail_length + (3 if compact else 10)
-	position = Vector2(clampf(center.x - size.x * 0.5, 10, extent.x - size.x - 10),
-		clampf(bubble_y, 76, maxf(76, extent.y - size.y - 76)))
+	if not visible: show()
+	var height := get_combined_minimum_size().y
+	var center: Vector2 = point if on_screen else extent * Vector2(.5,.65)
+	# Snap the fixed-camera projection to display pixels. Use hysteresis so
+	# an animated character near the top boundary cannot flip the dialogue.
+	center = center.round()
+	var length := 5.0 if compact else 12.0
+	var safe_top := minf(76., extent.y * .13)
+	var safe_end := maxf(safe_top, extent.y - (10. if keep_on_screen else 16.))
+	var above_y := center.y - height - length
+	if above_y < safe_top - 3.: place_above = false
+	elif above_y > safe_top + 15.: place_above = true
+	var above := place_above
+	var bubble_y := above_y if above else center.y + length + 3.
+	var at := Vector2(clampf(center.x - size.x*.5, 10., maxf(10., extent.x-size.x-10.)),
+		clampf(bubble_y, safe_top, maxf(safe_top, safe_end-height))).round()
+	var layout := Rect2(at, Vector2(size.x,height))
+	var choosing := actions.visible and previous_layout.position.is_finite() and get_global_rect().has_point(get_global_mouse_position())
+	if choosing and Rect2(Vector2.ZERO,extent).encloses(previous_layout): layout.position = previous_layout.position
+	if layout != previous_layout or not is_equal_approx(size.y,height):
+		previous_layout = layout
+		size.y = height
+		position = layout.position
+	var tail_length := length
+
 	var inset = 7.0 if compact else 14.0
 	var tip = clampf(center.x - position.x, inset, size.x - inset)
 	var base = size.y - 2 if above else 2.0
 	var end = base + tail_length if above else base - tail_length
 	var half_width = 4.0 if compact else 9.0
-	tail.polygon = PackedVector2Array([Vector2(tip - half_width, base), Vector2(tip + half_width, base), Vector2(tip, end)])
+	var geometry := Vector3(roundf(tip), base, end)
+	if geometry != last_tail:
+		last_tail = geometry
+		tail.polygon = PackedVector2Array([Vector2(geometry.x - half_width, base), Vector2(geometry.x + half_width, base), Vector2(geometry.x, end)])
 	tail.visible = on_screen and absf(center.x - position.x - tip) < 12

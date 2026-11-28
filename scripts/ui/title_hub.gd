@@ -59,6 +59,7 @@ func show_layout(layout: Dictionary) -> void:
 		fit()
 
 func preview_workers(sim) -> void:
+	if model!=null:model.set_menu(sim.menu,sim.recipes)
 	if model == null: return
 	if weather == null:
 		_adopt_weather(preload("res://scripts/visuals/restaurant_weather.gd").new())
@@ -112,6 +113,8 @@ func restore_atmosphere(atmosphere: Dictionary) -> void:
 
 func attach_stage(stage) -> void:
 	stage.gate_preview = true
+	stage.set_table_reveal(false)
+	stage.move_fixture_preview({},Vector2i.ZERO)
 	model = stage
 	add_child(stage)
 	move_child(stage,0)
@@ -137,14 +140,15 @@ func take_workers() -> Dictionary:
 func fit() -> void:
 	if not is_node_ready(): return
 	var bounds := Plan.bounds()
-	var wide := minf(size.x / bounds.size.x, size.y / bounds.size.y)
+	var wide := maxf(size.x / bounds.size.x, size.y / bounds.size.y)
 	var close := minf(size.x / (building.size.x + 12), size.y / (building.size.y + 13))
 	var unit := exp(lerpf(log(maxf(1,close)),log(maxf(1,wide)),overview_mix))
 	var at := (building.get_center() - Vector2(1.4,.35)).lerp(bounds.get_center(), smoothstep(.12,1,overview_mix))
-	var origin := size*.5 - at*unit
+	var origin := Plan.bounded_origin(size*.5-at*unit,size,unit)
 	if model != null:
 		model.frame(origin,unit)
-		model.show_exterior(smoothstep(.12,.66,door_mix) if reveal_started else 1.,0)
+		var cover := smoothstep(-.08,.36,overview_mix) if active else smoothstep(.12,.66,door_mix) if reveal_started else 1.
+		model.show_exterior(cover,0)
 		model.open_door(aperture)
 		model.frame_door(door_mix,crossing)
 		if march_camera>0.: model.frame_procession(march_camera)
@@ -152,6 +156,52 @@ func fit() -> void:
 	$ReturnToDoor.visible = active and not door_preview and overview_mix <= .005
 	for sign in $Places.get_children():
 		sign.visible = (sign.name == &"tavern" and not $ReturnToDoor.visible) or overview_mix > .68
+
+func warm_entrance() -> void:
+	if model == null or not is_instance_valid(model.doorway): return
+	# Draw the real door and room materials at a small size while the map is idle.
+	# Sharing the stage's World3D avoids duplicating meshes, shaders and textures.
+	await RenderingServer.frame_post_draw
+	if not active or model == null: return
+	var stage = model
+	var cache_view := SubViewport.new()
+	cache_view.size = Vector2i(256,160)
+	cache_view.world_3d = stage.view.find_world_3d()
+	cache_view.positional_shadow_atlas_size = 512
+	stage.add_child(cache_view)
+	var warm_camera := Camera3D.new()
+	var environment := stage.environment.duplicate() as Environment
+	environment.glow_enabled = false
+	warm_camera.environment = environment
+	cache_view.add_child(warm_camera)
+	warm_camera.make_current()
+	var door: Vector3 = stage.doorway.global_position
+	warm_camera.position = door + Vector3(-4.5,2.,2.4)
+	warm_camera.look_at(door + Vector3.UP * 1.5)
+	cache_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+	if is_instance_valid(cache_view) and model == stage and active:
+		warm_camera.position = door + Vector3(2.3,3.4,2.2)
+		warm_camera.look_at(door + Vector3(5.,.2,-3.))
+		cache_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+		await RenderingServer.frame_post_draw
+	if is_instance_valid(cache_view) and model == stage and active:
+		# Warm the actual overhead cutaway without presenting it on the map.
+		var update_mode: int = stage.view.render_target_update_mode
+		stage.view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		stage.show_exterior(0.,0)
+		var center := building.get_center()
+		var target := Vector3(center.x,0.,center.y * Plan.DEPTH)
+		warm_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+		warm_camera.size = maxf(building.size.y + 13., 19.)
+		warm_camera.position = target + Vector3(0.,72.,48.)
+		warm_camera.look_at(target)
+		cache_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+		await RenderingServer.frame_post_draw
+		if is_instance_valid(stage):
+			stage.view.render_target_update_mode = update_mode
+			if model == stage: fit()
+	if is_instance_valid(cache_view): cache_view.queue_free()
 
 func _stop_motion() -> void:
 	if movement != null: movement.kill()

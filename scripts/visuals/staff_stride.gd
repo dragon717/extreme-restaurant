@@ -63,17 +63,21 @@ func orient(actor,ground: Vector3,camera: Camera3D,cycle: float) -> bool:
 		delta=Vector3.ZERO
 	elif delta.length_squared()>.0000001:
 		var next:=delta.normalized()
-		if heading.dot(next)<.3: step=-1
 		heading=next
 		travelled+=delta.length()
 	var toward:=Vector3(camera.basis.z.x,0,camera.basis.z.z).normalized()
 	var depth:=heading.dot(toward)
 	var across:=heading.dot(camera.basis.x)
-	var clip: StringName=&"walk_away" if depth<-.48 else (&"walk" if depth>.48 else &"walk_side")
+	var front := .40 if last_view == "walk" else .55
+	var back := -.40 if last_view == "walk_away" else -.55
+	var clip: StringName = &"walk_away" if depth < back else (&"walk" if depth > front else &"walk_side")
 	var sprite: AnimatedSprite2D=actor.sprite
 	if not sprite.sprite_frames.has_animation(clip): clip=&"walk"
 	if not sprite.sprite_frames.has_animation(clip): return false
-	if absf(across)>.055: sprite.flip_h=(across<0.)!=actor.faces_left
+	if clip == &"walk_side":
+		sprite.flip_h = (across < 0.) != actor.faces_left
+	else:
+		sprite.flip_h = false
 	if clip!=last_view or sprite.flip_h!=last_flip:
 		step=-1
 		last_view=clip
@@ -81,11 +85,11 @@ func orient(actor,ground: Vector3,camera: Camera3D,cycle: float) -> bool:
 	sprite.pause()
 	sprite.animation=clip
 	var count:=sprite.sprite_frames.get_frame_count(clip)
-	var phase:=fposmod(travelled/maxf(.01,cycle),1.)
+	var phase: float = actor.wing_phase if actor.wing_phase >= 0. else fposmod(travelled / maxf(.01,cycle),1.)
 	sprite.set_frame_and_progress(mini(count-1,floori(phase*count)),0.)
 	return true
 
-func draw(plane: Sprite3D,frame: Texture2D,sheet: Texture2D,normal: Texture2D,armour: float,sole: Vector2,cycle: float,rolling: bool,through_wall: bool,gate_y: float,indoors: bool) -> void:
+func draw(plane: Sprite3D,frame: Texture2D,sheet: Texture2D,normal: Texture2D,armour: float,sole: Vector2,cycle: float,rolling: bool,through_wall: bool,seat_direction: Vector3,seat_height: float) -> void:
 	if not is_instance_valid(mesh_node) or mesh_node.get_parent()!=plane:
 		mesh_node=MeshInstance3D.new()
 		mesh_node.name="GroundedStride"
@@ -102,18 +106,18 @@ func draw(plane: Sprite3D,frame: Texture2D,sheet: Texture2D,normal: Texture2D,ar
 	if sheet_ref!=sheet:
 		sheet_ref=sheet
 		paint.set_shader_parameter("paint",sheet)
+		paint.set_shader_parameter("atlas_grid", sheet.get_meta("atlas_grid", Vector2(4,roundf(4.*sheet.get_height()/sheet.get_width()))))
 		paint.set_shader_parameter("relief",normal)
 		paint.set_shader_parameter("armour",armour)
 	var rect: Rect2=frame.region if frame is AtlasTexture else Rect2(Vector2.ZERO,frame.get_size())
 	var size:=sheet.get_size()
 	var extent:=frame.get_size()*plane.pixel_size
-	var sx:=1.-sole.x if plane.flip_h else sole.x
-	var foot:=plane.to_global(Vector3((sx-.5)*extent.x,0,0))
+	var foot := plane.global_position
 	var next_step:=floori(travelled/maxf(.01,cycle)*2.)
 	if step!=next_step:
 		step=next_step
 		planted=foot
-		planted.y=Plan.foot_point(Plan.from_world(foot.x,foot.z),gate_y,indoors).y
+		planted.y=plane.global_position.y
 	var shift:=plane.global_basis.inverse()*(planted-foot)
 	if through_wall and not is_instance_valid(silhouette):
 		silhouette=MeshInstance3D.new()
@@ -133,8 +137,11 @@ func draw(plane: Sprite3D,frame: Texture2D,sheet: Texture2D,normal: Texture2D,ar
 		surface.set_shader_parameter("opacity",plane.modulate.a)
 		surface.set_shader_parameter("extent",extent)
 		surface.set_shader_parameter("sole",sole)
+		surface.set_shader_parameter("pivot",frame.get_meta("pivot",sole))
 		surface.set_shader_parameter("flipped",plane.flip_h)
-		surface.set_shader_parameter("planted_shift",Vector3.ZERO if rolling else shift)
+		surface.set_shader_parameter("planted_shift",Vector3.ZERO if rolling or seat_height > 0. else shift)
+		surface.set_shader_parameter("seat_height",seat_height)
+		surface.set_shader_parameter("seat_direction",seat_direction)
 	plane.layers=0
 	mesh_node.show()
 

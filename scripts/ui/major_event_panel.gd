@@ -12,7 +12,36 @@ const THEMES = {
 	"river_lantern_run": ["star", Color("f7cd8b")],
 }
 
+# Keep only the displayed cover resident. Every threaded request is collected,
+# including an older one that finishes after a quick chapter change.
+static var cover_jobs := {}
+static var cover_path := ""
+static var cover_texture: Texture2D
+var artwork: TextureRect
+var artwork_path := ""
+
 signal confirmed
+
+static func prepare_cover(path: String) -> Texture2D:
+	for job: String in cover_jobs.keys():
+		var status := ResourceLoader.load_threaded_get_status(job)
+		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS: continue
+		var result := ResourceLoader.load_threaded_get(job)
+		cover_jobs.erase(job)
+		if job == path:
+			cover_path = path
+			cover_texture = result as Texture2D
+	if path == cover_path: return cover_texture
+	if path.is_empty() or not ResourceLoader.exists(path): return null
+	if not cover_jobs.has(path) and ResourceLoader.load_threaded_request(path, "Texture2D") == OK:
+		cover_jobs[path] = true
+	return null
+
+func _process(_delta: float) -> void:
+	if artwork != null:
+		artwork.texture = prepare_cover(artwork_path)
+	set_process(artwork != null and artwork.texture == null and cover_jobs.has(artwork_path))
+
 
 func populate(event: Dictionary, challenge: Dictionary, viewed: bool, guest: Dictionary) -> void:
 	var motif = THEMES.get(event.id, ["alert", Style.GOLD])
@@ -82,12 +111,11 @@ func _add_art(parent: VBoxContainer, event: Dictionary) -> void:
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if ResourceLoader.exists(path):
-		art.texture = load(path) as Texture2D
-	else:
-		var raster = Image.load_from_file(path)
-		if raster != null and not raster.is_empty(): art.texture = ImageTexture.create_from_image(raster)
+	artwork_path = path
+	artwork = art
+	art.texture = prepare_cover(path)
 	parent.add_child(art)
+	set_process(art.texture == null and cover_jobs.has(path))
 
 static func reward_text(reward: Dictionary) -> String:
 	var parts = []

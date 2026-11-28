@@ -1,13 +1,14 @@
 extends Control
 
 const DROP_FRINGE := 5.0
-const RAIN_AUDIO := "res://assets/weather/rain.wav"
-const THUNDER_AUDIO := "res://assets/weather/thunder.wav"
+const RAIN_AUDIO := preload("res://assets/weather/rain.wav")
+const THUNDER_AUDIO := preload("res://assets/weather/thunder.wav")
 
 var ground := Control.new()
 var rain := 0.0
 var use_spatial_rain := false
 var cloud_cover := 0.0
+var dust := 0.0
 var flash := 0.0
 var lamp_voltage := 1.0
 var wetness := 0.0
@@ -36,28 +37,40 @@ var rng := RandomNumberGenerator.new()
 var rain_audio := AudioStreamPlayer.new()
 var thunder_audio := AudioStreamPlayer.new()
 
+var web_audio: JavaScriptObject
+var web_level := 0.0
+var web_paused := false
+
 func _ready() -> void:
 	ground.draw.connect(_draw_ground)
 	rain_audio.name = "RainAmbience"
 	thunder_audio.name = "ThunderRumble"
-	add_child(rain_audio)
-	add_child(thunder_audio)
-	# The ambience follows the weather clock without using the game's simulation RNG.
-	var loop = load(RAIN_AUDIO)
-	if loop is AudioStreamWAV:
-		loop = loop.duplicate()
-		loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		loop.loop_end = roundi(loop.get_length() * loop.mix_rate)
-		rain_audio.stream = loop
-	var rumble = load(THUNDER_AUDIO)
-	if rumble is AudioStreamWAV:
-		thunder_audio.stream = rumble
+	for player in [rain_audio, thunder_audio]:
+		player.bus = &"Weather"
+		if OS.has_feature("web"):
+			player.playback_type = AudioServer.PLAYBACK_TYPE_SAMPLE
+		add_child(player)
+	rain_audio.stream = RAIN_AUDIO
+	thunder_audio.stream = THUNDER_AUDIO
+	if OS.has_feature("web"):
+		web_audio = preload("res://scripts/audio/browser_audio.gd").channel("CanyonWeatherAudio")
+		if web_audio != null:
+			web_audio.sample("rainBuffer", Marshalls.raw_to_base64(RAIN_AUDIO.data), RAIN_AUDIO.mix_rate)
+			web_audio.sample("thunderBuffer", Marshalls.raw_to_base64(THUNDER_AUDIO.data), THUNDER_AUDIO.mix_rate)
+
+# The same weather node transfers from the title valley into the restaurant.
+# It leaves the tree during that transfer, while its rain loop must continue.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and web_audio != null:
+		web_audio.close()
+		web_audio = null
 
 func reset() -> void:
 	preset = {}
 	rain = 0.0
 	wind = 0.0
 	cloud_cover = 0.0
+	dust = 0.0
 	wetness = 0.0
 	flash = 0.0
 	lamp_voltage = 1.0
@@ -70,6 +83,9 @@ func reset() -> void:
 	ground_style = Vector3i(-1, -1, -1)
 	rain_audio.stop()
 	thunder_audio.stop()
+	if web_audio != null: web_audio.reset()
+	web_level = 0.0
+	web_paused = false
 	ground.queue_redraw()
 	queue_redraw()
 
@@ -122,14 +138,18 @@ func set_preset(value: Dictionary) -> void:
 	preset = value
 
 func advance(delta: float, paused: bool) -> void:
-	if rain_audio.stream != null and rain_audio.playing: rain_audio.stream_paused = paused
-	if thunder_audio.stream != null and thunder_audio.playing: thunder_audio.stream_paused = paused
+	if rain_audio.stream_paused != paused: rain_audio.stream_paused = paused
+	if thunder_audio.stream_paused != paused: thunder_audio.stream_paused = paused
+	if web_audio != null and web_paused != paused:
+		web_paused = paused
+		web_audio.setLevel(web_level, paused)
 	if paused: return
 	var prior_rain = rain
 	var prior_flash = flash
 	time += delta
 	rain = move_toward(rain, float(preset.get("rain", 0.0)), delta * .31)
 	cloud_cover = move_toward(cloud_cover, float(preset.get("cloud", 0.0)), delta * .24)
+	dust = move_toward(dust, float(preset.get("dust", 0.0)), delta * .24)
 	wind = move_toward(wind, float(preset.get("wind", 0.0)), delta * .43)
 	var wet_target = minf(1.0, rain * 1.45)
 	wetness = move_toward(wetness, wet_target, delta * (.13 if wet_target > wetness else .054))
@@ -139,14 +159,18 @@ func advance(delta: float, paused: bool) -> void:
 		if thunder_audio.stream != null:
 			thunder_audio.pitch_scale = rng.randf_range(.81, 1.08)
 			thunder_audio.volume_db = -11.0
-			thunder_audio.play()
+			if web_audio != null: web_audio.playThunder(thunder_audio.pitch_scale)
+			else: thunder_audio.play()
 	_update_flash()
-	if rain_audio.stream != null:
-		if rain > .022:
-			rain_audio.volume_db = linear_to_db(rain * .34)
-			if not rain_audio.playing: rain_audio.play()
-		elif rain_audio.playing:
-			rain_audio.stop()
+	if web_audio != null:
+		var level := rain * .34
+		if web_level != level:
+			web_level = level
+			web_audio.setLevel(level, paused)
+	elif rain != prior_rain or (rain > 0.0 and not rain_audio.playing):
+		rain_audio.volume_linear = rain * .34
+		if rain > 0.0 and not rain_audio.playing: rain_audio.play()
+		elif rain <= 0.0: rain_audio.stop()
 	if rain > 0.0 or prior_rain > 0.0 or flash > 0.0 or prior_flash > 0.0: queue_redraw()
 
 func align_to_world(at: Vector2, unit: float, viewport_size: Vector2, dusk: float) -> void:
@@ -192,8 +216,8 @@ func _strike() -> void:
 			visible_left = left
 			visible_right = right
 	var x = rng.randf_range(visible_left, visible_right) if visible_right > visible_left else bounds.get_center().x
-	var above = bounds.position.y - 1.9
-	var horizon = minf(roof.position.y - 1.1, bounds.position.y + 7.0)
+	var above = world_view.position.y - 1.9
+	var horizon = clampf(roof.position.y - 1.1, world_view.position.y + 2.3, world_view.position.y + world_view.size.y * .45)
 	bolt = PackedVector2Array([Vector2(x - .68, above)])
 	for i in range(1, 10):
 		bolt.append(Vector2(x + rng.randf_range(-1.18, 1.18), lerpf(above, horizon, i / 9.0)))

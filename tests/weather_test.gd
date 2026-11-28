@@ -25,6 +25,7 @@ func _check_calendar() -> void:
 		for date in [10, 11, 12, 13, 15, 16, 20, 21, 22]:
 			var expected = "clear"
 			if date in [11, 12]: expected = "rain"
+			if date == 15: expected = "sandstorm"
 			if date >= 16 and date <= 21: expected = "thunderstorm"
 			check(sim.weather_for(date).id == expected, "事件天气覆盖正确日期")
 		sim.chapter.weather.calendar = [{"day": 4, "duration_days": 2, "weather": "thunderstorm"}, {"day": 10, "duration_days": 3, "weather": "clear"}]
@@ -86,6 +87,10 @@ func run() -> void:
 	check(weather.rain == 0.0 and weather.wetness > .0 and not weather.rain_audio.playing, "雨停后静音，路面积水逐渐消散")
 	world._process(22.0)
 	check(weather.wetness == 0.0, "放晴后路面恢复干燥")
+	game.sim.day = 15
+	world._process(4.)
+	check(weather.dust > .8 and weather.rain == 0. and weather.wetness == 0., "黄沙改变沙尘与风力，地面保持干燥")
+	await _shot("sandstorm")
 
 	game.sim.day = 16
 	game._update_hud()

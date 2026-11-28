@@ -15,6 +15,10 @@ run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[autoload]
+
+InputSurface="*res://scripts/ui/input_surface.gd"
+
 [display]
 
 window/size/viewport_width=1440
@@ -43,7 +47,7 @@ ui_accept={
 
 locale/test="zh_CN"
 locale/fallback="zh_CN"
-locale/translations=PackedStringArray("res://localization/en.po")
+locale/translations=PackedStringArray("res://localization/zh_CN.po", "res://localization/en.po")
 
 [rendering]
 

@@ -64,10 +64,7 @@ func run() -> void:
 			if m.moving and w.gait.mesh_node!=null and w.gait.mesh_node.visible:
 				if w.sprite.animation==&"walk_away":backs+=1
 				var shift: Vector3=w.gait.paint.get_shader_parameter("planted_shift")
-				var frame=w.sprite.sprite_frames.get_frame_texture(w.sprite.animation,w.sprite.frame)
-				var sole: Vector2=frame.get_meta("sole",Vector2(.5,.95))
-				var sx:=1.-sole.x if actor.flip_h else sole.x
-				var physical:=actor.to_global(Vector3((sx-.5)*frame.get_width()*actor.pixel_size,0,0)+shift)
+				var physical: Vector3 = actor.to_global(shift)
 				if w.visual_key!="minion_siege" and physical.distance_to(w.gait.planted)<.002:ankles+=1
 				if w.visual_key!="minion_siege" and old_step.get(m.id,-1)==w.gait.step and pinned.has(m.id) and orientation.get(m.id,"")==str(w.sprite.animation)+str(actor.flip_h):
 					stable=stable and Vector3(pinned[m.id]).distance_to(w.gait.planted)<.002

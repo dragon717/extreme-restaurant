@@ -1,0 +1,130 @@
+{
+ "BaronNashor": {
+  "skin": "https://raw.communitydragon.org/latest/game/data/characters/sru_baron/skins/skin0.bin.json",
+  "mesh": "ASSETS/Characters/SRU_Baron/Skins/Base/SRU_Baron_Base.skn",
+  "skeleton": "ASSETS/Characters/SRU_Baron/Skins/Base/SRU_Baron_Base.skl",
+  "skinScale": 0.8999999761581421,
+  "idle": "assets/characters/sru_baron/skins/base/animations/sru_baron_idle1.anm",
+  "walk": "assets/characters/sru_baron/skins/base/animations/sru_baron_idle1.anm"
+ },
+ "ChemtechDrake": {
+  "skin": "https://raw.communitydragon.org/latest/game/data/characters/sru_dragon_chemtech/skins/skin0.bin.json",
+  "mesh": "ASSETS/Characters/SRU_Dragon_ChemTech/skins/base/sru_dragon_chemtech.skn",
+  "skeleton": "ASSETS/Characters/SRU_Dragon_ChemTech/skins/base/sru_dragon_chemtech.skl",
+  "skinScale": 1.25,
+  "idle": "sru_dragon_idle_normal.anm",
+  "walk": "assets/characters/sru_dragon_air/skins/base/animations/sru_dragon_flying_run.anm"
+ },
+ "InfernalDrake": {
+  "skin": "https://raw.communitydragon.org/latest/game/data/characters/sru_dragon_fire/skins/skin0.bin.json",
+  "mesh": "ASSETS/Characters/sru_dragon_air/skins/base/SRU_Dragon_Air.skn",
+  "skeleton": "ASSETS/Characters/sru_dragon_air/skins/base/SRU_Dragon_Air.skl",
+  "skinScale": 1.25,
+  "idle": "sru_dragon_idle_normal.anm",
+  "walk": "assets/characters/sru_dragon_air/skins/base/animations/sru_dragon_flying_run.anm"
+ },
+ "RedBrambleback": {
+  "skin": "https://raw.communitydragon.org/latest/game/data/characters/sru_red/skins/skin0.bin.json",
+  "mesh": "ASSETS/Characters/SRU_Red/skins/base/SRU_Red.skn",
+  "skeleton": "ASSETS/Characters/SRU_Red/skins/base/SRU_Red.skl",
+  "skinScale": 2.075000047683716,
+  "idle": "assets/characters/sru_red/skins/base/animations/sru_red_idle1.anm",
+  "walk": "assets/characters/sru_red/skins/base/animations/sru_red_run.anm"
+ },
+ "Scuttler": {
+  "skin": "https://raw.communitydragon.org/latest/game/data/characters/sru_crab/skins/skin0.bin.json",
+  "mesh": "ASSETS/Characters/Sru_Crab/Skins/Base/Sru_Crab.skn",
+  "skeleton": "ASSETS/Characters/Sru_Crab/Skins/Base/Sru_Crab.skl",
+  "skinScale": 0.75,
+  "idle": "assets/characters/sru_crab/skins/base/animations/sru_crab_idle1.anm",
+  "walk": "assets/characters/sru_crab/skins/base/animations/sru_crab_idle_torun.anm"
+ },
+ "BlueSentinel": {
+  "skin": "https://raw.communitydragon.org/latest/game/data/characters/sru_blue/skins/skin0.bin.json",
+  "mesh": "ASSETS/Characters/SRU_Blue/Skins/Base/SRU_Blue.skn",
+  "skeleton": "ASSETS/Characters/SRU_Blue/Skins/Base/SRU_Blue.skl",
+  "skinScale": 1.3700000047683716,
+  "idle": "assets/characters/sru_blue/skins/base/animations/sru_blue_idle_normal.anm",
+  "walk": "assets/characters/sru_blue/skins/base/animations/sru_blue_run.anm"
+ },
+ "CasterMinion": {
+  "skin": "https://raw.communitydragon.org/latest/game/data/characters/sru_orderminionranged/skins/skin0.bin.json",
+  "mesh": "ASSETS/Characters/SRU_OrderMinionRanged/Skins/Base/order_minion_caster.skn",
+  "skeleton": "ASSETS/Characters/SRU_OrderMinionRanged/Skins/Base/order_minion_caster.skl",
+  "skinScale": 0.7599999904632568,
+  "idle": "assets/characters/sru_orderminionranged/skins/base/animations/minion_caster_idle.anm",
+  "walk": "assets/characters/sru_orderminionranged/skins/base/animations/minion_caster_run.anm"
+ },
+ "OceanDrake": {
+  "skin": "https://raw.communitydragon.org/latest/game/data/characters/sru_dragon_water/skins/skin0.bin.json",
+  "mesh": "ASSETS/Characters/sru_dragon_water/Skins/Base/SRU_Dragon_Water.skn",
+  "skeleton": "ASSETS/Characters/sru_dragon_water/Skins/Base/SRU_Dragon_Water.skl",
+  "skinScale": 1.25,
+  "idle": "sru_dragon_idle_normal.anm",
+  "walk": "assets/characters/sru_dragon_air/skins/base/animations/sru_dragon_flying_run.anm"
+ },
+ "MeleeMinion": {
+  "skin": "https://raw.communitydragon.org/latest/game/data/characters/sru_orderminionmelee/skins/skin0.bin.json",
+  "mesh": "ASSETS/Characters/SRU_OrderMinionMelee/Skins/Base/Order_Minion_Melee.skn",
+  "skeleton": "ASSETS/Characters/SRU_OrderMinionMelee/Skins/Base/Order_Minion_Melee.skl",
+  "skinScale": 0.699999988079071,
+  "idle": "assets/characters/sru_orderminionmelee/skins/base/animations/minion_melee_idle.anm",
+  "walk": "assets/characters/sru_orderminionmelee/skins/base/animations/minion_melee_run.anm"
+ },
+ "Gromp": {
+  "skin": "https://raw.communitydragon.org/latest/game/data/characters/sru_gromp/skins/skin0.bin.json",
+  "mesh": "ASSETS/Characters/SRU_Gromp/Skins/Base/SRU_Gromp.skn",
+  "skeleton": "ASSETS/Characters/SRU_Gromp/Skins/Base/SRU_Gromp.skl",
+  "skinScale": 1,
+  "idle": "assets/characters/sru_gromp/skins/base/animations/sru_gromp_idle1.anm",
+  "walk": "assets/characters/sru_gromp/skins/base/animations/sru_gromp_run.anm"
+ },
+ "CloudDrake": {
+  "skin": "https://raw.communitydragon.org/latest/game/data/characters/sru_dragon_air/skins/skin0.bin.json",
+  "mesh": "ASSETS/Characters/sru_dragon_air/skins/base/SRU_Dragon_Air.skn",
+  "skeleton": "ASSETS/Characters/sru_dragon_air/skins/base/SRU_Dragon_Air.skl",
+  "skinScale": 1.25,
+  "idle": "sru_dragon_idle_normal.anm",
+  "walk": "assets/characters/sru_dragon_air/skins/base/animations/sru_dragon_flying_run.anm"
+ },
+ "HextechDrake": {
+  "skin": "https://raw.communitydragon.org/latest/game/data/characters/sru_dragon_hextech/skins/skin0.bin.json",
+  "mesh": "ASSETS/Characters/sru_dragon_hextech/Skins/Base/sru_dragon_hextech.skn",
+  "skeleton": "ASSETS/Characters/sru_dragon_hextech/Skins/Base/sru_dragon_hextech.skl",
+  "skinScale": 1.25,
+  "idle": "sru_dragon_idle_normal.anm",
+  "walk": "assets/characters/sru_dragon_air/skins/base/animations/sru_dragon_flying_run.anm"
+ },
+ "MountainDrake": {
+  "skin": "https://raw.communitydragon.org/latest/game/data/characters/sru_dragon_earth/skins/skin0.bin.json",
+  "mesh": "ASSETS/Characters/sru_dragon_air/skins/base/SRU_Dragon_Air.skn",
+  "skeleton": "ASSETS/Characters/sru_dragon_air/skins/base/SRU_Dragon_Air.skl",
+  "skinScale": 1.25,
+  "idle": "sru_dragon_idle_normal.anm",
+  "walk": "assets/characters/sru_dragon_air/skins/base/animations/sru_dragon_flying_run.anm"
+ },
+ "ElderDrake": {
+  "skin": "https://raw.communitydragon.org/latest/game/data/characters/sru_dragon_elder/skins/skin0.bin.json",
+  "mesh": "ASSETS/Characters/SRU_Dragon_Elder/Skins/Base/SRU_Dragon_Elder.skn",
+  "skeleton": "ASSETS/Characters/SRU_Dragon_Elder/Skins/Base/SRU_Dragon_Elder.skl",
+  "skinScale": 1.75,
+  "idle": "sru_dragon_idle_normal.anm",
+  "walk": "assets/characters/sru_dragon_air/skins/base/animations/sru_dragon_flying_run.anm"
+ },
+ "RiftHerald": {
+  "skin": "https://raw.communitydragon.org/latest/game/data/characters/sru_riftherald/skins/skin0.bin.json",
+  "mesh": "ASSETS/Characters/SRU_RiftHerald/Skins/Base/SRU_RiftHerald_Base.skn",
+  "skeleton": "ASSETS/Characters/SRU_RiftHerald/Skins/Base/SRU_RiftHerald_Base.skl",
+  "skinScale": 0.800000011920929,
+  "idle": "assets/characters/sru_riftherald/skins/base/animations/sru_riftherald_angry_idle.anm",
+  "walk": "assets/characters/sru_riftherald/skins/base/animations/sru_riftherald_run.anm"
+ },
+ "SiegeMinion": {
+  "skin": "https://raw.communitydragon.org/latest/game/data/characters/sru_orderminionsiege/skins/skin0.bin.json",
+  "mesh": "ASSETS/Characters/SRU_OrderMinionSiege/Skins/Base/Order_Minion_Siege.skn",
+  "skeleton": "ASSETS/Characters/SRU_OrderMinionSiege/Skins/Base/Order_Minion_Siege.skl",
+  "skinScale": 0.925000011920929,
+  "idle": "assets/characters/sru_orderminionsiege/skins/base/animations/cannon_order_idle1.anm",
+  "walk": "assets/characters/sru_orderminionsiege/skins/base/animations/cannon_order_run1.anm"
+ }
+}

@@ -8,6 +8,7 @@ const ACTIONS = {
 	"trophy_bag": ["奖杯背包", KEY_T], "trophy_shop": ["奖杯盲盒", KEY_Y], "purchase": ["采购", KEY_P],
 	"open": ["开店", KEY_E], "pause": ["暂停 / 继续", KEY_SPACE], "fast": ["切换倍速", KEY_V], "focus": ["复位视野", KEY_F],
 }
+const SKILL_KEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5]
 const RESERVED = [KEY_NONE, KEY_ESCAPE, KEY_TAB, KEY_ENTER, KEY_KP_ENTER, KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META,
 	KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT]
 

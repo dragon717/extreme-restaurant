@@ -4,10 +4,10 @@ extends RefCounted
 # in display space to match the game's painted materials in the Compatibility renderer.
 const HOURS = [0.0, 4.8, 6.4, 8.0, 9.0, 12.5, 16.5, 18.5, 21.0, 24.0]
 const WASH = [Color("1e2b50", .63), Color("2c3962", .57), Color("a5738f", .34),
-	Color("f5b68f", .16), Color("f7b179", .13), Color("fff1cd", .025), Color("f1bd86", .09),
+	Color("f5d5c0", .08), Color("dceaf1", .035), Color("edf4fb", .02), Color("efd4bb", .055),
 	Color("d88991", .20), Color("243856", .53), Color("1e2b50", .63)]
-const KEY = [Color("a1b8e3"), Color("a5b4dc"), Color("e5a78d"), Color("ffd090"),
-	Color("ffd19a"), Color("fff2d1"), Color("ffd69c"), Color("ffb487"), Color("b5c9f3"), Color("a1b8e3")]
+const KEY = [Color("a1b8e3"), Color("a5b4dc"), Color("e5a78d"), Color("ffe1c6"),
+	Color("fff1e4"), Color("fffaf3"), Color("ffe6c9"), Color("ffb487"), Color("b5c9f3"), Color("a1b8e3")]
 
 static func sample(hour: float, colors: Array) -> Color:
 	for i in range(1, HOURS.size()):
@@ -17,12 +17,18 @@ static func sample(hour: float, colors: Array) -> Color:
 
 static func lamplight(hour: float) -> float:
 	if hour < 9.0: return 1.0 - smoothstep(5.25, 8.55, hour)
-	return smoothstep(16.5, 21.0, hour)
+	return smoothstep(15.75, 20.5, hour)
+
+static func sun_direction(hour: float) -> Vector3:
+	# The restaurant's eastern ridge is +X. The moon lights the same arc after dusk.
+	var day := hour >= 6.0 and hour < 18.0
+	var phase := fposmod(hour - (6.0 if day else 18.0), 24.0) * PI / 12.0
+	if day: return Vector3(cos(phase), .26 + .97 * sin(phase), -.46).normalized()
+	return Vector3(-cos(phase), .26 + .48 * sin(phase), -.46 - sin(phase)).normalized()
 
 static func cast_direction(hour: float) -> Vector2:
-	var evening = lamplight(hour)
-	var sweep = 1.0 - smoothstep(0.0, 6.0, hour) if hour < 9.0 else clampf((hour - 9.0) / 11.0, 0.0, 1.0)
-	return Vector2(lerpf(1.05, -1.35, sweep), 0.48).lerp(Vector2(.22, .23), evening * .86)
+	var sun := sun_direction(hour)
+	return -Vector2(sun.x, sun.z) / maxf(.55, sun.y)
 
 static func radial_texture() -> GradientTexture2D:
 	var gradient := Gradient.new()
@@ -36,3 +42,6 @@ static func radial_texture() -> GradientTexture2D:
 	texture.fill_to = Vector2(1, .5)
 	texture.gradient = gradient
 	return texture
+
+static func moon_light(day: int) -> float:
+	return .5-.5*cos(TAU*fposmod(float(day-1),29.53)/29.53)

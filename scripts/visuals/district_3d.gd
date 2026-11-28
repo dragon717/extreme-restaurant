@@ -7,10 +7,12 @@ const RegisterPaper = preload("res://scripts/visuals/register_paper.gd")
 const Grid = preload("res://scripts/core/layout.gd")
 const Seasons = preload("res://scripts/core/seasons.gd")
 const Lighting = preload("res://scripts/visuals/restaurant_lighting.gd")
+const Preferences = preload("res://scripts/core/game_preferences.gd")
+const Atmosphere = preload("res://scripts/visuals/canyon_atmosphere.gd")
 const Geography = preload("res://scenes/canyon/geography.tscn")
 const Plan = preload("res://scripts/visuals/canyon_plan.gd")
 const X_RAY = preload("res://scripts/visuals/crew_occlusion.gdshader")
-const Traffic = preload("res://scripts/visuals/district_traffic.gd")
+const ServiceItem = preload("res://scripts/visuals/service_item.gdshader")
 const GroundEffects = preload("res://scripts/visuals/seasonal_ground.gd")
 const WeatherField = preload("res://scripts/visuals/district_weather.gd")
 const MEADOW_ALBEDO = preload("res://assets/materials/canyon-meadow.png")
@@ -29,7 +31,19 @@ var facade_profiles: Dictionary = JSON.parse_string(FileAccess.get_file_as_strin
 const GATE_COURT = preload("res://assets/tavern/gate_court.glb")
 const BAY_LAYERS := {"Foundation":"floor", "Structure":"frame"}
 var roof_panels: Array[MeshInstance3D] = []
+static var relics := {}
+static var trophy_paints := {}
 const STOVE = preload("res://assets/tavern/hearth_stove.glb")
+const DINING_CHAIR = preload("res://assets/tavern/dining_chair.glb")
+const TABLE_REVEAL = preload("res://scripts/visuals/table_reveal.gdshader")
+var table_preview := Node3D.new()
+var preview_shape := []
+var wall_preview := MultiMeshInstance3D.new()
+var wall_cells := []
+var wall_turns := -1
+var preview_cell := Vector2i(-1,-1)
+var table_finishes := {}
+var reveal_tables := false
 const DINING_TABLE = preload("res://assets/tavern/round_table.glb")
 const RISE := 72.0
 const SETBACK := 48.0
@@ -51,31 +65,44 @@ var left_hinge: Node3D
 var right_hinge: Node3D
 var door_open := 0.0
 var entrance_glass: StandardMaterial3D
+var porch_canopy:Node3D
+var lunar_day:=1
+var window_light:=MultiMeshInstance3D.new()
+var projected_glass:=ShaderMaterial.new()
+var warmed_for:=""
 var porch_sky: SpotLight3D
 var ceiling_panels: Array[Node3D] = []
+var roof_shadow_surface := StandardMaterial3D.new()
 var frontage := Node3D.new()
+var court := GATE_COURT.instantiate() as Node3D
 var porch_lamps: Array[OmniLight3D] = []
 var frontage_gate := Vector2.INF
 var light := DirectionalLight3D.new()
+var enhanced_lighting := false
+var room_shadow_lamp: OmniLight3D
+var atmosphere := Atmosphere.new()
+var sand_haze := 0.
 var environment := Environment.new()
 var district := Geography.instantiate()
 var xray_materials := {}
 var house_bounds := Rect2()
 var exterior_amount := 0.0
 var season := -1
+var last_sun_minute := -1
 var last_light := Vector4.INF
 var season_tween: Tween
 var garden := preload("res://scenes/canyon/gate_garden.tscn").instantiate()
+var tree_paints: Dictionary = {}
 var season_weights := Vector3.ZERO
 var projection := preload("res://scripts/visuals/expansion_projection.gd").new()
 var rooms := Node3D.new()
 var fixtures := Node3D.new()
 var portraits := Node3D.new()
-var traffic := Traffic.new()
 var seasonal_ground := GroundEffects.new()
 var walkers: Array[Node2D] = []
 var promenade := PackedFloat32Array([.24,.60])
 var procession_cells := PackedVector2Array()
+var wildlife=preload("res://scripts/visuals/rift_wildlife.gd").new()
 var walkway_time := 0.0
 var weather_field := WeatherField.new()
 var actor_planes: Dictionary = {}
@@ -88,11 +115,16 @@ const FurnitureBatch = preload("res://scripts/visuals/furniture_batch.gd")
 var furniture_batches := {}
 var furniture_parts := {}
 var fixture_models := {}
+var stove_embers := {}
+var ember_tick := -2
 var materials := {}
 var wings: Dictionary = {}
 var construction: Dictionary = {}
 var fixture_plots: Dictionary = {}
 const BUILD_SECONDS := 1.55
+var bake_shells := false
+var warmed_shell: PackedScene
+var warming_shell := ""
 var room_signature := 0
 var room_structure: Array = []
 var fixture_structure := ""
@@ -106,6 +138,7 @@ func _ready() -> void:
 	view.own_world_3d = true
 	view.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	view.msaa_3d = Viewport.MSAA_2X
+	if OS.has_feature("web"): view.positional_shadow_atlas_size = 1024
 	add_child(view)
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.near = .10
@@ -121,15 +154,33 @@ func _ready() -> void:
 	light.shadow_enabled = true
 	light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	light.directional_shadow_max_distance = 125.0
-	light.shadow_bias = .07
+	light.shadow_bias = .035
 	view.add_child(light)
-	light.rotation_degrees = Vector3(-48, -37, 0)
-	for group in [district, rooms, fixtures, portraits, traffic, weather_field]:
+	roof_shadow_surface.cull_mode = BaseMaterial3D.CULL_DISABLED
+	light.basis = Basis.looking_at(-Lighting.sun_direction(12.0), Vector3.UP)
+	for group in [district, rooms, fixtures, portraits, weather_field]:
 		view.add_child(group)
-	view.add_child(GATE_COURT.instantiate())
+	view.add_child(atmosphere)
+	view.add_child(wall_preview)
+	view.add_child(table_preview)
+	table_preview.name = "MovingTable"
+	table_preview.hide()
+	view.add_child(court)
 	view.add_child(garden)
+	_prepare_garden()
+	_plant_brush()
 	view.add_child(crew_shadows)
 	view.add_child(frontage)
+	window_light.name="StainedGlassOnFloor"
+	window_light.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	projected_glass.shader=preload("res://scripts/visuals/window_projection.gdshader")
+	window_light.material_override=projected_glass
+	window_light.multimesh=MultiMesh.new()
+	window_light.multimesh.transform_format=MultiMesh.TRANSFORM_3D
+	var light_patch:=PlaneMesh.new()
+	light_patch.size=Vector2(1.55,2.65)
+	window_light.multimesh.mesh=light_patch
+	view.add_child(window_light)
 	view.add_child(projection)
 	projection.hide()
 	current_decal.name = "RiverCurrent"
@@ -259,13 +310,16 @@ func open_door(amount: float) -> void:
 
 func sync_atmosphere(street, weather, hour: float, migration: bool, frozen: bool) -> void:
 	register_wind = weather.wind
-	var light_level := maxf(Lighting.lamplight(hour), float(weather.cloud_cover) * .70)
-	traffic.update(street, DEPTH, ground_view, light_level)
+	if not is_equal_approx(sand_haze, weather.dust):
+		sand_haze = weather.dust
+		last_light = Vector4.INF
 	weather_field.update(ground_view, DEPTH, weather, migration and hour >= 17.0, Plan.landmark("wood_bridge") + Vector2(4,8), frozen)
 	_material("stone").roughness = lerpf(.91, .43, clampf(float(weather.rain) * 1.2, 0, 1))
 	light_at(hour, weather.cloud_cover, weather.flash, weather.lamp_voltage)
 
 func set_day(day: int) -> void:
+	if lunar_day!=day: last_light=Vector4.INF
+	lunar_day=day
 	var current := Seasons.at_day(day)
 	if current == season: return
 	var first := season < 0
@@ -283,6 +337,9 @@ func advance_outdoors(delta: float, frozen: bool) -> void:
 	if is_instance_valid(board): board.advance(delta,register_wind,door_camera>.06)
 	seasonal_ground.advance(delta,frozen,camera.basis)
 	if not frozen: walkway_time += delta
+	if enhanced_lighting: district.set_cloud_time(walkway_time)
+	atmosphere.advance(camera, ground_view, walkway_time, delta, frozen)
+	wildlife.update(self,lunar_day,delta,frozen)
 	for i in range(walkers.size()):
 		var speed := .066 if i==0 else .014
 		var next := fposmod(promenade[i]+(0. if frozen else delta*speed),2.)
@@ -299,9 +356,40 @@ func advance_outdoors(delta: float, frozen: bool) -> void:
 		sync_actor(str(actor.name),actor,p,false)
 		if not frozen: seasonal_ground.observe(str(actor.name),p,ground_view)
 
+func _plant_brush() -> void:
+	var source:Node3D=_service_model("brush").instantiate()
+	var part:=source.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D
+	var patch:=MultiMeshInstance3D.new()
+	var mesh:=part.mesh.duplicate() as Mesh
+	for i in mesh.get_surface_count():mesh.surface_set_material(i,_prop_surface(mesh.surface_get_material(i)))
+	patch.multimesh=MultiMesh.new()
+	patch.multimesh.transform_format=MultiMesh.TRANSFORM_3D
+	patch.multimesh.mesh=mesh
+	var sites:=[Vector2(454,430),Vector2(543,374),Vector2(1294,399),Vector2(1001,490),Vector2(578,700),Vector2(906,757)]
+	patch.multimesh.instance_count=sites.size()*8
+	for n in patch.multimesh.instance_count:
+		var cell:=Plan.from_art(sites[floori(n/8.)])+Vector2.from_angle(n*2.4)*(.25+fmod(n*.61,1.35))
+		var at:=Plan.foot_point(cell)
+		var basis:=Basis(Vector3.UP,n*.82).scaled(Vector3.ONE*(1.7+fmod(n*.47,.8)))
+		patch.multimesh.set_instance_transform(n,Transform3D(basis,at))
+	patch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	patch.name="RiverBrush"
+	view.add_child(patch)
+	source.free()
+
 func _promenade_position(index: int,cycle: float) -> Vector2:
 	var t:=cycle if cycle<1. else 2.-cycle
 	return Plan.route(GroundEffects.COURT_PATH,t) if index==0 else Plan.from_art(Plan.route(Plan.GUEST_PATH,t*.62))
+
+func _prepare_garden() -> void:
+	for tree: Sprite3D in garden.get_children():
+		if tree.texture.resource_path.get_file().get_basename() not in ["spruce", "hemlock"]: continue
+		if not tree_paints.has(tree.texture):
+			var paint := ShaderMaterial.new()
+			paint.shader = preload("res://scripts/visuals/seasonal_tree.gdshader")
+			paint.set_shader_parameter("bark_and_needles", tree.texture)
+			tree_paints[tree.texture] = paint
+		tree.material_override = tree_paints[tree.texture]
 
 func _tint_season(weights: Vector3) -> void:
 	season_weights = weights
@@ -310,29 +398,75 @@ func _tint_season(weights: Vector3) -> void:
 	var color := Color.WHITE.lerp(Color("def1c7"),weights.x*.40)
 	color = color.lerp(Color("f1bf82"),weights.y*.72)
 	color = color.lerp(Color("cadaef"),weights.z*.75)
-	for item: Sprite3D in garden.get_children(): item.modulate = color
+	for paint in tree_paints.values(): paint.set_shader_parameter("season_weights", weights)
+	for item: Sprite3D in garden.get_children():
+		if item.material_override == null: item.modulate = color
 
 func light_at(hour: float, overcast: float, flash: float, voltage: float) -> void:
+	var enhanced := Preferences.enhanced_lighting
+	if enhanced_lighting != enhanced:
+		enhanced_lighting = enhanced
+		last_light = Vector4.INF
+		environment.glow_enabled = enhanced
+		environment.glow_intensity = .54
+		environment.glow_hdr_threshold = .94
+		environment.glow_hdr_scale = 1.3
+		environment.glow_bloom = .025
+		projected_glass.set_shader_parameter("enhanced_lighting", enhanced)
 	var night := Lighting.lamplight(hour)
+	if is_instance_valid(room_shadow_lamp):
+		# Spend one extra shadow slot on the main dining-room light at close range.
+		var center := room_shadow_lamp.global_position
+		var near := ground_view.size.x < 44. and ground_view.grow(2.).has_point(Vector2(center.x,center.z / DEPTH))
+		room_shadow_lamp.shadow_enabled = enhanced and night > .62 and (gate_preview or door_camera > .06 or (near and exterior_amount < .25))
 	if not porch_lamps.is_empty():
 		var door_cell := Vector2(doorway.position.x, doorway.position.z/DEPTH)
 		var close_to_porch := door_camera > .06 or (ground_view.size.x < 25. and ground_view.grow(1.).has_point(door_cell))
 		porch_lamps[0].shadow_enabled = gate_preview or (close_to_porch and (door_camera > .06 or night > .18 or overcast > .45))
 	var inputs := Vector4(hour, overcast, flash, voltage)
-	if construction.is_empty() and inputs == last_light: return
+	if inputs == last_light: return
 	# New lamps and wings finishing their reveal need a final update at the same hour.
-	last_light = inputs if construction.is_empty() else Vector4.INF
+	last_light = inputs
 	district.set_dusk(night)
+	district.set_moon(lunar_day,night*(1.-overcast))
+	var sun:=Lighting.sun_direction(hour)
+	var clear_light := (1. - overcast) * (1. - night) * (1. - flash)
+	var tree_tint := Color.WHITE.lerp(Color("7b9fbc"), night * .73).lerp(Color("b2b2ac"), overcast * .44)
+	for paint in tree_paints.values(): paint.set_shader_parameter("dusk_tint", tree_tint)
+	district.set_radiance(enhanced, clear_light)
+	window_light.visible=night<.92 and overcast<.98
+	projected_glass.set_shader_parameter("travel",-sun.x)
+	projected_glass.set_shader_parameter("stretch",lerpf(1.16,.72,sun.y))
+	projected_glass.set_shader_parameter("strength",(.30+.26*absf(sun.x))*(1.-night)*(1.-overcast*.87))
+	var minute := roundi(hour * 60.)
+	if minute != last_sun_minute:
+		last_sun_minute = minute
+		light.basis = Basis.looking_at(-Lighting.sun_direction(minute / 60.), Vector3.UP)
 	light.light_color = Lighting.sample(hour, Lighting.KEY).lerp(Color("c7d4e3"), overcast * .60)
-	light.light_energy = lerpf(1.00, .26, night) * (1.0 - overcast * .50) + flash * .60
+	light.light_energy = lerpf(1.00, lerpf(.40,.93,Lighting.moon_light(lunar_day)), night) * (1.0 - overcast * .50) + flash * .60
+	light.light_color = light.light_color.lerp(Color("e7ba7b"), sand_haze * (.55 if enhanced else .34))
+	light.light_energy *= 1. - sand_haze * (.32 if enhanced else .18)
 	environment.background_color = Color("9a9f8e").lerp(Color("26364a"), night)
-	environment.ambient_light_color = Color("dfd9b9").lerp(Color("829cc7"), night)
-	environment.ambient_light_energy = lerpf(.68, .54, night) + flash * .22
+	environment.ambient_light_color = Color("d2deeb").lerp(Color("829cc7"), night)
+	environment.ambient_light_energy = lerpf(.68, lerpf(.62,.76,Lighting.moon_light(lunar_day)), night) + flash * .22
+	if enhanced:
+		var golden_hour := (1. - smoothstep(8.1,11.5,hour) if hour < 12. else smoothstep(15.,18.4,hour)) * clear_light
+		light.light_color = light.light_color.lerp(Color("ffc390"), golden_hour * .32)
+		light.light_energy *= 1.08 + .28 * clear_light
+		environment.ambient_light_color = environment.ambient_light_color.lerp(Color("b1c9e4"), .33 * clear_light)
+		environment.ambient_light_energy *= 1. - .19 * clear_light - .12 * night
+	atmosphere.set_light(enhanced, (1. - night) * (1. - overcast * .46), night, overcast, sand_haze, hour, season)
+	if atmosphere.mirror:
+		atmosphere.mirror.environment.background_color = environment.background_color
+		atmosphere.mirror.environment.ambient_light_color = environment.ambient_light_color
+		atmosphere.mirror.environment.ambient_light_energy = environment.ambient_light_energy
 	for lamp in lanterns:
 		var level := smoothstep(.98, BUILD_SECONDS, float(construction.get(lamp.get_meta("wing_id", ""), BUILD_SECONDS)))
 		lamp.light_energy = (.10 + maxf(night, overcast * .65) * .65) * voltage * level * float(lamp.get_meta("flame_gain",1.0))
+		if enhanced: lamp.light_energy *= 1.32 + .56 * night
 	if entrance_glass != null:
 		entrance_glass.emission_energy_multiplier = (.11 + maxf(night,overcast*.65)*.51)*voltage
+		if enhanced: entrance_glass.emission_energy_multiplier += (1.22 * night + .23 * overcast) * voltage
 	if is_instance_valid(porch_sky):
 		porch_sky.light_color = environment.ambient_light_color.lerp(Color("c1d6e0"),.55)
 		porch_sky.light_energy = .22 + .23*night + flash*.21
@@ -375,9 +509,31 @@ func sync_layout(layout: Dictionary, street, hide_fixture: String) -> void:
 func show_exterior(amount: float, _unlocked: int) -> void:
 	if is_equal_approx(exterior_amount, amount): return
 	exterior_amount = amount
+	if porch_canopy:porch_canopy.visible=amount>.04 or gate_preview or door_camera>.04
 	for ceiling in ceiling_panels: ceiling.visible = amount > .001
 	canopy.set_cover(amount)
 	for panel in roof_panels: panel.visible = amount > .001
+
+func _add_roof_caster(mesh_instance: MeshInstance3D) -> void:
+	var holder := mesh_instance.get_parent()
+	var caster := MeshInstance3D.new()
+	caster.name = "OpaqueRoofShadow"
+	caster.mesh = mesh_instance.mesh
+	caster.transform = mesh_instance.transform
+	caster.material_override = roof_shadow_surface
+	caster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	holder.add_child(caster)
+	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func _keep_roof_shadows() -> void:
+	if bake_shells: return
+	for roof in roof_panels: _add_roof_caster(roof)
+	for edge in canopy.front_pieces: _add_roof_caster(edge)
+	for ceiling in ceiling_panels:
+		for piece: MeshInstance3D in ceiling.find_children("*", "MeshInstance3D", true, false):
+			_add_roof_caster(piece)
+			var shadow := ceiling.get_child(-1) as MeshInstance3D
+			shadow.reparent(ceiling.get_parent(), true)
 
 func _clear(parent: Node3D) -> void:
 	for child in parent.get_children():
@@ -415,6 +571,10 @@ func sync_actor(id: String, actor: Node2D, cell: Vector2, hero_inside: bool) -> 
 			seasonal_ground.observe(id,cell,ground_view)
 		else: seasonal_ground.forget(id)
 	var sprite: AnimatedSprite2D = actor.sprite
+	if not actor.appearance.is_empty() and sprite.sprite_frames.get_meta("hero_asset","") != actor.appearance:
+		sprite.hide()
+		if actor_planes.has(id):actor_planes[id].hide()
+		return
 	if not actor.uses_world_sprite:
 		actor.uses_world_sprite = true
 		sprite.hide()
@@ -430,8 +590,21 @@ func sync_actor(id: String, actor: Node2D, cell: Vector2, hero_inside: bool) -> 
 	var cycle := .67 if str(actor.visual_key).begins_with("minion_") or actor.visual_key in ["normal","chef","waiter"] else .94
 	if actor.visual_key=="riverclaw": cycle=.61
 	if actor.visual_key=="minion_siege": cycle=.46
-	var walking: bool=actor.gait.orient(actor,ground,camera,cycle)
+	var casting:bool=actor.cast_phase>=0. and actor.spell_frames!=null
+	var walking: bool=not casting and actor.gait.orient(actor,Vector3(cell.x,0.,cell.y*DEPTH),camera,cycle)
+	if actor.seated:
+		var direction := Vector3(actor.seat_heading.x, 0., actor.seat_heading.y)
+		var depth := direction.dot(camera.basis.z)
+		var pose: StringName = &"walk_away" if depth < -.35 else (&"walk" if depth > .35 else &"walk_side")
+		if sprite.sprite_frames.has_animation(pose):
+			sprite.pause()
+			sprite.animation = pose
+			sprite.frame = 0
+			sprite.flip_h = pose == &"walk_side" and ((direction.dot(camera.basis.x) < 0.) != actor.faces_left)
 	var frame := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	if casting:
+		var frames:SpriteFrames=actor.spell_frames
+		frame=frames.get_frame_texture(&"default",clampi(floori(actor.cast_phase*frames.get_frame_count(&"default")),0,frames.get_frame_count(&"default")-1))
 	if frame == null: return
 	if plane == null:
 		plane = Sprite3D.new()
@@ -450,21 +623,33 @@ func sync_actor(id: String, actor: Node2D, cell: Vector2, hero_inside: bool) -> 
 	var art_factor: float = actor.sprite_base_scale * actor.art_scale
 	plane.pixel_size = art_factor / 48.0
 	var sole: Vector2 = frame.get_meta("sole",Vector2(.5,.5-actor.sprite_base_offset.y/(art_factor*frame.get_height())))
-	plane.offset=Vector2(0,(sole.y-.5)*frame.get_height())
+	var pivot: Vector2 = frame.get_meta("pivot", sole)
+	var pivot_x := 1. - pivot.x if plane.flip_h else pivot.x
+	plane.offset = Vector2((.5 - pivot_x) * frame.get_width(), (pivot.y - .5) * frame.get_height())
 	var breath := 1.
 	if sprite.animation == &"idle":
 		breath += .015*sin(walkway_time*2.65+float(id.hash()%24))
-	var to_camera := Vector3(camera.basis.z.x,0,camera.basis.z.z).normalized()
-	plane.basis=Basis(Vector3.UP,atan2(to_camera.x,to_camera.z))*Basis.from_scale(Vector3(1,breath*1.27,1))
-	plane.position=ground
-	if walking:
-		actor.gait.draw(plane,frame,atlas,skin.normal,skin.armour,sole,cycle,actor.visual_key=="minion_siege",hero_inside,gate_y,indoors)
+	plane.basis = camera.global_basis.orthonormalized() * Basis.from_scale(Vector3(1,breath,1))
+	if actor.departure_mood>.0:
+		plane.basis=plane.basis*Basis(Vector3.BACK,-.055+.025*sin(walkway_time*2.4))
+	plane.position = ground + Vector3.UP * actor.flight_height
+	var shape: String = {"mosskeeper":"toad","riverclaw":"crab","minion_siege":"cart"}.get(actor.visual_key,"person")
+	var seated_person: bool = actor.seated and shape == "person"
+	if actor.seated and not seated_person: plane.position.y += .37
+	if walking or seated_person:
+		var legs := Vector3.ZERO
+		var seat_height := 0.
+		if seated_person:
+			# Bend towards the table, with shoes on the tile and hips on the
+			# physical chair cushion. Feet and torso have distinct depth.
+			legs = plane.global_basis.inverse() * Vector3(actor.seat_heading.x,0,actor.seat_heading.y).normalized() * .19
+			seat_height = (.444-ground.y) * camera.global_basis.y.y
+		actor.gait.draw(plane,frame,atlas,skin.normal,skin.armour,sole,cycle,shape=="cart" or actor.wing_phase >= 0.,hero_inside,legs,seat_height)
 	else: actor.gait.idle(plane)
-	var shape: String={"mosskeeper":"toad","riverclaw":"crab","minion_siege":"cart"}.get(actor.visual_key,"person")
-	var physical_height:=float(frame.get_height())*plane.pixel_size*1.27*(.86 if shape=="person" else .67)
-	crew_shadows.show_actor(id,shape,ground,maxf(.35,physical_height),actor.gait.heading,fposmod(actor.gait.travelled/cycle,1.),walking)
+	var physical_height:=float(frame.get_height())*plane.pixel_size*(.86 if shape=="person" else .67)
+	crew_shadows.show_actor(id,shape,ground,maxf(.35,physical_height*(.75 if actor.seated else 1.)),actor.gait.heading,fposmod(actor.gait.travelled/cycle,1.),walking)
 	var outline := plane.get_node_or_null("ThroughWall") as Sprite3D
-	if hero_inside and not walking:
+	if hero_inside and not walking and not seated_person:
 		if outline == null:
 			outline = Sprite3D.new()
 			outline.name = "ThroughWall"
@@ -480,6 +665,42 @@ func sync_actor(id: String, actor: Node2D, cell: Vector2, hero_inside: bool) -> 
 		outline.show()
 	elif outline != null:
 		outline.hide()
+	_sync_service_item(plane, actor, ground)
+
+func _sync_service_item(plane: Sprite3D, actor, ground: Vector3) -> void:
+	var icon := plane.get_node_or_null("ServiceItem") as Sprite3D
+	var art: Texture2D = actor.service_item
+	if art == null:
+		if icon != null: icon.hide()
+		return
+	if icon == null:
+		icon = Sprite3D.new()
+		icon.name = "ServiceItem"
+		icon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		icon.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		var ink := ShaderMaterial.new()
+		ink.shader = ServiceItem
+		icon.material_override = ink
+		plane.add_child(icon)
+	if icon.texture != art:
+		icon.texture = art
+		icon.pixel_size = .62 / maxf(1.,maxf(art.get_width(),art.get_height()))
+		var ink := icon.material_override as ShaderMaterial
+		if art is AtlasTexture:
+			var rect: Rect2 = art.region
+			var extent: Vector2 = art.atlas.get_size()
+			ink.set_shader_parameter("item",art.atlas)
+			ink.set_shader_parameter("bounds",Vector4(rect.position.x/extent.x,rect.position.y/extent.y,rect.size.x/extent.x,rect.size.y/extent.y))
+		else:
+			ink.set_shader_parameter("item",art)
+			ink.set_shader_parameter("bounds",Vector4(0.,0.,1.,1.))
+	var face := camera.global_basis.orthonormalized()
+	var at := plane.global_position + face.x * .43 + face.y * .76 + face.z * .11
+	if actor.serving_on_table:
+		var heading: Vector2 = actor.seat_heading
+		at = ground + Vector3(-heading.x*.62,.76,-heading.y*.62*DEPTH) + face.z * .08
+	icon.global_transform = Transform3D(face,at)
+	icon.show()
 
 func remove_actor(id: String) -> void:
 	crew_shadows.remove_actor(id)
@@ -491,6 +712,7 @@ func remove_actor(id: String) -> void:
 
 func _xray_material(sheet: Texture2D) -> ShaderMaterial:
 	if not xray_materials.has(sheet):
+		if xray_materials.size()>=12:xray_materials.erase(xray_materials.keys()[0])
 		var mat := ShaderMaterial.new()
 		mat.shader = X_RAY
 		mat.set_shader_parameter("character", sheet)
@@ -499,6 +721,7 @@ func _xray_material(sheet: Texture2D) -> ShaderMaterial:
 
 func _actor_materials(sheet: Texture2D) -> Dictionary:
 	if actor_materials.has(sheet):return actor_materials[sheet]
+	if actor_materials.size()>=14:actor_materials.erase(actor_materials.keys()[0])
 	var baked: Texture2D = sheet.get_meta("normal_atlas") if sheet.has_meta("normal_atlas") else null
 	if baked==null and sheet.resource_path.begins_with("res://assets/crew/"):
 		baked=load(sheet.resource_path.get_basename()+"-normal.png")
@@ -512,6 +735,7 @@ func _actor_materials(sheet: Texture2D) -> Dictionary:
 	var mat:=ShaderMaterial.new()
 	mat.shader=preload("res://scripts/visuals/crew_surface.gdshader")
 	mat.set_shader_parameter("paint",sheet)
+	mat.set_shader_parameter("atlas_grid", sheet.get_meta("atlas_grid",Vector2(4,roundf(4.*sheet.get_height()/sheet.get_width()))))
 	mat.set_shader_parameter("relief",baked)
 	mat.set_shader_parameter("armour",armour)
 	var mirror:=mat.duplicate() as ShaderMaterial
@@ -519,7 +743,110 @@ func _actor_materials(sheet: Texture2D) -> Dictionary:
 	actor_materials[sheet]={"front":mat,"mirrored":mirror,"normal":baked,"armour":armour}
 	return actor_materials[sheet]
 
+func shell_path(layout: Dictionary) -> String:
+	var kitchen:=Grid.kitchen_bounds(layout)
+	var shape := [int(layout.width),int(layout.height),Grid.vec(layout.entrance),Grid.vec(layout.exit),int(kitchen.left),int(kitchen.top),int(kitchen.right),int(kitchen.bottom)]
+	for id in layout.get("unlocked_plots",[]):shape.append(str(id))
+	for plot in layout.get("plots",[]):
+		var b:Dictionary=plot.bounds
+		shape.append([str(plot.id),int(b.left),int(b.top),int(b.right),int(b.bottom)])
+	for wall in layout.get("wall_cells",[]):shape.append(Grid.vec(wall))
+	return "res://assets/tavern/shells/"+str(shape).md5_text()+".scn"
+
+func warm_expansion(layout: Dictionary, next: Dictionary) -> void:
+	if bake_shells or next.is_empty():return
+	if not warming_shell.is_empty():
+		if ResourceLoader.load_threaded_get_status(warming_shell)==ResourceLoader.THREAD_LOAD_LOADED:
+			warmed_shell=ResourceLoader.load_threaded_get(warming_shell)
+			warming_shell=""
+		else:return
+	var planned:=str(room_signature)+"/"+str(next.id)
+	if planned==warmed_for:return
+	warmed_for=planned
+	var future:=layout.duplicate()
+	future.unlocked_plots=layout.unlocked_plots.duplicate()
+	future.unlocked_plots.append(next.id)
+	var path:=shell_path(future)
+	if warmed_shell!=null and warmed_shell.resource_path==path:return
+	if ResourceLoader.exists(path) and ResourceLoader.load_threaded_request(path,"PackedScene")==OK:warming_shell=path
+
+func _restore_shell(layout: Dictionary,packed: PackedScene) -> void:
+	var previous:=rooms
+	rooms=packed.instantiate() as Node3D
+	view.add_child(rooms)
+	view.remove_child(previous)
+	previous.queue_free()
+	wings.clear()
+	roof_panels.clear()
+	ceiling_panels.clear()
+	canopy.begin()
+	canopy.large_hall="kitchen_extension" in layout.unlocked_plots
+	for paint in [canopy.coverage,canopy.rim_paint]:paint.set_shader_parameter("mature",canopy.large_hall)
+	for line in rooms.get_meta("outline"):
+		canopy.add_run(line.owner,line.path)
+	lanterns.clear()
+	room_shadow_lamp = null
+	for wing in rooms.get_children():
+		var id:=str(wing.name)
+		wings[id]={"floor":wing.get_node("floor"),"frame":wing.get_node("frame"),"roof":wing.get_node("roof"),"anchor":wing.get_meta("joint"),"across":wing.get_meta("across")}
+		for lamp in wing.find_children("*","OmniLight3D",true,false):lanterns.append(lamp)
+		var soffit=wing.get_node("roof/Soffit")
+		ceiling_panels.append(soffit)
+		soffit.visible=exterior_amount>.001
+		for part in wing.get_node("roof").get_children():
+			if not part is MeshInstance3D:continue
+			var key:String=part.get_meta("canopy_paint","")
+			if canopy.rear_materials.has(key):part.material_override=canopy.rear_materials[key]
+			elif not key.is_empty():part.material_override=canopy.get(key)
+			if part.name=="JoinedRoof":
+				roof_panels.append(part)
+				part.visible=exterior_amount>.001
+			if part.name in ["FrontEaveTiles","FrontFascia"]:canopy.front_pieces.append(part)
+	canopy.set_cover(exterior_amount)
+	_keep_roof_shadows()
+	weather_field.shelter_rooms(rooms.get_meta("plots"),DEPTH)
+	atmosphere.shelter_rooms(rooms.get_meta("plots"))
+	_set_window_patches(layout,rooms.get_meta("plots"))
+	house_bounds=Rect2(Grid.occupied_bounds(layout)).grow_individual(2.8,5.,2.4,1.8)
+	_ensure_frontage(Grid.vec(layout.entrance))
+	lanterns.append_array(porch_lamps)
+	_select_room_shadow_lamp()
+	last_light=Vector4.INF
+	for id in construction.keys():
+		if wings.has(id):_pose_construction(id,construction[id])
+		else:construction.erase(id)
+
+func _set_window_patches(layout: Dictionary, footprints: Dictionary) -> void:
+	var at: Array[Vector3]=[]
+	for area:Rect2i in footprints.values():
+		for x in range(area.position.x+1,area.end.x,3):
+			if Grid.has_room(layout,Vector2i(x,area.position.y-1)):continue
+			at.append(Vector3(x+.45,.086,(area.position.y+1.38)*DEPTH))
+	window_light.multimesh.instance_count=at.size()
+	for i in at.size():
+		window_light.multimesh.set_instance_transform(i,Transform3D(Basis.IDENTITY,at[i]))
+
+func _select_room_shadow_lamp() -> void:
+	var dining_center := Vector3(8.4, 2.1, 12.5 * DEPTH)
+	var closest := INF
+	for lamp in lanterns:
+		if lamp in porch_lamps: continue
+		var distance := lamp.global_position.distance_squared_to(dining_center)
+		if distance < closest:
+			closest = distance
+			room_shadow_lamp = lamp
+	if is_instance_valid(room_shadow_lamp):
+		room_shadow_lamp.shadow_bias = .055
+		room_shadow_lamp.shadow_normal_bias = .22
+
 func _build_rooms(layout: Dictionary) -> void:
+	if not bake_shells:
+		var path:=shell_path(layout)
+		if ResourceLoader.exists(path):
+			var packed:PackedScene=warmed_shell if warmed_shell and warmed_shell.resource_path==path else load(path)
+			if packed!=null:
+				_restore_shell(layout,packed)
+				return
 	last_light = Vector4.INF
 	_clear(rooms)
 	wings.clear()
@@ -527,6 +854,7 @@ func _build_rooms(layout: Dictionary) -> void:
 	ceiling_panels.clear()
 	canopy.begin()
 	lanterns.clear()
+	room_shadow_lamp = null
 	var kitchen := Grid.kitchen_bounds(layout)
 	var geometry_by_room := {}
 	var boundaries := {}
@@ -597,9 +925,13 @@ func _build_rooms(layout: Dictionary) -> void:
 		ceiling.visible=exterior_amount>.001
 		ceiling_panels.append(ceiling)
 		wings[id] = layers
+	rooms.set_meta("plots",footprints)
 	weather_field.shelter_rooms(footprints,DEPTH)
+	atmosphere.shelter_rooms(footprints)
+	_set_window_patches(layout,footprints)
 	roof_panels = canopy.build(wings, footprints, _material("wood"))
 	canopy.set_cover(exterior_amount)
+	_keep_roof_shadows()
 	for panel in roof_panels: panel.visible = exterior_amount > .001
 	house_bounds = Rect2(Grid.occupied_bounds(layout)).grow_individual(2.8,5.,2.4,1.8)
 	var entrance := Grid.vec(layout.entrance)
@@ -635,6 +967,7 @@ func _build_rooms(layout: Dictionary) -> void:
 		chain.block(point,3.01,Vector3(.034,1.65,.034),Color("5f4b39"))
 		chain.finish(wings[owner_id].frame,_material())
 		lanterns.append(lamp)
+	_select_room_shadow_lamp()
 	# Restores and restarts can remove a wing while its reveal is in progress.
 	for id in construction.keys():
 		if not wings.has(id): construction.erase(id)
@@ -663,6 +996,7 @@ func _building_joint(layout: Dictionary,id: String,area: Rect2i) -> Dictionary:
 func _ensure_frontage(entrance: Vector2) -> void:
 	if frontage_gate==entrance and is_instance_valid(doorway): return
 	frontage_gate=entrance
+	court.position.z=(entrance.y-12.)*DEPTH
 	_clear(frontage)
 	porch_lamps.clear()
 	doorway = preload("res://assets/tavern/hinged_door.glb").instantiate() as Node3D
@@ -687,6 +1021,9 @@ func _ensure_frontage(entrance: Vector2) -> void:
 	porch.rotation.y = float(Plan.porch.yaw)
 	porch.position = Vector3(Plan.porch.porch_x,0,(entrance.y+float(Plan.porch.porch_gate_offset))*DEPTH)
 	frontage.add_child(porch)
+	porch_canopy=porch.find_child("PorchCanopy",true,false)
+	if porch_canopy:porch_canopy.visible=exterior_amount>.04 or gate_preview or door_camera>.04
+	_menu_frontage(entrance)
 	_bind_entrance_glass(porch)
 	# Broad, unshadowed sky bounce from the open side of the porch. The small
 	# radius and cut-off keep the cool return local to the frame and brass.
@@ -850,6 +1187,7 @@ func furniture_revealed(fixture_id: String) -> bool:
 	return float(construction.get(wing_id, BUILD_SECONDS)) >= 1.1
 
 func _set_new_furniture(id: String, elapsed: float) -> void:
+	if elapsed>0. and elapsed<1.1:return
 	var ratio := maxf(.001, smoothstep(1.1, BUILD_SECONDS, elapsed))
 	for fixture in fixture_plots:
 		if fixture_plots[fixture] == id:
@@ -858,7 +1196,191 @@ func _set_new_furniture(id: String, elapsed: float) -> void:
 	if furniture_batches.has(id):
 		for batch in furniture_batches[id].values(): batch.refresh()
 
-func _add_furniture_art(scene: PackedScene, anchor: Node3D, wing: String, local_pose: Transform3D) -> void:
+const RecipeArt = preload("res://scripts/visuals/recipe_art.gd")
+var recipe_case: Node3D
+var menu_caption: Label3D
+var menu_samples := Node3D.new()
+var menu_key := ""
+var prop_materials := {}
+var prop_scenes := {}
+
+func _prop_surface(base: StandardMaterial3D) -> StandardMaterial3D:
+	var key := base.resource_name
+	if prop_materials.has(key): return prop_materials[key]
+	var mat := base.duplicate() as StandardMaterial3D
+	mat.normal_enabled = true
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	match key:
+		"Inn oak":
+			mat.albedo_texture=OAK_ALBEDO
+			mat.normal_texture=OAK_NORMAL
+			mat.albedo_color=Color.WHITE
+		"Dressed stone":
+			mat.albedo_texture=STONE_ALBEDO
+			mat.normal_texture=STONE_NORMAL
+			mat.albedo_color=Color("d7d1bd")
+		_:
+			mat.albedo_texture=preload("res://assets/materials/prop-grain.webp")
+			mat.normal_texture=preload("res://assets/materials/prop-grain-normal.png")
+			mat.normal_scale=.28 if mat.metallic>.4 else .48
+	prop_materials[key]=mat
+	return mat
+
+func _service_model(key: String) -> PackedScene:
+	if not prop_scenes.has(key):prop_scenes[key]=load("res://assets/tavern/service/%s.glb"%key)
+	return prop_scenes[key]
+
+func _menu_frontage(entrance: Vector2) -> void:
+	recipe_case = _service_model("menu_case").instantiate()
+	recipe_case.name = "MenuDisplay"
+	recipe_case.position = Vector3(-2.9,-.45,(entrance.y-1.9)*DEPTH)
+	recipe_case.scale=Vector3.ONE*1.5
+	frontage.add_child(recipe_case)
+	if menu_samples.get_parent():menu_samples.get_parent().remove_child(menu_samples)
+	recipe_case.add_child(menu_samples)
+	var glass:=StandardMaterial3D.new()
+	glass.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.albedo_color=Color(.56,.84,.87,.17)
+	glass.roughness=.19
+	for side in [0,1,2]:
+		var pane:=MeshInstance3D.new()
+		var plate:=BoxMesh.new()
+		plate.size=Vector3(.78,.36,.012) if side==0 else Vector3(.012,.36,.5)
+		pane.mesh=plate
+		pane.material_override=glass
+		pane.position=Vector3(0,.92,.25) if side==0 else Vector3(-.39 if side==1 else .39,.92,0.)
+		pane.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		recipe_case.add_child(pane)
+	var sign:Node3D=_service_model("menu_sign").instantiate()
+	sign.name="TodaysMenu"
+	sign.position=recipe_case.position+Vector3(-.82,0.,.54)
+	sign.scale=Vector3.ONE*1.5
+	frontage.add_child(sign)
+	menu_caption=Label3D.new()
+	menu_caption.text=tr("今日菜谱")
+	menu_caption.font=preload("res://assets/fonts/body.tres")
+	menu_caption.font_size=28
+	menu_caption.pixel_size=.0027
+	menu_caption.outline_size=3
+	menu_caption.modulate=Color("ffe5aa")
+	menu_caption.position=Vector3(0,.65,.055)
+	sign.add_child(menu_caption)
+	for root_node in [recipe_case,sign]:
+		for piece:MeshInstance3D in root_node.find_children("*","MeshInstance3D",true,false):
+			for i in piece.mesh.get_surface_count():
+				var source:=piece.mesh.surface_get_material(i) as StandardMaterial3D
+				if source:piece.set_surface_override_material(i,_prop_surface(source))
+	menu_key=""
+
+func set_menu(items: Array, recipes: Dictionary) -> void:
+	if not is_instance_valid(menu_caption):return
+	var signature:=TranslationServer.get_locale()+str(items)
+	if menu_key==signature:return
+	menu_key=signature
+	_clear(menu_samples)
+	var names:=PackedStringArray()
+	for i in items.size():
+		var id:String=items[i]
+		names.append(tr(str(recipes[id].name)))
+		var sample:=Sprite3D.new()
+		sample.texture=RecipeArt.image(id)
+		sample.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		sample.shaded=true
+		sample.double_sided=true
+		sample.rotation.x=-PI*.39
+		var span:=.76/maxi(1,items.size())
+		sample.pixel_size=minf(.27,span)/sample.texture.get_width()
+		sample.position=Vector3(-.38+span*(i+.5),.80,.08)
+		menu_samples.add_child(sample)
+	menu_caption.text=tr("今日菜谱")+"\n"+"\n".join(names)
+
+func _display_trophy(model: Node3D, id: String) -> void:
+	if relics.is_empty():
+		var entries: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/relics.json"))
+		for item: Dictionary in entries: relics[item.id] = item
+	if not relics.has(id): return
+	var item: Dictionary = relics[id]
+	var sculpture: PackedScene = load("res://assets/tavern/trophies/%s.glb" % item.art)
+	var display := sculpture.instantiate() as Node3D
+	display.name = "GalleryTrophy"
+	display.position.y = .34
+	display.scale = Vector3.ONE * 1.35
+	model.add_child(display)
+	for piece: MeshInstance3D in display.find_children("*","MeshInstance3D",true,false):
+		for i in piece.mesh.get_surface_count():
+			var base := piece.mesh.surface_get_material(i) as StandardMaterial3D
+			if base == null: continue
+			base=_prop_surface(base)
+			piece.set_surface_override_material(i,base)
+			if not piece.mesh.surface_get_material(i).resource_name.begins_with("Enamel"):continue
+			if not trophy_paints.has(id):
+				var enamel := base.duplicate() as StandardMaterial3D
+				enamel.albedo_color = Color(item.color)
+				trophy_paints[id] = enamel
+			piece.set_surface_override_material(i, trophy_paints[id])
+
+func set_table_reveal(enabled: bool) -> void:
+	if reveal_tables == enabled: return
+	reveal_tables = enabled
+	for finish: Dictionary in table_finishes.values():
+		finish.surface.next_pass = finish.reveal if enabled else null
+
+func _table_mesh(source: Mesh) -> Mesh:
+	# Each GLB has separate wood, enamel, metal and ceramic surfaces. Share
+	# both passes across every instance, including the table being carried.
+	var mesh := source.duplicate() as Mesh
+	for i in mesh.get_surface_count():
+		var original := source.surface_get_material(i) as StandardMaterial3D
+		if original == null: continue
+		if not table_finishes.has(original):
+			var base := original.duplicate() as StandardMaterial3D
+			var through := ShaderMaterial.new()
+			through.shader = TABLE_REVEAL
+			through.render_priority = 1
+			through.set_shader_parameter("pigment",base.albedo_color)
+			if base.albedo_texture != null: through.set_shader_parameter("grain",base.albedo_texture)
+			base.next_pass = through if reveal_tables else null
+			table_finishes[original] = {"surface":base,"reveal":through}
+		mesh.surface_set_material(i,table_finishes[original].surface)
+	return mesh
+
+func _fixture_pose(f: Dictionary) -> Transform3D:
+	var area := Grid.footprint(f)
+	var center := Vector2(area.position) + Vector2(area.size) * .5
+	var angle := -Grid.rotation(f) * PI * .5 if area.size == Vector2i.ONE else 0.
+	return Transform3D(Basis(Vector3.UP,angle), Vector3(center.x,0.,center.y*DEPTH))
+
+func _table_art(f: Dictionary, model: Node3D, wing: String, moving := false) -> void:
+	var area := Grid.footprint(f)
+	var scale_factor := Vector3(area.size.x*.97,1.05,area.size.y*DEPTH*.97)
+	_add_furniture_art(DINING_TABLE,model,wing,Transform3D(Basis.from_scale(scale_factor),Vector3.ZERO),moving)
+	for cell: Vector2i in Grid.interaction_cells(f):
+		var seat := Grid.chair_position(f,cell)
+		var outward := Vector2(cell)-seat
+		var position_3d := Vector3(seat.x+.5,.065,(seat.y+.5)*DEPTH)
+		var pose := Transform3D(Basis(Vector3.UP,atan2(outward.x,outward.y)),position_3d)
+		_add_furniture_art(DINING_CHAIR,model,wing,model.transform.affine_inverse()*pose,moving)
+
+func move_fixture_preview(fixture: Dictionary, cell: Vector2i, rotation_override := -1) -> void:
+	if fixture.is_empty():
+		table_preview.hide()
+		return
+	var rotation := rotation_override if fixture.type=="decoration" and rotation_override>=0 else Grid.rotation(fixture)
+	var shape := [fixture.id,fixture.type,fixture.get("capacity",1),rotation]
+	if table_preview.visible and shape == preview_shape and cell == preview_cell: return
+	preview_cell = cell
+	var ghost := fixture.duplicate()
+	ghost.rotation=rotation
+	ghost.pos = [cell.x,cell.y]
+	table_preview.transform = _fixture_pose(ghost)
+	if shape != preview_shape:
+		preview_shape = shape
+		_clear(table_preview)
+		_populate_fixture(ghost,table_preview,"",true)
+	table_preview.position.y = .13
+	table_preview.show()
+
+func _add_furniture_art(scene: PackedScene, anchor: Node3D, wing: String, local_pose: Transform3D, moving := false) -> void:
 	if not furniture_parts.has(scene):
 		var original := scene.instantiate() as Node3D
 		var parts: Array = []
@@ -870,9 +1392,22 @@ func _add_furniture_art(scene: PackedScene, anchor: Node3D, wing: String, local_
 			while current != original:
 				relative = current.transform * relative
 				current = current.get_parent_node_3d()
-			parts.append({"mesh":piece.mesh, "pose":original.transform * relative})
+			var mesh := _table_mesh(piece.mesh) if scene in [DINING_TABLE,DINING_CHAIR] else piece.mesh
+			if scene.resource_path.begins_with("res://assets/tavern/service/"):
+				mesh=piece.mesh.duplicate()
+				for slot in mesh.get_surface_count():
+					var base:=mesh.surface_get_material(slot) as StandardMaterial3D
+					if base:mesh.surface_set_material(slot,_prop_surface(base))
+			parts.append({"mesh":mesh, "pose":original.transform * relative})
 		original.free()
 		furniture_parts[scene] = parts
+	if moving:
+		for part in furniture_parts[scene]:
+			var piece := MeshInstance3D.new()
+			piece.mesh = part.mesh
+			piece.transform = local_pose * part.pose
+			anchor.add_child(piece)
+		return
 	if not furniture_batches.has(wing): furniture_batches[wing] = {}
 	var room: Dictionary = furniture_batches[wing]
 	for part in furniture_parts[scene]:
@@ -886,6 +1421,8 @@ func _build_fixtures(layout: Dictionary) -> void:
 	_clear(fixtures)
 	furniture_batches.clear()
 	fixture_models.clear()
+	stove_embers.clear()
+	ember_tick = -2
 	fixture_plots.clear()
 	for f in layout.facilities:
 		if not Grid.placed(f): continue
@@ -893,47 +1430,90 @@ func _build_fixtures(layout: Dictionary) -> void:
 		fixtures.add_child(model)
 		fixture_models[f.id] = model
 		fixture_plots[f.id] = str(Grid.plot_at(layout, Vector2i(Grid.vec(f.pos))).get("id", ""))
-		var area: Rect2i = Grid.footprint(f)
-		var center := Vector2(area.position) + Vector2(area.size) * .5
-		model.position = Vector3(center.x, 0, center.y * DEPTH)
-		if area.size == Vector2i.ONE:
-			model.rotate_y(-Grid.rotation(f) * PI * .5)
-		var mesh := Geometry.new()
-		var glow := Geometry.new()
-		match f.type:
-			"table":
-				var table_scale := Vector3(area.size.x * .97, 1.05, area.size.y * DEPTH * .97)
-				_add_furniture_art(DINING_TABLE, model, fixture_plots[f.id], Transform3D(Basis.from_scale(table_scale), Vector3.ZERO))
-				for cell: Vector2i in Grid.interaction_cells(f):
-					var seat := Grid.chair_position(f, cell)
-					var outward := Vector2(cell) - seat
-					var at := Vector3(seat.x+.5, .065, (seat.y+.5)*DEPTH)
-					var pose := Transform3D(Basis(Vector3.UP, atan2(outward.x,outward.y)), at)
-					_add_furniture_art(preload("res://assets/tavern/dining_chair.glb"), model, fixture_plots[f.id], model.transform.affine_inverse() * pose)
-			"trophy_shop":
-				mesh.block(Vector2.ZERO,.22,Vector3(.91,.42,.76),STONE)
-				var coffer:=preload("res://assets/tavern/hextech_coffer.glb").instantiate() as Node3D
-				coffer.name="HextechCoffer"
-				coffer.position.y=.44
-				model.add_child(coffer)
-			"stove":
-				_add_furniture_art(STOVE, model, fixture_plots[f.id], Transform3D.IDENTITY)
-			"wall":
-				mesh.block(Vector2.ZERO, .36, Vector3(.94, .70, .22), TIMBER)
-				mesh.block(Vector2.ZERO, .73, Vector3(.98, .095, .28), BRASS.darkened(.31))
-			"trophy":
-				mesh.block(Vector2.ZERO, .23, Vector3(.56, .42, .56), STONE)
-				mesh.block(Vector2.ZERO, .58, Vector3(.27, .35, .28), BRASS)
-				glow.block(Vector2.ZERO, .77, Vector3(.28, .06, .24), Color("d9ae6f"))
-			"decoration":
-				mesh.block(Vector2.ZERO, .15, Vector3(area.size.x * .74, .26, area.size.y * .66), TIMBER)
-				_tree(mesh, Vector2.ZERO, .42)
-			_:
-				mesh.block(Vector2.ZERO, .28, Vector3(.86, .53, .73), TIMBER)
-				mesh.block(Vector2.ZERO, .59, Vector3(.92, .12, .80), Color("baa176"))
-				mesh.block(Vector2(.18, -.11), .68, Vector3(.30, .11, .28), Color("5f746c"))
-		mesh.finish(model, _material("wood" if f.type in ["table", "wall", "slot", "cashier", "decor_shop"] else "plain"))
-		glow.finish(model, _material("glow"))
+		model.transform = _fixture_pose(f)
+		_populate_fixture(f,model,fixture_plots[f.id])
+
+func _add_stove(anchor: Node3D, id: String, moving: bool) -> void:
+	var instance := STOVE.instantiate() as Node3D
+	anchor.add_child(instance)
+	var stove := instance as MeshInstance3D
+	if stove == null: stove = instance.find_child("Cauldron", true, false) as MeshInstance3D
+	if stove == null: return
+	for slot in stove.mesh.get_surface_count():
+		var surface := stove.mesh.surface_get_material(slot) as StandardMaterial3D
+		if surface == null or surface.resource_name != "Stove_embers": continue
+		var embers := surface.duplicate() as StandardMaterial3D
+		embers.albedo_color = Color("49372c")
+		embers.emission_energy_multiplier = .06
+		stove.set_surface_override_material(slot, embers)
+		if not moving: stove_embers[id] = embers
+		break
+
+func sync_stove_embers(sim) -> void:
+	var tick := int(sim.tick) if sim.phase == "DAY" else -1
+	if tick == ember_tick: return
+	ember_tick = tick
+	var active := {}
+	if tick >= 0:
+		for member: Dictionary in sim.staff:
+			var job: Dictionary = member.task
+			if job.get("kind") == "COOK" and job.get("stage") == "ACTION":
+				active[job.stove_id] = clampf(float(tick - job.started_tick) / maxi(1, job.done_tick - job.started_tick), 0., 1.)
+	for id in stove_embers:
+		var surface: StandardMaterial3D = stove_embers[id]
+		var heat := float(active.get(id, -1.))
+		surface.albedo_color = Color("49372c") if heat < 0. else Color("a14419").lerp(Color("ffd278"), heat)
+		surface.emission_energy_multiplier = .06 if heat < 0. else lerpf(.48, 1.55, heat)
+
+func _populate_fixture(f: Dictionary,model: Node3D,wing: String,moving := false) -> void:
+	var area: Rect2i = Grid.footprint(f)
+	var mesh := Geometry.new()
+	var glow := Geometry.new()
+	match f.type:
+		"table":
+			_table_art(f,model,wing,moving)
+		"trophy_shop":
+			mesh.block(Vector2.ZERO,.22,Vector3(.91,.42,.76),STONE)
+			var coffer:=preload("res://assets/tavern/hextech_coffer.glb").instantiate() as Node3D
+			coffer.name="HextechCoffer"
+			coffer.position.y=.44
+			model.add_child(coffer)
+		"stove":
+			_add_stove(model, str(f.id), moving)
+		"wall":
+			mesh.block(Vector2.ZERO, .36, Vector3(.94, .70, .22), TIMBER)
+			mesh.block(Vector2.ZERO, .73, Vector3(.98, .095, .28), BRASS.darkened(.31))
+		"trophy":
+			mesh.block(Vector2.ZERO, .16, Vector3(.65, .32, .60), STONE)
+			_display_trophy(model, str(f.relic_id))
+		"decoration":
+			var shape:=Vector3(area.size.x*.88,1.07,area.size.y*DEPTH*.88)
+			_add_furniture_art(_service_model(f.decoration_id),model,wing,Transform3D(Basis.from_scale(shape),Vector3.ZERO),moving)
+		"order","pass","slot","cashier","decor_shop":
+			_add_furniture_art(_service_model(f.type),model,wing,Transform3D.IDENTITY,moving)
+	mesh.finish(model, _material("wood" if f.type in ["table", "wall", "slot", "cashier", "decor_shop"] else "plain"))
+	glow.finish(model, _material("glow"))
+
+func preview_wall_run(cells: Array, turns: int) -> void:
+	if cells==wall_cells and turns==wall_turns: return
+	wall_cells=cells.duplicate()
+	wall_turns=turns
+	if cells.is_empty():
+		wall_preview.hide()
+		return
+	if wall_preview.multimesh==null:
+		var sample:=Node3D.new()
+		_populate_fixture({"id":"wall_preview","type":"wall","pos":[0,0],"rotation":0},sample,"",true)
+		var batch:=MultiMesh.new()
+		batch.transform_format=MultiMesh.TRANSFORM_3D
+		batch.mesh=(sample.get_child(0) as MeshInstance3D).mesh
+		wall_preview.multimesh=batch
+		sample.free()
+	wall_preview.multimesh.instance_count=cells.size()
+	for i in cells.size():
+		var at:=Vector2i(cells[i])
+		wall_preview.multimesh.set_instance_transform(i,Transform3D(Basis(Vector3.UP,-PI*.5*turns),Vector3(at.x+.5,.10,(at.y+.5)*DEPTH)))
+	wall_preview.show()
 
 func charge_gallery_coffer(tier: int) -> void:
 	var fixture: Node3D = fixture_models.get("trophy_shop")

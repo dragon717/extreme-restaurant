@@ -70,6 +70,7 @@ def build():
         shutil.copy2(HOST / "游玩说明.txt", package)
         licenses = package / "licenses"
         licenses.mkdir()
+        shutil.copy2(ROOT / "assets/input/License.txt", licenses / "Kenney-Input-Prompts.txt")
         for license_file in (ROOT / "assets/fonts").glob("*-OFL.txt"):
             shutil.copy2(license_file, licenses)
         archive = staging / ARCHIVE

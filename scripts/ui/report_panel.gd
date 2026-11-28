@@ -125,17 +125,6 @@ func _animate_goal(chip: Control) -> void:
 func _add_report_views(report: Dictionary, previous: Dictionary, catalog: Dictionary, notices: Array[String], guide_line: String, archive: bool) -> void:
 	var views: TabContainer = %ReportViews
 	views.add_theme_stylebox_override("panel", Style.inset(10,8))
-	var tab_colors = {
-		"tab_selected": [Style.PANEL, Style.GOLD],
-		"tab_unselected": [Style.BG, CARD_BORDER],
-		"tab_hovered": [Style.PANEL_LIGHT, Style.GREEN],
-	}
-	for state in tab_colors:
-		var colors = tab_colors[state]
-		var tab_style = Style.box(colors[0], colors[1], 7, 8)
-		tab_style.content_margin_left = 18
-		tab_style.content_margin_right = 18
-		views.add_theme_stylebox_override(state, tab_style)
 	views.add_theme_color_override("font_selected_color", Style.GOLD)
 	views.add_theme_color_override("font_unselected_color", Style.MUTED)
 

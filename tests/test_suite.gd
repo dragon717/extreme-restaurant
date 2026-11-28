@@ -109,6 +109,13 @@ func verify_faster_dining() -> void:
 	sim.day = 3
 	sim.stars = 1
 	sim.unlock_land_plot("purchase_annex")
+	var previous: Array = sim.shop.duplicate(true)
+	expect(sim.refresh_purchase_offers().ok and sim.shop!=previous and sim.shop_refreshes_left==0 and not sim.refresh_purchase_offers().ok,"SHOP: 每晚可重抽整组三项一次")
+	var checkpoint: Dictionary = sim.export_state()
+	var restored := Sim.new()
+	expect(restored.restore_state(checkpoint).ok and restored.shop_refreshes_left==0 and restored.shop==sim.shop,"SHOP: 读档保留货品与剩余次数")
+	checkpoint.erase("shop_refreshes_left")
+	expect(restored.restore_state(checkpoint).ok and restored.shop_refreshes_left==1,"SHOP: 旧存档兼容当晚刷新额度")
 	var normal = sim.guest_eating_duration("normal")
 	var elder = sim.guest_eating_duration("elder")
 	sim.shop[1] = {"type":"buff","id":"quick_dining","price":180,"bought":false}
@@ -220,6 +227,10 @@ func verify_group_dining() -> void:
 		if not remarks.is_empty() and denied.customers[1].state == "REFUSING":
 			at_door = absf(denied.customers[1].pos.x) < 1.2
 	expect(denied.stats.arrived == 6 and denied.stats.refused == 6 and denied.stats.refused_no_table == 4 and denied.stats.admitted == 0 and denied.customers.size() == 4 and denied._queue_count() == 0, "PARTY: 缺四人桌或容量不足均整组拒绝，队满组不会创建演员")
+	# Let the visible departure finish after the party has complained at the gate.
+	for i in range(Rules.ticks(2.,denied.tick_ms)):
+		if denied.active_customers.is_empty(): break
+		denied.step()
 	expect(remarks == [1] and at_door and denied.active_customers.is_empty(), "PARTY: 缺桌组走到门口抱怨一次才离开")
 
 func verify_guest_mix() -> void:

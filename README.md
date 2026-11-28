@@ -122,3 +122,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/run_game.ps1 -Mode
 ```
 
 测试日志与两种窗口尺寸的街景截图位于 `.local`。
+
+## GM 技能与数值实验室
+
+Mac 双击「启动GM.command」，Windows 双击「启动GM.cmd」。需要 Godot 4.6.3 编辑器，可通过 `GODOT_BIN` 指定位置。GM 入口与普通游戏分开，仅在内存中建立测试营业日。选择章节、英雄、岗位、日期、种子和样本数，运行「数值对照」可比较同种子、同阵容在关闭和自动施放所选大招时的日报差值。「技能靶场」用真实订单推进到可施放时刻，以瞄准线显示施法点和命中位置。整份 PC 名册可用 `godot --headless --path . --script tools/gm/roster_sweep.gd` 生成配对结果。
+
+玩家设置分为偏好与操作、指南与引导、本章进度。失焦暂停默认开启，自动大招默认关闭，两项和界面倍率独立保存。桌面窗口按系统缩放换算为逻辑尺寸，最小 820 × 600 点。浏览器及触屏设备会在可用尺寸不足时提示调整窗口或方向。

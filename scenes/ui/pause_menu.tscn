@@ -10,12 +10,6 @@ theme_override_colors/font_color = Color(0.945, 0.757, 0.506, 1)
 theme_override_font_sizes/font_size = 18
 autowrap_mode = 3
 
-[node name="SaveStatus" type="Label" parent="."]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.71, 0.79, 0.76, 1)
-text = "本章进度仅在夜晚与结算点存档"
-autowrap_mode = 3
-
 [node name="Resume" type="Button" parent="."]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 52)
@@ -23,27 +17,35 @@ layout_mode = 2
 text = "返回餐厅"
 mouse_default_cursor_shape = 2
 
-[node name="Controls" type="HBoxContainer" parent="."]
-layout_mode = 2
-
-[node name="ResetCamera" type="Button" parent="Controls"]
+[node name="Sections" type="TabContainer" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 43)
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_default_cursor_shape = 2
+use_hidden_tabs_for_min_size = false
 
-[node name="Music" type="Button" parent="Controls"]
+[node name="偏好与操作" type="VBoxContainer" parent="Sections"]
+theme_override_constants/separation = 10
+
+[node name="PauseOnBlur" type="CheckButton" parent="Sections/偏好与操作"]
 unique_name_in_owner = true
-layout_mode = 2
-text = "音乐已开启"
+text = "窗口失焦时暂停营业"
 
-[node name="SaveRun" type="Button" parent="Controls"]
+[node name="AutoUltimate" type="CheckButton" parent="Sections/偏好与操作"]
 unique_name_in_owner = true
-layout_mode = 2
-text = "保存进度"
+text = "营业中自动释放大招"
 
-[node name="OpenKeySettings" type="Button" parent="Controls"]
+[node name="EnhancedLighting" type="CheckButton" parent="Sections/偏好与操作"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+text = "增强光影"
+tooltip_text = "加强灯笼和彩窗光晕、日照阴影、流动云影和水面反光。"
+
+[node name="ScaleRow" type="HBoxContainer" parent="Sections/偏好与操作"]
+[node name="ScaleLabel" type="Label" parent="Sections/偏好与操作/ScaleRow"]
+text = "界面大小"
+[node name="InterfaceScale" type="OptionButton" parent="Sections/偏好与操作/ScaleRow"]
+unique_name_in_owner = true
+
+[node name="Controls" type="HFlowContainer" parent="Sections/偏好与操作"]
+[node name="OpenKeySettings" type="Button" parent="Sections/偏好与操作/Controls"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 43)
 layout_mode = 2
@@ -51,17 +53,28 @@ size_flags_horizontal = 3
 text = "按键设置"
 mouse_default_cursor_shape = 2
 
-[node name="Handbook" type="Button" parent="."]
+[node name="Music" type="Button" parent="Sections/偏好与操作/Controls"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "音乐已开启"
+
+[node name="ResetCamera" type="Button" parent="Sections/偏好与操作/Controls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 43)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+
+[node name="指南与引导" type="VBoxContainer" parent="Sections"]
+theme_override_constants/separation = 12
+[node name="Handbook" type="Button" parent="Sections/指南与引导"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 43)
 layout_mode = 2
 text = "玩法指南"
 mouse_default_cursor_shape = 2
 
-[node name="Guidance" type="HBoxContainer" parent="."]
-layout_mode = 2
-
-[node name="ReplayGuide" type="Button" parent="Guidance"]
+[node name="ReplayGuide" type="Button" parent="Sections/指南与引导"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 43)
 layout_mode = 2
@@ -69,7 +82,7 @@ size_flags_horizontal = 3
 text = "再听阿禾讲一遍"
 mouse_default_cursor_shape = 2
 
-[node name="DisableGuide" type="Button" parent="Guidance"]
+[node name="DisableGuide" type="Button" parent="Sections/指南与引导"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 43)
 layout_mode = 2
@@ -77,10 +90,22 @@ size_flags_horizontal = 3
 text = "关闭阿禾引导"
 mouse_default_cursor_shape = 2
 
-[node name="ExitActions" type="HBoxContainer" parent="."]
+[node name="本章进度" type="VBoxContainer" parent="Sections"]
+theme_override_constants/separation = 12
+[node name="SaveStatus" type="Label" parent="Sections/本章进度"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.71, 0.79, 0.76, 1)
+text = "本章进度仅在夜晚与结算点存档"
+autowrap_mode = 3
 
-[node name="Restart" type="Button" parent="ExitActions"]
+[node name="ProgressActions" type="HFlowContainer" parent="Sections/本章进度"]
+unique_name_in_owner = true
+[node name="SaveRun" type="Button" parent="Sections/本章进度/ProgressActions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "保存进度"
+
+[node name="Restart" type="Button" parent="Sections/本章进度/ProgressActions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 43)
 layout_mode = 2
@@ -88,7 +113,7 @@ size_flags_horizontal = 3
 text = "重新开始本章"
 mouse_default_cursor_shape = 2
 
-[node name="TitleMenu" type="Button" parent="ExitActions"]
+[node name="TitleMenu" type="Button" parent="Sections/本章进度/ProgressActions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 43)
 layout_mode = 2

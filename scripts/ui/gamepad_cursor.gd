@@ -56,6 +56,15 @@ func handle(event: InputEvent, game: Control) -> void:
 				_send_button(event.pressed, point)
 			elif event.pressed:
 				game._focus_controls()
+		JOY_BUTTON_X, JOY_BUTTON_Y:
+			if game.modal_layer != null or game.sim == null or game.guide.blocks_clock: return
+			get_viewport().set_input_as_handled()
+			if not event.pressed: return
+			if event.button_index == JOY_BUTTON_X:
+				if game.sim.phase == "NIGHT": game._open_day()
+				elif game.sim.phase == "DAY": game._toggle_pause()
+			elif game.sim.phase == "NIGHT": game._activate_shortcut("build")
+			elif game.sim.phase == "DAY": game._toggle_fast()
 		JOY_BUTTON_B, JOY_BUTTON_START, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER:
 			get_viewport().set_input_as_handled()
 			if not event.pressed: return

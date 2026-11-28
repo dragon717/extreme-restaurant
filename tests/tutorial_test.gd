@@ -21,7 +21,7 @@ func check(ok: bool, label: String) -> void:
 
 func choice(parent: Node, caption: String) -> bool:
 	for button in parent.find_children("*", "Button", true, false):
-		if button.text == caption and button.is_visible_in_tree():
+		if (button.text == caption or button.text == tr(caption)) and button.is_visible_in_tree():
 			button.pressed.emit()
 			return true
 	return false
@@ -151,6 +151,8 @@ func run() -> void:
 	check(app.modal_kind == "report" and app.modal_layer.find_child("ReportGuide", true, false) != null, "首份日报有阿禾注释")
 	var reference = Sim.new()
 	reference.new_run(718)
+	reference.crew_lineup = app.sim.crew_lineup.duplicate(true)
+	reference.helper_staff = app.sim.helper_staff.duplicate(true)
 	reference.layout = practiced_layout
 	reference.start_day()
 	while reference.phase == "DAY": reference.step()
@@ -227,9 +229,15 @@ func run() -> void:
 	check(app.guide.seen.has("build_catalog") and app.ui.build_catalog.visible, "第一次打开底部目录时提示建造工具")
 	app._close_build_page()
 	app._show_settings()
+	app.modal_layer.find_child("Sections",true,false).current_tab=1
+	await process_frame
+	await process_frame
 	check(choice(app.modal_layer, "玩法指南") and app.modal_kind == "handbook", "设置可随时查阅玩法指南")
 	await preview("handbook")
 	check(choice(app.modal_layer, "返回设置") and app.modal_kind == "settings", "玩法指南返回设置")
+	app.modal_layer.find_child("Sections",true,false).current_tab=1
+	await process_frame
+	await process_frame
 	check(choice(app.modal_layer, "再听阿禾讲一遍") and app.guide.stage == "welcome", "设置从阿禾招手开始重听并保留经营进度")
 	choice(app.guide.bubble, "跟你看看")
 	choice(app.guide.bubble, "跳过引导")
@@ -239,6 +247,9 @@ func run() -> void:
 	app.fast_forward = true
 	var old_day = app.sim.day
 	app._show_settings()
+	app.modal_layer.find_child("Sections",true,false).current_tab=1
+	await process_frame
+	await process_frame
 	choice(app.modal_layer, "再听阿禾讲一遍")
 	choice(app.guide.bubble, "跟你看看")
 	choice(app.guide.bubble, "再看出餐口")

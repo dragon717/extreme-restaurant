@@ -29,6 +29,11 @@ var highlighted: Control
 var original_tint := Color.WHITE
 var last_night := -1
 var opens_after_tables := false
+var pair_revision := -1
+var candidates: Array = []
+var next_pair := 0
+var practice_pair: Array = []
+var waiting_for_pair := false
 var report_day := -1
 var report_lines: Array[String] = []
 
@@ -51,6 +56,7 @@ func _mark(key: String) -> void:
 func start_visit() -> void:
 	clear_line()
 	last_night = -1
+	pair_revision = -1
 	order_id = 0
 	guest_id = 0
 	report_day = -1
@@ -108,6 +114,7 @@ func clear_line() -> void:
 	bubble = null
 	stage = ""
 	opens_after_tables = false
+	waiting_for_pair = false
 	blocks_clock = false
 	if is_instance_valid(highlighted):
 		highlighted.self_modulate = original_tint
@@ -123,6 +130,18 @@ func _highlight(control: Control) -> void:
 func _process(_delta: float) -> void:
 	if not stage.is_empty() and not is_instance_valid(bubble):
 		clear_line()
+	if app == null or app.sim.phase != "NIGHT" or stage not in ["welcome","order_counter","pass_counter","tables"]: return
+	_prepare_table_pairs()
+	if next_pair >= candidates.size() or not practice_pair.is_empty(): return
+	var started := Time.get_ticks_usec()
+	while next_pair < candidates.size():
+		var pair: Array = candidates[next_pair]
+		next_pair += 1
+		if app.sim.preview_table_merge(pair[0], pair[1]).ok:
+			practice_pair = pair
+			if stage == "tables" and waiting_for_pair: _present_tables()
+			break
+		if Time.get_ticks_usec() - started > 1100: break
 
 func _intro(from_beginning := false) -> void:
 	app.world.greeting_actor = _speaker()
@@ -172,15 +191,18 @@ func _show_open_prompt() -> void:
 	_line("open", tr("今天的菜单上有%s，一锅出%d份。准备好了就点下方「开店」，我会带你看第一桌怎么点餐。") % [tr(str(dish.name)), dish.batch_yield], 12)
 	_highlight(app.ui.open)
 
-func _practice_pair() -> Array:
-	var tables = Grid.facilities(app.sim.layout, "table")
+func _prepare_table_pairs() -> void:
+	if pair_revision == app.sim.revision: return
+	pair_revision = app.sim.revision
+	candidates.clear()
+	practice_pair = []
+	next_pair = 0
+	var tables := Grid.facilities(app.sim.layout, "table")
 	for seats in [1, 2]:
 		for target in tables:
 			if Grid.table_size(target) != seats: continue
 			for source in tables:
-				if source.id == target.id or Grid.table_size(source) != seats: continue
-				if app.sim.preview_table_merge(source, target).ok: return [source, target]
-	return []
+				if source.id != target.id and Grid.table_size(source) == seats: candidates.append([source,target])
 
 func teach_tables(before_open := false) -> void:
 	if app.sim.phase != "NIGHT": return
@@ -189,7 +211,13 @@ func teach_tables(before_open := false) -> void:
 	app.world.cancel_placement()
 	app._clear_inspector()
 	opens_after_tables = before_open
-	var pair = _practice_pair()
+	_prepare_table_pairs()
+	waiting_for_pair = practice_pair.is_empty()
+	_present_tables()
+
+func _present_tables() -> void:
+	var pair := practice_pair
+	waiting_for_pair = pair.is_empty()
 	if pair.is_empty():
 		_line("tables", tr(MERGE) + tr("\n合成需要留出桌面和走道。"))
 	else:
@@ -323,14 +351,14 @@ func _plot_text(plot: Dictionary) -> String:
 	var missing = price - int(app.sim.stars)
 	var message: String
 	match str(plot.id):
-		"purchase_annex": message = "花 %d 颗闪星打开采购小厅。采购处每晚到货菜谱和增益。" % price
-		"decor_studio": message = "花 %d 颗闪星开放装饰商店。店里也用闪星付款，装饰摆好后能照顾附近的餐桌、员工或灶台。" % price
-		"kitchen_extension": message = "花 %d 颗闪星扩开厨房，就多一口灶，也多一位厨师。" % price
-		"trophy_gallery": message = "花 %d 颗闪星可开放奖杯展廊和旁边的奖杯盲盒，还会送一座铜摆钟。" % price
-		"east_dining": message = "东边一开就多四张桌，花 %d 颗闪星。门口没坐上的客人，这回有地方请了。" % price
-		"south_dining": message = "南边还能添三张桌，花 %d 颗闪星。这回你来掌眼，端到最远那桌得走多远？" % price
-		_: message = "%s需要 %d 颗闪星。" % [plot.name, price]
-	if missing > 0: message += " 还差 %d 颗，攒够了再来。" % missing
+		"purchase_annex": message = tr("花 %d 颗闪星打开采购小厅。采购处每晚到货菜谱和增益。") % price
+		"decor_studio": message = tr("花 %d 颗闪星开放装饰商店。店里也用闪星付款，装饰摆好后能照顾附近的餐桌、员工或灶台。") % price
+		"kitchen_extension": message = tr("花 %d 颗闪星扩开厨房，就多一口灶，也多一位厨师。") % price
+		"trophy_gallery": message = tr("花 %d 颗闪星可开放奖杯展廊和旁边的奖杯盲盒，还会送一座铜摆钟。") % price
+		"east_dining": message = tr("东边一开就多四张桌，花 %d 颗闪星。门口没坐上的客人，这回有地方请了。") % price
+		"south_dining": message = tr("南边还能添三张桌，花 %d 颗闪星。这回你来掌眼，端到最远那桌得走多远？") % price
+		_: message = tr("%s需要 %d 颗闪星。") % [tr(plot.name), price]
+	if missing > 0: message += tr(" 还差 %d 颗，攒够了再来。") % missing
 	return message
 
 func plot_note(parent: Control, selected: String) -> void:
@@ -401,12 +429,12 @@ func _group_dates() -> String:
 
 func populate_handbook(parent: VBoxContainer) -> void:
 	var sections = [
-		["合桌与客人组", MERGE + "\n" + _group_dates() + "。客人组只坐人数相同的桌，店里没有对应的桌就会离开。\n选中多人桌后，点右下角的拆分图标或按 %s，可以逐级拆回。" % app.keys.text("split")],
+		["合桌与客人组", MERGE + "\n" + _group_dates() + tr("。客人组只坐人数相同的桌，店里没有对应的桌就会离开。\n选中多人桌后，点右下角的拆分图标或按 %s，可以逐级拆回。") % app.keys.text("split")],
 		["重大事件", EVENT_ENTRY],
 		["采购处", "点击柜台查看今夜商品。每天可用金币选购一件，菜谱永久收藏，增益按标明的天数生效。"],
 		["奖杯盲盒", "解锁奖杯展廊后，晚上用金币开盲盒。次日恢复首箱价，越晚、累计开箱越多，高品质越容易出现。奖杯摆进展廊后生效。"],
-		["建造和布置", _build_text() + "\n选中设施后，右下角会显示可用工具。把鼠标停在图标上可查看名称。也可以按 %s 旋转。" % app.keys.text("rotate")],
-		["营业与复盘", "服务员点单后送到订单口，厨师做好后放到出餐口，服务员再取餐上桌。\n" + HOURS + "\n日报的「在餐厅定位」会标出瓶颈。缺匹配餐桌时，先按客组人数调整桌型。"],
+		["建造和布置", _build_text() + tr("\n选中设施后，右下角会显示可用工具。把鼠标停在图标上可查看名称。也可以按 %s 旋转。") % app.keys.text("rotate")],
+		["营业与复盘", tr("服务员点单后送到订单口，厨师做好后放到出餐口，服务员再取餐上桌。\n") + tr(HOURS) + tr("\n日报的「在餐厅定位」会标出瓶颈。缺匹配餐桌时，先按客组人数调整桌型。")],
 	]
 	for section in sections:
 		var heading = Style.text(section[0], 18, Style.GOLD)
