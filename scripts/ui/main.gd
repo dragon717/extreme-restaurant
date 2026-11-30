@@ -38,6 +38,9 @@ const TrophyArt = preload("res://scripts/visuals/trophy_art.gd")
 const TrophyBox = preload("res://scripts/ui/trophy_box.gd")
 const ManagementCard = preload("res://scripts/ui/management_card.gd")
 
+const StoryCovers = preload("res://scripts/core/story_covers.gd")
+const StoryCoverPanel = preload("res://scripts/ui/story_cover_panel.gd")
+
 signal return_to_title
 var returning_to_door := false
 var skill_roster: Array = []
@@ -79,6 +82,8 @@ var opening_issue := ""
 var status_timer = 0.0
 var fast_forward = false
 var report_shown_day = -1
+var story_live_day := -1
+var story_art := StoryCovers.ArtCache.new()
 var modal_layer: CanvasLayer
 var modal_kind = ""
 var modal_frame
@@ -522,11 +527,15 @@ func _process(delta: float) -> void:
 	if sim.phase == "REPORT" and report_shown_day != sim.day:
 		_save()
 		_refresh_all()
-		_show_report(true)
+		var covers: Array = StoryCovers.keys_for_report(sim.chapter, sim.last_report) if story_live_day == sim.day else []
+		story_live_day = -1
+		if covers.is_empty(): _show_report(true)
+		else: _show_story_covers(covers)
 	refresh_timer += delta
 	if refresh_timer >= 0.15:
 		refresh_timer = 0
 		_update_hud()
+		story_art.poll()
 
 func _refresh_all() -> void:
 	if sim == null: return
@@ -781,6 +790,9 @@ func _open_day() -> void:
 	if sim.phase != "NIGHT" or modal_layer != null or ui.build_catalog.visible: return
 	_save()
 	if _command(sim.start_day(), tr("已开店")):
+		if not OS.has_feature("web"):
+			story_live_day = sim.day
+			story_art.retain(StoryCovers.keys_for_day(sim.chapter, sim.day, sim.major_events_for()))
 		guide.opened()
 		_clear_diagnostic()
 		accumulator = 0
@@ -2096,6 +2108,9 @@ func _close_modal(restore_focus := true, animate := false, preserve_feature := f
 			world.end_feature()
 
 func _dismiss_modal() -> void:
+	if modal_kind == "story_cover":
+		_finish_story_covers()
+		return
 	landmark_context = ""
 	_close_modal(true, sim.phase != "REPORT")
 	if sim.phase == "REPORT": _show_report()
@@ -2134,6 +2149,21 @@ func _dismiss_diagnostic() -> void:
 		_show_report()
 	else:
 		_clear_diagnostic()
+
+func _show_story_covers(covers: Array) -> void:
+	report_shown_day = sim.day
+	var keys: Array[String] = []
+	keys.assign(covers)
+	story_art.retain(keys)
+	var box := _new_modal("story_cover", tr("河港夜市 · 经营手记"), 1000)
+	var cover := StoryCoverPanel.new()
+	box.add_child(cover)
+	cover.setup(keys, sim.day, story_art)
+	cover.finished.connect(_finish_story_covers)
+
+func _finish_story_covers() -> void:
+	story_art.retain([])
+	_show_report(true)
 
 func _show_report(reveal_rewards := false) -> void:
 	_clear_diagnostic()

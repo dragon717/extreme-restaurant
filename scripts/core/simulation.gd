@@ -294,6 +294,11 @@ var parties: Dictionary = {}
 var customers: Dictionary = {}
 var active_customers: Dictionary = {}
 var orders: Dictionary = {}
+# Shared only during the current tick's dispatch. Status cannot change in
+# that phase; supply and reservations are still read live from each order.
+var dispatch_orders: Array = []
+var sharing_dispatch_orders := false
+var dispatch_orders_ready := false
 var foods: Dictionary = {}
 var staff: Array = []
 var seats: Dictionary = {}
@@ -1395,9 +1400,14 @@ func step() -> void:
 			var stove_staff = staff[int(stove.owner) - 1]
 			if not stove_staff.task.is_empty() and stove_staff.task.kind == "COOK" and stove_staff.task.stage == "ACTION":
 				stats.stove_ticks += 1
+	sharing_dispatch_orders = true
 	for s in staff:
 		if s.task.is_empty():
 			_dispatch_staff(s)
+	sharing_dispatch_orders = false
+	if dispatch_orders_ready:
+		dispatch_orders.clear()
+		dispatch_orders_ready = false
 	if tick >= day_ticks and arrival_cursor == arrival_plan.size() and _all_customers_gone():
 		_close_day()
 
@@ -1626,9 +1636,18 @@ func _active_foods(location: String, location_id: String = "") -> Array:
 	result.sort_custom(func(a, b): return a.id < b.id)
 	return result
 
+func _orders_for_dispatch() -> Array:
+	if not sharing_dispatch_orders:
+		return orders.values()
+	if not dispatch_orders_ready:
+		for o in orders.values():
+			if o.status == "ACTIVE": dispatch_orders.append(o)
+		dispatch_orders_ready = true
+	return dispatch_orders
+
 func _pending_orders(recipe_id: String = "") -> Array:
 	var result = []
-	for o in orders.values():
+	for o in _orders_for_dispatch():
 		if o.status == "ACTIVE" and int(o.submitted_tick) >= 0 and o.supply == "NONE" and (recipe_id.is_empty() or o.recipe == recipe_id):
 			result.append(o)
 	result.sort_custom(func(a, b): return a.submitted_tick < b.submitted_tick or (a.submitted_tick == b.submitted_tick and a.id < b.id))
@@ -1932,7 +1951,7 @@ func _dispatch_waiter(s: Dictionary) -> void:
 
 func _assign_waiter_pickup(s: Dictionary) -> bool:
 	var selected = []
-	for o in orders.values():
+	for o in _orders_for_dispatch():
 		if o.status != "ACTIVE" or o.supply != "AT_PASS" or int(o.delivery_owner) != 0: continue
 		var index = 0
 		while index < selected.size():

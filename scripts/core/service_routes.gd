@@ -25,7 +25,9 @@ func prepare(layout: Dictionary, solid: Dictionary) -> void:
 func distance(origin: Vector2, destination: Vector2i) -> int:
 	var start = Vector2i(origin.round())
 	if not area.has_point(start): return 0
-	return maxi(0, _field([destination])[_index(start)])
+	var distances: Variant = fields.get(destination)
+	if distances == null: distances = _field([destination])
+	return maxi(0, distances[_index(start)])
 
 func path(origin: Vector2, destination: Vector2i) -> Array:
 	return _route(origin, [destination], false).get("path", [])
