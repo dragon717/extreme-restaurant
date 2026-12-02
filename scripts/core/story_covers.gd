@@ -1,6 +1,5 @@
 extends RefCounted
 ## Derived entirely from the calendar and settlement report; no save migration.
-const ART := "res://assets/story_covers/"
 const RENT := [
 	["第一盏灯", "房东收好租金，柜台上留下一张还带着墨香的收据。今夜，门廊的灯可以亮得晚一点。"],
 	["熟客有座", "第二张收据夹进营业簿。隔壁摊主来添茶，熟客已经知道该坐哪一桌。"],
@@ -38,9 +37,6 @@ static func keys_for_report(chapter: Dictionary, report: Dictionary) -> Array[St
 static func copy_for(key: String) -> Array:
 	if key.begins_with("rent_"): return RENT[int(key.trim_prefix("rent_")) - 1]
 	return EVENT[key]
-
-static func asset_path(key: String) -> String:
-	return ART + key + ".webp"
 
 # Decode against a short whitelist while playing, and do not wait on the main
 # thread at settlement. At most the current day's plates stay resident.

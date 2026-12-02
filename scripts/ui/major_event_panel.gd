@@ -17,7 +17,8 @@ const THEMES = {
 static var cover_jobs := {}
 static var cover_path := ""
 static var cover_texture: Texture2D
-var artwork: TextureRect
+const PosterView = preload("res://scripts/ui/poster_view.gd")
+var artwork: PosterView
 var artwork_path := ""
 
 signal confirmed
@@ -39,7 +40,7 @@ static func prepare_cover(path: String) -> Texture2D:
 
 func _process(_delta: float) -> void:
 	if artwork != null:
-		artwork.texture = prepare_cover(artwork_path)
+		artwork.set_art(prepare_cover(artwork_path))
 	set_process(artwork != null and artwork.texture == null and cover_jobs.has(artwork_path))
 
 
@@ -105,15 +106,12 @@ func _section(parent: VBoxContainer, title: String, glyph: String, accent: Color
 func _add_art(parent: VBoxContainer, event: Dictionary) -> void:
 	var path = str(event.notice.get("art", ""))
 	if path.is_empty(): return
-	var art = TextureRect.new()
+	var art := PosterView.new()
 	art.name = "MajorEventArtwork"
 	art.custom_minimum_size.y = 216
-	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	artwork_path = path
 	artwork = art
-	art.texture = prepare_cover(path)
+	art.set_art(prepare_cover(path))
 	parent.add_child(art)
 	set_process(art.texture == null and cover_jobs.has(path))
 

@@ -274,6 +274,7 @@ func _build_interface() -> void:
 	Inputs.contain(overlay)
 	overlay.theme = theme
 	ui.overlay = overlay
+	world.guide_overlay = overlay
 	ui.hub = HUB.instantiate()
 	overlay.add_child(ui.hub)
 	ui.rent_card = Style.card()
@@ -790,9 +791,8 @@ func _open_day() -> void:
 	if sim.phase != "NIGHT" or modal_layer != null or ui.build_catalog.visible: return
 	_save()
 	if _command(sim.start_day(), tr("已开店")):
-		if not OS.has_feature("web"):
-			story_live_day = sim.day
-			story_art.retain(StoryCovers.keys_for_day(sim.chapter, sim.day, sim.major_events_for()))
+		story_live_day = sim.day
+		story_art.retain(StoryCovers.keys_for_day(sim.chapter, sim.day, sim.major_events_for()))
 		guide.opened()
 		_clear_diagnostic()
 		accumulator = 0

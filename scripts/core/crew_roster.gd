@@ -12,7 +12,14 @@ const ORIGINAL := {
 	"hearthling": {"name":"安妮", "title":"黑暗之女", "reference_skill":"提伯斯之怒", "badge":"res://assets/crew/Annie-R.png", "roles":["chef"], "skill":"隔灶助火", "copy":"和布兰德相邻备锅时，更早准备好烈焰风暴。", "icon":"stove"},
 }
 
+# The standalone release supplies its exact curated roster before Godot starts.
+static var edition_ids: Array = _edition_ids()
 static var PROFILES: Dictionary = _profiles()
+
+static func _edition_ids() -> Array:
+	if OS.has_feature("web") and JavaScriptBridge.eval("window.CANYON_TEN === true"):
+		return JSON.parse_string(FileAccess.get_file_as_string("res://data/ten_heroes.json"))
+	return []
 static var cosmetic_choices := {}
 const PIZZA := "SivirPizza"
 
@@ -24,6 +31,9 @@ static func _profiles() -> Dictionary:
 		else:
 			result[id] = ORIGINAL[id].duplicate(true)
 			result[id].passive = ORIGINAL[id].copy
+	if not edition_ids.is_empty():
+		for id in result.keys():
+			if id not in edition_ids: result.erase(id)
 	return result
 
 static var FAUNA: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/rift_fauna.json"))
@@ -41,11 +51,12 @@ func _init(testing := false) -> void:
 	file_path = Store.default_path("crew_profile", testing)
 	var profile := Store.read_checkpoint(file_path)
 	cosmetic_choices = profile.get("skins",{}).duplicate() if profile.get("skins",{}) is Dictionary else {}
-	var pool = profile.get("unlocked", STARTERS)
+	var starters := edition_ids if not edition_ids.is_empty() else STARTERS
+	var pool = profile.get("unlocked", starters)
 	if pool is Array:
 		for id in pool:
 			if id is String and PROFILES.has(id) and id not in unlocked: unlocked.append(id)
-	for id in STARTERS:
+	for id in starters:
 		if id not in unlocked: unlocked.append(id)
 	var saved_groups = profile.get("groups", [])
 	if saved_groups is Array:

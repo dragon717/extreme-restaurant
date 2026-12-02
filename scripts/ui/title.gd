@@ -6,7 +6,6 @@ const Progress = preload("res://scripts/core/chapter_progress.gd")
 const Style = preload("res://scripts/ui/style.gd")
 const Icon = preload("res://scripts/ui/ui_icon.gd")
 const GAME = preload("res://scenes/main.tscn")
-const CREW_SELECT = preload("res://scenes/ui/crew_select.tscn")
 const MODAL_FRAME = preload("res://scenes/ui/modal_frame.tscn")
 const CHAPTER_ROW = preload("res://scenes/ui/chapter_row.tscn")
 const TITLE_SERIF = preload("res://assets/fonts/title_serif.tres")
@@ -272,11 +271,14 @@ func _discard_standby() -> void:
 	standby_game = null
 
 func _prepare_resume(generation: int) -> void:
-	if not OS.has_feature("web") or selected_save.is_empty() or preview_sim == null: return
+	if selected_save.is_empty() or preview_sim == null: return
 	if int(preview_saved.get("save_version",0)) != int(preview_sim.chapter.save_version): return
 	await get_tree().create_timer(.45).timeout
 	if generation != standby_generation or starting or standby_game != null: return
-	if chapter_panel and not register_enabled: return
+	if not register_enabled: return
+	_prepare_game(selected_save, [], {})
+
+func _prepare_game(path: String, lineup: Array, helpers: Dictionary) -> void:
 	var stage = $Menu/CanyonHub.model
 	if stage == null: return
 	# Prepare the real gameplay UI behind the opaque map. This draws its first
@@ -288,7 +290,9 @@ func _prepare_resume(generation: int) -> void:
 	standby_game.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	standby_game.soundtrack = $Soundtrack
 	standby_game.chapter_id = selected_chapter
-	standby_game.save_path = selected_save
+	standby_game.save_path = path
+	standby_game.starting_crew = lineup
+	standby_game.starting_helpers = helpers
 	standby_game.prepared_sim = preview_sim
 	standby_game.prepared_checkpoint = preview_saved.duplicate(true)
 	standby_game.entry_stage = stage
@@ -538,6 +542,10 @@ func _enter_chapter(lineup: Array,helpers: Dictionary = {}) -> void:
 		)
 
 func _admit_lineup(lineup: Array) -> void:
+	if lineup.is_empty() and is_instance_valid(standby_game) and Store.read_checkpoint(selected_save) != preview_saved:
+		_discard_standby()
+		preview_sim = null
+		preview_saved = {}
 	if not lineup.is_empty():
 		var preview = preload("res://scripts/core/simulation.gd").new(Catalog.load_all(selected_chapter))
 		preview.set_crew(lineup)
@@ -547,6 +555,11 @@ func _admit_lineup(lineup: Array) -> void:
 		$Menu/CanyonHub.show_layout(preview.layout)
 		$Menu/CanyonHub.preview_workers(preview)
 		if $Menu/CanyonHub.model != null: $Menu/CanyonHub.model.set_day(1)
+	# Assemble the HUD while the draft or the open register is still on screen.
+	# The camera handoff then only transfers the existing stage and actors.
+	if standby_game == null and $Menu/CanyonHub.model != null:
+		var path := Store.new_slot(selected_chapter, testing) if not lineup.is_empty() else selected_save
+		_prepare_game(path, lineup, pending_helpers)
 	_leave_crew()
 	register_enabled = false
 	$Menu/ArrivalControls.visible = not lineup.is_empty() and $Menu/CanyonHub.model!=null
@@ -565,9 +578,12 @@ func _march_rate() -> void:
 
 func _launch_game() -> void:
 	if not starting or game != null: return
-	if is_instance_valid(standby_game) and pending_crew.is_empty() and standby_game.save_path == selected_save and Store.read_checkpoint(selected_save) == preview_saved:
+	if is_instance_valid(standby_game):
 		game = standby_game
 		standby_game = null
+		last_slot[selected_chapter] = game.save_path
+		preview_sim = null
+		preview_saved = {}
 		var hub = $Menu/CanyonHub
 		game.return_to_title.connect(func(): _show_menu.call_deferred())
 		menu.hide()

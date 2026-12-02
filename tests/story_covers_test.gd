@@ -42,6 +42,10 @@ func _run() -> void:
 	panel.finished.connect(func(): ended = true)
 	await process_frame
 	check(panel._heading.text.contains("雨后不打烊") and panel._art.texture != null, "first plate did not mount")
+	panel._art.opener.pressed.emit()
+	check(is_instance_valid(panel._art.viewer) and panel._art.viewer.visible, "poster did not enlarge")
+	panel._art._close_viewer()
+	check(panel._at == 0 and panel._art.viewer == null, "closing the poster advanced the story")
 	panel._next.pressed.emit()
 	check(panel._heading.text.contains("最后一场雷雨") and panel._art.texture != null and not ended, "next plate did not mount")
 	panel._next.pressed.emit()

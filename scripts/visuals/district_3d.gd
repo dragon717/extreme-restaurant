@@ -89,6 +89,7 @@ var house_bounds := Rect2()
 var exterior_amount := 0.0
 var season := -1
 var last_sun_minute := -1
+var stone_wetness := -1.0
 var last_light := Vector4.INF
 var season_tween: Tween
 var garden := preload("res://scenes/canyon/gate_garden.tscn").instantiate()
@@ -310,11 +311,15 @@ func open_door(amount: float) -> void:
 
 func sync_atmosphere(street, weather, hour: float, migration: bool, frozen: bool) -> void:
 	register_wind = weather.wind
-	if not is_equal_approx(sand_haze, weather.dust):
-		sand_haze = weather.dust
+	var dust := snappedf(weather.dust, 1. / 64.)
+	if not is_equal_approx(sand_haze, dust):
+		sand_haze = dust
 		last_light = Vector4.INF
 	weather_field.update(ground_view, DEPTH, weather, migration and hour >= 17.0, Plan.landmark("wood_bridge") + Vector2(4,8), frozen)
-	_material("stone").roughness = lerpf(.91, .43, clampf(float(weather.rain) * 1.2, 0, 1))
+	var wetness := snappedf(clampf(float(weather.rain) * 1.2, 0, 1), 1. / 64.)
+	if wetness != stone_wetness:
+		stone_wetness = wetness
+		_material("stone").roughness = lerpf(.91, .43, wetness)
 	light_at(hour, weather.cloud_cover, weather.flash, weather.lamp_voltage)
 
 func set_day(day: int) -> void:
@@ -418,11 +423,15 @@ func light_at(hour: float, overcast: float, flash: float, voltage: float) -> voi
 		# Spend one extra shadow slot on the main dining-room light at close range.
 		var center := room_shadow_lamp.global_position
 		var near := ground_view.size.x < 44. and ground_view.grow(2.).has_point(Vector2(center.x,center.z / DEPTH))
-		room_shadow_lamp.shadow_enabled = enhanced and night > .62 and (gate_preview or door_camera > .06 or (near and exterior_amount < .25))
+		room_shadow_lamp.shadow_enabled = enhanced and night > .62 and (door_camera > .06 or (near and exterior_amount < .25))
 	if not porch_lamps.is_empty():
 		var door_cell := Vector2(doorway.position.x, doorway.position.z/DEPTH)
 		var close_to_porch := door_camera > .06 or (ground_view.size.x < 25. and ground_view.grow(1.).has_point(door_cell))
-		porch_lamps[0].shadow_enabled = gate_preview or (close_to_porch and (door_camera > .06 or night > .18 or overcast > .45))
+		porch_lamps[0].shadow_enabled = close_to_porch and (door_camera > .06 or night > .18 or overcast > .45)
+	# Small shifts in weather otherwise re-submit every lantern and shader uniform.
+	hour = snappedf(hour, 1. / 60.)
+	overcast = snappedf(overcast, 1. / 64.)
+	voltage = snappedf(voltage, 1. / 64.)
 	var inputs := Vector4(hour, overcast, flash, voltage)
 	if inputs == last_light: return
 	# New lamps and wings finishing their reveal need a final update at the same hour.

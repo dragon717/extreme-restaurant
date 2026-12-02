@@ -143,7 +143,8 @@ func _place(after_world_update := false) -> void:
 		clampf(bubble_y, safe_top, maxf(safe_top, safe_end-height))).round()
 	var layout := Rect2(at, Vector2(size.x,height))
 	var choosing := actions.visible and previous_layout.position.is_finite() and get_global_rect().has_point(get_global_mouse_position())
-	if choosing and Rect2(Vector2.ZERO,extent).encloses(previous_layout): layout.position = previous_layout.position
+	if choosing and Rect2(Vector2(0, safe_top), Vector2(extent.x, safe_end - safe_top)).encloses(Rect2(previous_layout.position, layout.size)):
+		layout.position = previous_layout.position
 	if layout != previous_layout or not is_equal_approx(size.y,height):
 		previous_layout = layout
 		size.y = height

@@ -33,6 +33,7 @@ var door_action: Button = preload("res://scenes/ui/return_to_door.tscn").instant
 var abilities = preload("res://scripts/visuals/ability_performance.gd").new()
 var chatter = GuestChatter.new()
 var guide_voice
+var guide_overlay: Control
 var sim:
 	set(value):
 		if sim == value: return
@@ -309,6 +310,8 @@ func _add_occluder(center: Vector2, half_size: Vector2) -> void:
 	shadow_geometry.add_child(node)
 
 func _update_lighting() -> void:
+	# The spatial scene owns its own shadows and its own day/night materials.
+	if district_3d != null: return
 	shadow_geometry.position = _origin()
 	shadow_geometry.scale = Vector2.ONE * _unit()
 	if shadow_revision != sim.revision:
@@ -338,7 +341,7 @@ func _update_lighting() -> void:
 	_sync_scenery(dusk)
 	for i in range(lamps.size()):
 		var lamp = lamps[i]
-		lamp.enabled = district_3d == null and room_lamp_light > .015
+		lamp.enabled = room_lamp_light > .015
 		lamp.position = screen_point(lamp_positions[i])
 		lamp.texture_scale = _unit() * (7.5 if i == 0 else 9.5) / glow.get_width()
 		lamp.energy = room_lamp_light * (.46 if i == 0 else .26)
@@ -580,19 +583,22 @@ func _guest_moment(id: int, moment: StringName) -> void:
 ## Speak from any visible actor, e.g. say("g_12", "客人", "我的菜快好了吗？").
 func say(actor_id: String, speaker: String, message: String, seconds := 4.0, dock := false, accent := Color.TRANSPARENT):
 	var bubble = Bubble.new()
-	add_child(bubble)
+	var surface := guide_overlay if dock and is_instance_valid(guide_overlay) else self
+	surface.add_child(bubble)
 	if accent.a > 0:
 		bubble.set_remark(speaker, message, accent)
 	else:
 		bubble.set_line(speaker, message)
 	if dock: guide_voice = bubble
-	bubble.follow(_speech_anchor.bind(actor_id), seconds, dock)
+	bubble.follow(_speech_anchor.bind(actor_id, surface), seconds, dock)
 	return bubble
 
-func _speech_anchor(actor_id: String):
+func _speech_anchor(actor_id: String, surface: Control = null):
 	var actor = actors.get(actor_id)
 	if not is_instance_valid(actor) or actor.is_queued_for_deletion(): return null
-	return actor.position + Vector2(0, actor.click_rect().position.y - 4)
+	var point: Vector2 = actor.position + Vector2(0, actor.click_rect().position.y - 4)
+	if surface == null or surface == self: return point
+	return surface.get_global_transform_with_canvas().affine_inverse() * (get_global_transform_with_canvas() * point)
 
 func guide_shot(cell: Vector2, magnification: float, markers: Array = []) -> void:
 	guide_markers = markers
@@ -1112,9 +1118,9 @@ func _process(delta: float) -> void:
 	_sync_trophy_placement()
 	_update_lighting()
 	lanterns.visible = district_3d == null and overview_mix < .50 and roof_blend < .50
-	lanterns.queue_redraw()
+	if lanterns.visible: lanterns.queue_redraw()
 	street.advance(delta, sim.paused)
-	street_activity.queue_redraw()
+	if street_activity.visible: street_activity.queue_redraw()
 	_sync_plot_buttons()
 	_sync_door_action()
 	signs.visible = overview and overview_mix > .94 and camera_input_enabled
