@@ -22,7 +22,8 @@ static var glyphs := {}
 func _ready() -> void:
 	Preferences.load_once()
 	if OS.has_feature("web"):
-		touch = bool(JavaScriptBridge.eval("navigator.maxTouchPoints > 0 || matchMedia('(any-pointer: coarse)').matches"))
+		var browser := JavaScriptBridge.get_interface("window")
+		touch = browser.navigator.maxTouchPoints > 0 or browser.matchMedia("(any-pointer: coarse)").matches
 	else: touch = DisplayServer.is_touchscreen_available()
 	get_tree().node_added.connect(_new_control)
 	if touch: mode = "touch"
@@ -42,23 +43,23 @@ func _fit() -> void:
 	var insets := Vector4.ZERO
 	if OS.has_feature("web"):
 		# The canvas backing store can be 2x or 3x the CSS viewport in points.
-		var metrics = JavaScriptBridge.eval("""(() => {
-			const canvas = document.querySelector('canvas');
-			const r = canvas.getBoundingClientRect();
-			let probe = document.getElementById('canyon-safe-area');
-			if (!probe) {
-				probe = document.createElement('div'); probe.id='canyon-safe-area';
-				probe.style.cssText='position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
-				document.body.appendChild(probe);
-			}
-			const p=getComputedStyle(probe);
-			return JSON.stringify([r.width,r.height,Math.max(0,parseFloat(p.paddingLeft)-r.left),
-				Math.max(0,parseFloat(p.paddingTop)-r.top),Math.max(0,parseFloat(p.paddingRight)-(innerWidth-r.right)),
-				Math.max(0,parseFloat(p.paddingBottom)-(innerHeight-r.bottom))]);
-		})()""",true)
-		var m: Array = JSON.parse_string(metrics)
-		points = Vector2i(roundi(m[0]),roundi(m[1]))
-		insets = Vector4(m[2],m[3],m[4],m[5])
+		var browser := JavaScriptBridge.get_interface("window")
+		var doc := JavaScriptBridge.get_interface("document")
+		var rect: JavaScriptObject = doc.querySelector("canvas").getBoundingClientRect()
+		var probe: JavaScriptObject = doc.getElementById("canyon-safe-area")
+		if probe == null:
+			probe = doc.createElement("div")
+			probe.id = "canyon-safe-area"
+			probe.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"
+			doc.body.appendChild(probe)
+		var padding: JavaScriptObject = browser.getComputedStyle(probe)
+		points = Vector2i(roundi(rect.width), roundi(rect.height))
+		insets = Vector4(
+			maxf(0., str(padding.paddingLeft).to_float() - rect.left),
+			maxf(0., str(padding.paddingTop).to_float() - rect.top),
+			maxf(0., str(padding.paddingRight).to_float() - (browser.innerWidth - rect.right)),
+			maxf(0., str(padding.paddingBottom).to_float() - (browser.innerHeight - rect.bottom))
+		)
 	elif OS.has_feature("mobile"):
 		var scale_factor := maxf(1.,DisplayServer.screen_get_scale())
 		points = Vector2i(Vector2(win.size) / scale_factor)

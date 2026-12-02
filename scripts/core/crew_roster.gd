@@ -3,6 +3,7 @@ extends RefCounted
 const Store = preload("res://scripts/core/save_store.gd")
 const LIMIT := 5
 const STARTERS := ["kilnkeeper", "ovenhand", "ferrier", "riverclaw", "mosskeeper"]
+const TEN_HERO_STARTERS := ["kilnkeeper", "ovenhand", "ferrier", "pc_ahri", "pc_ashe"]
 const ORIGINAL := {
 	"kilnkeeper": {"name":"布兰德", "title":"复仇焰魂", "reference_skill":"烈焰风暴", "badge":"res://assets/crew/Brand-R.png", "roles":["chef"], "skill":"烈焰风暴", "copy":"手动点燃附近已经备锅的灶。", "icon":"stove"},
 	"ovenhand": {"name":"潘森", "title":"不屈之枪", "reference_skill":"大荒星陨", "badge":"res://assets/crew/Pantheon-R.png", "roles":["chef","waiter"], "skill":"熟锅", "copy":"在后厨加快家常饭的烹饪。", "icon":"recipe"},
@@ -12,12 +13,12 @@ const ORIGINAL := {
 	"hearthling": {"name":"安妮", "title":"黑暗之女", "reference_skill":"提伯斯之怒", "badge":"res://assets/crew/Annie-R.png", "roles":["chef"], "skill":"隔灶助火", "copy":"和布兰德相邻备锅时，更早准备好烈焰风暴。", "icon":"stove"},
 }
 
-# The standalone release supplies its exact curated roster before Godot starts.
+# Both ten-hero editions share one catalog. The full-size edition keeps tavern recruitment.
 static var edition_ids: Array = _edition_ids()
 static var PROFILES: Dictionary = _profiles()
 
 static func _edition_ids() -> Array:
-	if OS.has_feature("web") and JavaScriptBridge.eval("window.CANYON_TEN === true"):
+	if OS.get_cmdline_user_args().has("--ten-heroes") or (OS.has_feature("web") and JavaScriptBridge.get_interface("window").CANYON_TEN == true):
 		return JSON.parse_string(FileAccess.get_file_as_string("res://data/ten_heroes.json"))
 	return []
 static var cosmetic_choices := {}
@@ -52,6 +53,8 @@ func _init(testing := false) -> void:
 	var profile := Store.read_checkpoint(file_path)
 	cosmetic_choices = profile.get("skins",{}).duplicate() if profile.get("skins",{}) is Dictionary else {}
 	var starters := edition_ids if not edition_ids.is_empty() else STARTERS
+	if OS.get_cmdline_user_args().has("--ten-heroes"):
+		starters = TEN_HERO_STARTERS
 	var pool = profile.get("unlocked", starters)
 	if pool is Array:
 		for id in pool:

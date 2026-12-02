@@ -59,7 +59,7 @@ static func _request(key: String, receiver: Callable) -> void:
 			receiver.call(body if result==HTTPRequest.RESULT_SUCCESS and code==200 else PackedByteArray())
 		job.queue_free()
 	)
-	var base: String = JavaScriptBridge.eval("new URL('champion-art/', document.baseURI).href")
+	var base: String = JavaScriptBridge.create_object("URL", "champion-art/", JavaScriptBridge.get_interface("document").baseURI).href
 	if job.request(base+key) != OK:
 		if receiver.is_valid(): receiver.call(PackedByteArray())
 		job.queue_free()

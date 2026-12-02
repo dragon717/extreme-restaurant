@@ -31,6 +31,16 @@
 
 两个入口都调用原有的 `tools/build_lan_web.py`，生成可独立部署的 `build/canyon-web/site/index.html` 及其资源，并输出含 Mac 和 Windows 启动器的 `build/峡谷餐厅-Web局域网.zip`。部署网页时须复制整个 site 目录及其 champion-art 子目录。网页使用单线程 WebAssembly 和 WebGL 2，包含桌面与移动纹理。
 
+## 十英雄 H5 试玩
+
+运行 `python3 tools/build_godot_h5.py` 从当前 Godot 工程导出两章及全部场景。原始画质包和 Mac 启动器位于 `build/release/TapTap/`。双击「启动TapTap-H5试玩.command」即可进入峡谷。现有十位英雄可以组成编队，首发五位，其余可在英雄酒馆招募。
+
+运行 `uv run tools/compress_godot_h5.py` 可从同一 ZIP 生成移动端压缩版，需要 FFmpeg。产物位于同目录的「压缩版」。两份 ZIP 都需要支持 WebAssembly 和 WebGL 2 的浏览器。两版可并排试玩，压缩版的启动命令如下。
+
+```sh
+CANYON_H5_PORT=17625 "build/release/TapTap/压缩版/启动TapTap-H5试玩.command"
+```
+
 ## 运行与存档
 
 双击 `运行游戏.cmd`，或在 Godot 中打开 `project.godot` 并按 **F5**。游戏内从设置返回主界面，可进入已开放章节。当前存档版本为 8。读取有效的 0.8 版 v7 存档时，先保留一份 .v7.bak 原件，再按新格式写入。每章在夜晚与日结时写入检查点。通关进度单独保存，重开第一章也能继续进入第二章。

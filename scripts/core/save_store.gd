@@ -3,7 +3,10 @@ extends RefCounted
 static func default_path(chapter_id := "street_corner", testing := false) -> String:
 	# Development writes stay inside the workspace. Exported builds use platform storage.
 	var directory = "res://.local/checkpoints" if OS.has_feature("editor") else "user://checkpoints"
-	if OS.has_feature("web") and JavaScriptBridge.eval("window.CANYON_TEN === true"): directory = "user://ten-hero-checkpoints"
+	if OS.get_cmdline_user_args().has("--ten-heroes"):
+		directory = "user://ten-hero-tavern-checkpoints"
+	elif OS.has_feature("web") and JavaScriptBridge.get_interface("window").CANYON_TEN == true:
+		directory = "user://ten-hero-checkpoints"
 	if testing: directory = "res://.local/test_checkpoints"
 	return directory.path_join(chapter_id + ".json")
 

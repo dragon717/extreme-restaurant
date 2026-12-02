@@ -98,7 +98,7 @@ def webp(image, quality):
     return data.getvalue()
 
 
-def texture(source, header):
+def texture(source, header, max_side=None, quality=44):
     if header[:4] != b"GST2":
         raise ValueError("Invalid Godot texture " + str(source))
     with Image.open(source) as raw:
@@ -107,6 +107,8 @@ def texture(source, header):
     if any(part in source.parts for part in ("story_covers", "events")): limit = 480
     if "crew" in source.parts or "abilities" in source.parts: limit = 384
     if "icons" in source.parts: limit = 48
+    if max_side is not None:
+        limit = max_side
     image.thumbnail((limit, limit), Image.Resampling.LANCZOS)
     # The first header retains the original logical dimensions for atlas regions and UI.
     levels = [image]
@@ -116,7 +118,7 @@ def texture(source, header):
     out = bytearray(header[:36])
     out.extend(struct.pack("<IHHII", 2, *image.size, len(levels) - 1, 5 if image.mode == "RGBA" else 4))
     for level in levels:
-        payload = webp(level, 44)
+        payload = webp(level, quality)
         out.extend(struct.pack("<I", len(payload)) + payload)
     return bytes(out)
 
