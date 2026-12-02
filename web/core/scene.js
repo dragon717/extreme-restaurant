@@ -21,13 +21,22 @@
         }
         return b;
     }
-    class Room{
+    class Room3D {
         constructor(canvas){
             this.canvas=canvas;this.gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'low-power'});
             if(!this.gl)throw Error('设备未提供 WebGL。');
             this.models={};this.sheets={};this.lost=false;this.init();
             canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.lost=true;});
-            canvas.addEventListener('webglcontextrestored',()=>{this.models={};this.sheets={};this.init();this.lost=false;});
+            canvas.addEventListener('webglcontextrestored', () => {
+                this.models = {};
+                this.sheets = {};
+                try {
+                    this.init();
+                    this.lost = false;
+                } catch (error) {
+                    this.lost = true;
+                }
+            });
         }
         init(){
             const g=this.gl;this.p=program(g,VS,FS);this.s=program(g,SV,SF);
@@ -119,5 +128,144 @@
             g.disableVertexAttribArray(this.u.corner);
         }
     }
-    global.TavernRoom=Room;
+    class Room2D {
+        constructor(canvas) {
+            this.canvas = canvas;
+            this.context = canvas.getContext('2d');
+            this.sheets = {};
+        }
+        layout() {
+            const width = this.canvas.clientWidth;
+            const height = this.canvas.clientHeight;
+            const tile = Math.min((width - 16) / 14, (height - 18) / 14);
+            return {width, height, tile, left: (width - tile * 14) / 2, top: (height - tile * 14) / 2};
+        }
+        tileAt(x, y) {
+            const {tile, left, top} = this.layout();
+            const column = Math.round((x - left) / tile);
+            const row = Math.round((y - top) / tile);
+            return column >= 2 && column <= 12 && row >= 7 && row <= 13 ? [column, row] : null;
+        }
+        sprite(asset, x, y, size, time, moving, color) {
+            const ctx = this.context;
+            let image = this.sheets[asset];
+            if (!image) {
+                image = this.sheets[asset] = new Image();
+                image.src = './assets/' + asset + '-walk.webp';
+            }
+            if (image.complete && image.naturalWidth > 0) {
+                const [columns, counts] = global.TavernCatalog.frames[asset];
+                const cell = image.naturalWidth / columns;
+                const frame = (moving ? counts[0] : 0) + Math.floor(time * 9) % counts[moving ? 1 : 0];
+                ctx.drawImage(image, frame % columns * cell, Math.floor(frame / columns) * cell,
+                    cell, cell, x - size / 2, y - size * .82, size, size);
+                return;
+            }
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(x, y - size * .22, size * .15, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        render(save, service, time, selected) {
+            const ctx = this.context;
+            const {width, height, tile, left, top} = this.layout();
+            if (!ctx || tile <= 0) return;
+            const scale = Math.min(global.devicePixelRatio || 1, 1.6);
+            const pixelWidth = Math.round(width * scale);
+            const pixelHeight = Math.round(height * scale);
+            if (this.canvas.width !== pixelWidth || this.canvas.height !== pixelHeight) {
+                this.canvas.width = pixelWidth;
+                this.canvas.height = pixelHeight;
+            }
+            ctx.setTransform(scale, 0, 0, scale, 0, 0);
+            ctx.fillStyle = service ? '#385240' : '#253c31';
+            ctx.fillRect(0, 0, width, height);
+            ctx.save();
+            ctx.translate(left, top);
+            ctx.scale(tile, tile);
+            ctx.fillStyle = service ? '#a97d4b' : '#775e42';
+            ctx.fillRect(0, 0, 14, 14);
+            ctx.fillStyle = '#616c54';
+            ctx.fillRect(0, 0, 14, 5.5);
+            ctx.strokeStyle = '#473e2d';
+            ctx.lineWidth = .07;
+            for (let row = 1; row < 14; row++) {
+                ctx.beginPath();
+                ctx.moveTo(0, row);
+                ctx.lineTo(14, row);
+                ctx.stroke();
+            }
+            ctx.fillStyle = '#4b3727';
+            ctx.fillRect(0, 0, 14, .33);
+            ctx.fillRect(13.65, 0, .35, 14);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = '600 .62px sans-serif';
+            const station = (name, x, y, color) => {
+                ctx.fillStyle = color;
+                ctx.fillRect(x - .9, y - .42, 1.8, .84);
+                ctx.fillStyle = '#fff0ce';
+                ctx.fillText(name, x, y);
+            };
+            station('灶台', 2.6, 2.4, '#7c4e2f');
+            station('灶台', 5.1, 2.4, '#7c4e2f');
+            station('订单口', 8, 3.3, '#784c32');
+            station('出餐口', 10.3, 3.3, '#406149');
+            station('收银台', 1.9, 9.8, '#845d36');
+            save.tables.forEach(([x, y], index) => {
+                const occupied = service && service.stations[index].guest;
+                ctx.fillStyle = selected === index ? '#e8bd68' : occupied ? '#956c41' : '#63452e';
+                ctx.fillRect(x - .47, y - .39, .94, .78);
+                ctx.fillStyle = selected === index ? '#3b281c' : '#ffebc1';
+                ctx.fillText(String(index + 1), x, y);
+            });
+            const draw = (asset, x, y, moving, color) => this.sprite(asset, x, y, 1.7, time, moving, color);
+            if (service) {
+                service.guests.forEach(guest => {
+                    if (guest.stage !== 'gone') draw(guest.look, guest.pos[0], guest.pos[1], true, '#c3d2ac');
+                });
+                service.people.forEach(worker => {
+                    const hero = global.TavernCatalog.heroes[worker.id];
+                    draw(hero ? hero.asset : 'MeleeMinion', worker.pos[0], worker.pos[1],
+                        worker.task !== 'idle' && worker.task !== 'cook', '#f2cc75');
+                });
+            } else {
+                save.lineup.forEach((worker, index) => {
+                    draw(global.TavernCatalog.heroes[worker.id].asset, 2.7 + index * 1.95,
+                        worker.role === 'chef' ? 3.8 : 6.2, false, '#f2cc75');
+                });
+            }
+            ctx.restore();
+        }
+    }
+
+    class Room {
+        constructor(webglCanvas, fallbackCanvas) {
+            this.fallback = new Room2D(fallbackCanvas);
+            this.webgl = null;
+            try {
+                this.webgl = new Room3D(webglCanvas);
+            } catch (error) {
+                // A WebView may provide Canvas2D while disabling WebGL.
+            }
+            this.canvas = null;
+            this.selectRenderer();
+            webglCanvas.addEventListener('webglcontextlost', () => this.selectRenderer(), false);
+            webglCanvas.addEventListener('webglcontextrestored', () => this.selectRenderer(), false);
+            if (!this.webgl) webglCanvas.hidden = true;
+        }
+        selectRenderer() {
+            this.renderer = this.webgl && !this.webgl.lost ? this.webgl : this.fallback;
+            this.canvas = this.renderer.canvas;
+            this.fallback.canvas.hidden = this.renderer !== this.fallback;
+            if (this.webgl) this.webgl.canvas.hidden = this.renderer !== this.webgl;
+        }
+        render(save, service, time, selected) {
+            this.renderer.render(save, service, time, selected);
+        }
+        tileAt(x, y) {
+            return this.renderer.tileAt(x, y);
+        }
+    }
+    global.TavernRoom = Room;
 })(window);

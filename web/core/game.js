@@ -6,7 +6,9 @@
     const clear=n=>{while(n.firstChild)n.removeChild(n.firstChild);};
     const asset=name=>'./assets/'+name+'.webp';
     let save=S.fresh(),draft=[],service=null,room=null,speed=1,selected=-1,screen='welcome',last=0,clock=0,hudTime=0,needsDraw=true,savedOK=true;
-    function persist(){store.write(save).then(ok=>{savedOK=ok;if(!ok)txt('feedback','当前环境仅能保留本次游玩进度。');});}
+    function persist() {
+        store.write(save).then(ok => { savedOK = ok; });
+    }
     function screenAt(id){screen=id;['welcome','roster','hall'].forEach(s=>el(s).hidden=s!==id);needsDraw=true;window.scrollTo(0,0);}
     function top(){txt('date','第 '+save.day+' 天');txt('gold',save.gold+' 金');}
     function modal(kicker,title,body,actions){
@@ -53,7 +55,7 @@
     }
     function hall(){
         screenAt('hall');if(!room){
-            try{room=new window.TavernRoom(el('world'));}catch(e){txt('sceneCaption','当前设备未能开启 3D 画面，仍可经营与结算。');}
+            room = new window.TavernRoom(el('world'), el('world2d'));
         }
         top();refresh();if(save.phase==='report'){afterDay();return;}if(save.phase==='ended'){ending();return;}
         if(save.guide){modal('跑堂 · 阿禾','老板，这边走。','靠后两座灶台中间是订单口，右边是出餐口。前厅把客人的单交进去，再从出餐口端菜。你先选好菜谱，开门后我来跑堂。',[['记住了',()=>{save.guide=false;close();persist();},'primary']]);}
@@ -114,9 +116,9 @@
     el('back').onclick=()=>save.lineup.length?hall():screenAt('welcome');el('confirm').onclick=()=>{if(!S.validLine(draft))return;save.lineup=draft.map(s=>Object.assign({},s));persist();hall();};
     el('open').onclick=open;el('journal').onclick=records;el('menu').onclick=menu;el('speed').onclick=()=>{speed=speed===1?2:speed===2?4:1;refresh();};
     el('lightbox').onclick=()=>el('lightbox').hidden=true;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!el('lightbox').hidden)el('lightbox').hidden=true;});
-    el('world').addEventListener('click',e=>{
-        if(!room||service||save.phase!=='night')return;
-        const bounds=el('world').getBoundingClientRect(),p=room.tileAt(e.clientX-bounds.left,e.clientY-bounds.top);if(!p)return;
+    el('world').parentElement.addEventListener('click',e=>{
+        if(!room||service||save.phase!=='night'||e.target!==room.canvas)return;
+        const bounds=room.canvas.getBoundingClientRect(),p=room.tileAt(e.clientX-bounds.left,e.clientY-bounds.top);if(!p)return;
         const index=save.tables.findIndex(t=>t[0]===p[0]&&t[1]===p[1]);
         if(index>=0){selected=index;txt('feedback','已选餐桌 '+(index+1)+'，点空地放下。');}
         else if(selected>=0){if(p[0]===2&&p[1]===10)return;save.tables[selected]=p;selected=-1;persist();txt('feedback','餐桌已挪好。');}

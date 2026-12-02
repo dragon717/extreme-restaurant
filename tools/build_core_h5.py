@@ -131,10 +131,36 @@ def heybox(game, artwork):
     return out
 
 
+def taptap(output):
+    # TapTap extracts a single game directory with a relative-resource entry point.
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent) as temp:
+        staging = Path(temp)
+        game = staging / "canyon-tavern"
+        build(game)
+        package = staging / output.name
+        with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED) as archive:
+            for path in sorted(game.rglob("*")):
+                if path.is_file():
+                    archive.write(path, path.relative_to(staging).as_posix())
+        with zipfile.ZipFile(package) as archive:
+            entries = set(archive.namelist())
+            if ("canyon-tavern/index.html" not in entries
+                    or any(not name.startswith("canyon-tavern/") for name in entries)
+                    or archive.testzip() is not None
+                    or package.stat().st_size > 300_000_000):
+                raise ValueError("Invalid TapTap H5 ZIP")
+        package.replace(output)
+
+
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--heybox-cover", type=Path, help="Also build the HeyBox SDK directory using this promotional image")
+    parser.add_argument("--taptap", type=Path, help="Build only the TapTap compatible ZIP at this path")
     args = parser.parse_args()
+    if args.taptap:
+        taptap(args.taptap)
+        raise SystemExit(0)
     build(OUT)
     with zipfile.ZipFile(OUT.parent/"峡谷餐厅-小红书纯H5.zip","w",zipfile.ZIP_DEFLATED) as z:
         for p in sorted(OUT.rglob("*")):
