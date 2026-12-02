@@ -127,6 +127,15 @@ def write_standalone(site, output, embedded, decoder):
         raise ValueError(f"SAO HTML exceeds 20 MiB: {output.stat().st_size} bytes")
 
 
+def taptap(single, output):
+    # TapTap extracts one top-level game directory; itch.io requires index.html at root.
+    with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.write(single, "canyon-tavern/index.html")
+    with zipfile.ZipFile(output) as archive:
+        if archive.namelist() != ["canyon-tavern/index.html"] or archive.testzip() is not None or output.stat().st_size > 300_000_000:
+            raise ValueError("Invalid TapTap H5 ZIP")
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT.parent / ".gdignore").touch()
@@ -139,7 +148,8 @@ def main():
         subprocess.run(base + ["--export-release", "Web", str(site / "index.html")], check=True)
         for name, build in [("canyon-itch.zip", full), ("canyon-ten.html", compact)]:
             build(site, stage / name)
-        for name in ["canyon-itch.zip", "canyon-ten.html"]:
+        taptap(stage / "canyon-ten.html", stage / "canyon-taptap.zip")
+        for name in ["canyon-itch.zip", "canyon-ten.html", "canyon-taptap.zip"]:
             (stage / name).replace(OUT / name)
             print(name, (OUT / name).stat().st_size, flush=True)
 
