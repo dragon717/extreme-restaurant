@@ -4,6 +4,7 @@ const Grid = preload("res://scripts/core/layout.gd")
 const Sim = preload("res://scripts/core/simulation.gd")
 const Store = preload("res://scripts/core/save_store.gd")
 const Progress = preload("res://scripts/core/chapter_progress.gd")
+const Crew = preload("res://scripts/core/crew_roster.gd")
 var passed = 0
 var failed = 0
 var cases = []
@@ -123,18 +124,29 @@ func execute() -> void:
 	expect(scene.ui.info_body.text.contains("出餐口") and scene.ui.info_body.text.contains("(+20%)") and scene.ui.info_body.text.contains("大火收汁"),"灶台详情显示基础效率与增益说明")
 	scene.ui.info_panel.hide()
 	expect(scene.service_feedback.amounts.get(scene.ui.gold_label) == 600 and scene.service_feedback.amounts.get(scene.ui.rep_label) == 0,"夜晚金币余额与当前声望不归零")
-	var avatar_id = ""
-	for id in scene.world.actors:
-		if str(id).begins_with("preview_"):
-			avatar_id = id
-			break
-	expect(not avatar_id.is_empty(),"夜晚角色已创建")
-	if not avatar_id.is_empty():
-		var avatar = scene.world.actors[avatar_id]
+	var lineup: Array = []
+	for id in Crew.TEN_HERO_STARTERS:
+		lineup.append({"id": id, "role": Crew.PROFILES[id].roles[0]})
+	expect(scene.sim.set_crew(lineup), "测试阵容包含两位厨师和三位服务员")
+	scene.sim.helper_staff = {"waiter": ["caster"]}
+	scene._refresh_all()
+	var avatar_id := "preview_chef_0"
+	var avatar = scene.world.actors.get(avatar_id)
+	expect(avatar != null,"夜晚角色已创建")
+	if avatar != null:
 		var upper = avatar.position - Vector2(0,22*avatar.scale.y)
 		expect(scene.world._actor_at(upper)==avatar_id,"角色头部属于点击热区")
 		scene.world._inspect_actor(upper)
-		expect(scene.ui.info_panel.visible and scene.ui.info_title.text.contains("预备中") and scene.ui.info_body.text.contains("已雇佣"),"夜晚人物详情显示本角色说明")
+		var brand: Dictionary = Crew.PROFILES.kilnkeeper
+		var heading := tr("%s %d · 预备中") % [tr("厨师"), 1]
+		var skill := tr(brand.name) + " · " + tr(brand.skill) + "\n" + tr(brand.copy)
+		expect(scene.ui.info_panel.visible and scene.ui.info_title.text == heading and scene.ui.info_body.text.begins_with(skill),"夜晚人物详情显示本角色说明")
+		var panth: Dictionary = Crew.PROFILES.ovenhand
+		scene.world._inspect_entity("preview_chef_1")
+		expect(scene.ui.info_body.text.contains(tr(panth.copy)) and scene.ui.info_body.text.contains(tr(panth.passive)) and not scene.ui.info_body.text.contains(tr(brand.copy)), "切换人物后同时更新技能和个人被动")
+		scene.world._inspect_entity("preview_waiter_3")
+		var helper := tr(Sim.Minions.NAMES.caster) + " · " + tr(Sim.Minions.TRAITS.waiter.caster)
+		expect(scene.ui.info_body.text.begins_with(helper) and not scene.ui.info_body.text.contains(tr(panth.copy)), "补位小兵显示所分配岗位的专属说明")
 		scene.ui.info_panel.hide()
 		avatar.rare_name = "探店博主"
 		var foot_label = avatar.position + Vector2(20*avatar.scale.x,28*avatar.scale.y)
@@ -148,11 +160,16 @@ func execute() -> void:
 	hover.position = scene.world.screen_point(Grid.vec(Grid.find(scene.sim.layout,"slot").pos))
 	scene.world._gui_input(hover)
 	expect(scene.world.mouse_default_cursor_shape==Control.CURSOR_POINTING_HAND,"设施悬停变手形指针")
-	var recipe_stats = []
 	scene._show_purchase_page()
-	for label in scene.modal_layer.find_children("*","Label",true,false):
-		if label.text.contains("份/锅") and label.tooltip_text.contains("当前品质"): recipe_stats.append(label)
-	expect(recipe_stats.size()==1,"菜谱卡保留产量，品质在悬停详情中显示")
+	var recipe_card := scene.modal_layer.find_child("PurchaseOffer_0", true, false) as Control
+	var summary := recipe_card.find_child("OfferSummary", true, false) as Label
+	var recipe_id: String = scene.sim.shop[0].id
+	var dish: Dictionary = scene.sim.recipes[recipe_id]
+	var quality: float = scene.sim.preview_quality(recipe_id)
+	var mods: Dictionary = scene.sim.effective_modifiers()
+	var expected_summary := tr("%d 金币/份 · %.1f 秒/锅 · %d 份/锅") % [scene.sim.meal_price(recipe_id, quality, mods), dish.cook_seconds / (1.0 + float(mods.cook)), int(dish.batch_yield)]
+	var expected_detail := tr("基础价值 %d 金币 · 当前品质 %d%%\n%s") % [dish.base_value, roundi(quality * 100), tr(dish.description)]
+	expect(summary != null and summary.text == expected_summary and summary.tooltip_text == expected_detail and summary.mouse_filter == Control.MOUSE_FILTER_PASS and recipe_card.tooltip_text == expected_detail,"菜谱卡保留产量，品质在悬停详情中显示")
 	scene._dismiss_modal()
 	var right = InputEventMouseButton.new()
 	right.button_index = MOUSE_BUTTON_RIGHT

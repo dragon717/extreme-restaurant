@@ -901,15 +901,25 @@ func _update_inspector(reveal := false) -> void:
 	_sync_follow_button()
 	match kind:
 		"preview":
-			var is_chef := id.begins_with("preview_chef_")
-			var role = tr("厨师") if is_chef else tr("服务员")
-			ui.info_title.text = tr("%s %d · 预备中") % [role, int(id.get_slice("_", 2)) + 1]
-			var count = int(sim.attributes.chefs if is_chef else sim.attributes.waiters)
-			ui.info_body.text = tr("已雇佣 %d 位 · 可拖动调整开店站位") % count
-			var job := str(id.get_slice("_",1))
-			var species := str(sim.helper_at(job,int(id.get_slice("_",2))))
-			if not species.is_empty():
-				ui.info_body.text += "\n"+tr(sim.Minions.NAMES[species])+" · "+tr(sim.Minions.TRAITS[job][species])
+			var role: String = id.get_slice("_", 1)
+			var slot := int(id.get_slice("_", 2))
+			var role_label := tr("厨师") if role == "chef" else tr("服务员")
+			ui.info_title.text = tr("%s %d · 预备中") % [role_label, slot + 1]
+			var notes: Array[String] = []
+			var profile: Dictionary = Crew.PROFILES.get(sim.crew_at(role, slot), {})
+			if not profile.is_empty():
+				notes.append(tr(profile.name) + " · " + tr(profile.skill))
+				notes.append(tr(profile.copy))
+				var passive := str(profile.get("passive", ""))
+				if not passive.is_empty() and passive != str(profile.copy):
+					notes.append(tr("被动") + " · " + tr(passive))
+			else:
+				var species: String = sim.helper_at(role, slot)
+				if not species.is_empty():
+					notes.append(tr(sim.Minions.NAMES[species]) + " · " + tr(sim.Minions.TRAITS[role][species]))
+			var count = int(sim.attributes.chefs if role == "chef" else sim.attributes.waiters)
+			notes.append(tr("已雇佣 %d 位 · 可拖动调整开店站位") % count)
+			ui.info_body.text = "\n".join(notes)
 		"facility":
 			if f.is_empty(): ui.info_panel.hide(); return
 			ui.info_title.text = Style.facility_name(str(f.name))
@@ -1622,14 +1632,18 @@ func _purchase_card(index: int, mods: Dictionary) -> Control:
 	center.custom_minimum_size.y = 75
 	layout.add_child(center)
 	if emblem: center.add_child(emblem)
-	for entry in [[category,13,Style.GOLD],[title,18,Style.INK],[description,14,Style.MUTED]]:
+	for entry in [[category,13,Style.GOLD],[title,18,Style.INK]]:
 		var label := Style.text(entry[0],entry[1],entry[2],true)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		layout.add_child(label)
-		if entry[0] == description:
-			label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			label.tooltip_text = details
-			label.mouse_filter = Control.MOUSE_FILTER_PASS
+	var summary := Style.text(description, 14, Style.MUTED, true)
+	summary.name = "OfferSummary"
+	summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	summary.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	summary.mouse_filter = Control.MOUSE_FILTER_PASS
+	summary.tooltip_text = details
+	card.tooltip_text = details
+	layout.add_child(summary)
 	if not empty:
 		var inspect := Style.button(tr("查看属性"))
 		inspect.pressed.connect(_show_offer_details.bind(index,title,description,details))
