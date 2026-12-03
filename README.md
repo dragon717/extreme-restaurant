@@ -41,6 +41,23 @@
 CANYON_H5_PORT=17625 "build/release/TapTap/压缩版/启动TapTap-H5试玩.command"
 ```
 
+### 不支持 WebAssembly 的 H5 容器
+
+先生成上面的移动端压缩版。纯 JavaScript 构建使用同一工程的脚本、场景和模型，Emscripten 在构建时把引擎编译成静态 JavaScript，并将游戏资源放入引擎的虚拟文件系统。需要 Godot 4.6.3 的独立源码目录，以及已激活的 Emscripten 4.0.20 SDK。
+
+```sh
+# 从峡谷餐厅仓库运行。将目录改为一份干净的 Godot 4.6.3 源码。
+engine_source=/path/to/godot-4.6.3-stable
+patch -d "$engine_source" -p1 < tools/web/offline/godot-4.6.3.patch
+uv run tools/build_offline_h5.py "$engine_source"
+```
+
+纯 JavaScript 包和 Mac 试玩入口位于 `build/release/Godot纯JavaScript/`。双击「启动纯JavaScript试玩.command」后，浏览器从本机加载引擎和全部游戏资源。此版需要 WebGL 2。营业簿支持多个独立存档，请使用相同浏览器和试玩地址继续经营。
+
+小黑盒工坊包使用同一份纯 JavaScript 产物。安装 Node.js 22.20 或更高版本后，运行 `python3 tools/build_heybox_h5.py`。脚本使用锁定的官方 SDK 构建，在 `build/release/小黑盒/` 输出包含平台入口和 manifest 的 ZIP。
+
+小红书小工具的构建规范要求完整 ZIP 在 10 MiB 以内。当前纯 JavaScript 版超出该上限。
+
 ## 运行与存档
 
 双击 `运行游戏.cmd`，或在 Godot 中打开 `project.godot` 并按 **F5**。游戏内从设置返回主界面，可进入已开放章节。当前存档版本为 8。读取有效的 0.8 版 v7 存档时，先保留一份 .v7.bak 原件，再按新格式写入。每章在夜晚与日结时写入检查点。通关进度单独保存，重开第一章也能继续进入第二章。

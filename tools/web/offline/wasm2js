@@ -1,0 +1,5 @@
+#!/bin/sh
+# Binaryen 124 can merge aligned stores after wasm2js has lowered them.
+# Suppress only that late optimization. All normal JS minification still runs.
+set -eu
+exec "$CANYON_WASM2JS" "$@" --skip-pass=optimize-instructions

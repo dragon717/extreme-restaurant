@@ -1,0 +1,123 @@
+--- a/platform/web/detect.py
++++ b/platform/web/detect.py
+@@ -144,8 +144,6 @@
+     if env.debug_features:
+         # Retain function names for backtraces at the cost of file size.
+         env.Append(LINKFLAGS=["--profiling-funcs"])
+-    else:
+-        env["use_assertions"] = True
+ 
+     if env["use_assertions"]:
+         env.Append(LINKFLAGS=["-sASSERTIONS=1"])
+@@ -295,7 +293,7 @@
+         env.Append(LINKFLAGS=["-fvisibility=hidden"])
+         env.extra_suffix = ".dlink" + env.extra_suffix
+ 
+-    env.Append(LINKFLAGS=["-sWASM_BIGINT"])
++    env.Append(LINKFLAGS=["-sWASM=0", "-sWASM_BIGINT=0", "-sDYNAMIC_EXECUTION=0", "-sMAXIMUM_MEMORY=1GB"])
+ 
+     # Run the main application in a web worker
+     if env["proxy_to_pthread"]:
+@@ -316,8 +314,8 @@
+     env.Append(LINKFLAGS=["-sMODULARIZE=1", "-sEXPORT_NAME='Godot'"])
+ 
+     # Force long jump mode to 'wasm'
+-    env.Append(CCFLAGS=["-sSUPPORT_LONGJMP='wasm'"])
+-    env.Append(LINKFLAGS=["-sSUPPORT_LONGJMP='wasm'"])
++    env.Append(CCFLAGS=["-sSUPPORT_LONGJMP=emscripten"])
++    env.Append(LINKFLAGS=["-sSUPPORT_LONGJMP=emscripten"])
+ 
+     # Allow increasing memory buffer size during runtime. This is efficient
+     # when using WebAssembly (in comparison to asm.js) and works well for
+--- a/platform/web/js/libs/library_godot_runtime.js
++++ b/platform/web/js/libs/library_godot_runtime.js
+@@ -60,10 +60,28 @@
+ 		},
+ 
+ 		getHeapValue: function (p_ptr, p_type) {
++			if (p_type === 'i64') {
++				const word = p_ptr >>> 2;
++				const low = HEAPU32[word], high = HEAP32[word + 1];
++				const value = high * 4294967296 + low;
++				if (Number.isSafeInteger(value)) return value;
++				return BigInt(high) * BigInt(4294967296) + BigInt(low);
++			}
+ 			return getValue(p_ptr, p_type);
+ 		},
+ 
+ 		setHeapValue: function (p_ptr, p_value, p_type) {
++			if (p_type === 'i64') {
++				const word = p_ptr >>> 2;
++				if (typeof p_value === 'bigint') {
++					HEAPU32[word] = Number(BigInt.asUintN(32, p_value));
++					HEAP32[word + 1] = Number(BigInt.asIntN(32, p_value >> BigInt(32)));
++				} else {
++					HEAPU32[word] = Number(p_value) >>> 0;
++					HEAP32[word + 1] = Math.floor(Number(p_value) / 4294967296);
++				}
++				return;
++			}
+ 			setValue(p_ptr, p_value, p_type);
+ 		},
+ 
+--- a/platform/web/js/libs/library_godot_javascript_singleton.js
++++ b/platform/web/js/libs/library_godot_javascript_singleton.js
+@@ -343,55 +343,9 @@
+ const GodotEval = {
+ 	godot_js_eval__deps: ['$GodotRuntime'],
+ 	godot_js_eval__sig: 'iiiiiii',
+-	godot_js_eval: function (p_js, p_use_global_ctx, p_union_ptr, p_byte_arr, p_byte_arr_write, p_callback) {
+-		const js_code = GodotRuntime.parseString(p_js);
+-		let eval_ret = null;
+-		try {
+-			if (p_use_global_ctx) {
+-				// indirect eval call grants global execution context
+-				const global_eval = eval; // eslint-disable-line no-eval
+-				eval_ret = global_eval(js_code);
+-			} else {
+-				eval_ret = eval(js_code); // eslint-disable-line no-eval
+-			}
+-		} catch (e) {
+-			GodotRuntime.error(e);
+-		}
+-
+-		switch (typeof eval_ret) {
+-		case 'boolean':
+-			GodotRuntime.setHeapValue(p_union_ptr, eval_ret, 'i32');
+-			return 1; // BOOL
+-
+-		case 'number':
+-			GodotRuntime.setHeapValue(p_union_ptr, eval_ret, 'double');
+-			return 3; // FLOAT
+-
+-		case 'string':
+-			GodotRuntime.setHeapValue(p_union_ptr, GodotRuntime.allocString(eval_ret), '*');
+-			return 4; // STRING
+-
+-		case 'object':
+-			if (eval_ret === null) {
+-				break;
+-			}
+-
+-			if (ArrayBuffer.isView(eval_ret) && !(eval_ret instanceof Uint8Array)) {
+-				eval_ret = new Uint8Array(eval_ret.buffer);
+-			} else if (eval_ret instanceof ArrayBuffer) {
+-				eval_ret = new Uint8Array(eval_ret);
+-			}
+-			if (eval_ret instanceof Uint8Array) {
+-				const func = GodotRuntime.get_func(p_callback);
+-				const bytes_ptr = func(p_byte_arr, p_byte_arr_write, eval_ret.length);
+-				HEAPU8.set(eval_ret, bytes_ptr);
+-				return 29; // PACKED_BYTE_ARRAY
+-			}
+-			break;
+-
+-			// no default
+-		}
+-		return 0; // NIL
++	godot_js_eval: function () {
++		GodotRuntime.error('Dynamic JavaScript evaluation is disabled in this release.');
++		return 0;
+ 	},
+ };
+ 

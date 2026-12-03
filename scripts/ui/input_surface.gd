@@ -7,6 +7,7 @@ const SAFE_CONTENT := &"canyon_safe_content"
 static var mode := "keyboard"
 static var family := "xbox"
 var touch := false
+var web_text_input: JavaScriptObject
 var _pending_fit := false
 var initial_size := true
 const Preferences = preload("res://scripts/core/game_preferences.gd")
@@ -24,12 +25,32 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		var browser := JavaScriptBridge.get_interface("window")
 		touch = browser.navigator.maxTouchPoints > 0 or browser.matchMedia("(any-pointer: coarse)").matches
+		if touch:
+			web_text_input = JavaScriptBridge.create_callback(_web_text_edited)
+			JavaScriptBridge.get_interface("document").addEventListener("input", web_text_input, true)
 	else: touch = DisplayServer.is_touchscreen_available()
 	get_tree().node_added.connect(_new_control)
 	if touch: mode = "touch"
 	get_window().size_changed.connect(_request_fit)
 	if get_window().has_signal("dpi_changed"): get_window().connect("dpi_changed",_request_fit)
 	_request_fit()
+
+func _exit_tree() -> void:
+	if web_text_input != null:
+		JavaScriptBridge.get_interface("document").removeEventListener("input", web_text_input, true)
+
+func _web_text_edited(args: Array) -> void:
+	# Godot 4.6.3 clears LineEdit before comparing the new virtual-keyboard text.
+	# Clearing the last character changes the field but skips its text_changed signal.
+	var target: JavaScriptObject = args[0].target
+	var field := get_viewport().gui_get_focus_owner() as LineEdit
+	if field != null and target.tagName == "INPUT" and target.value == "" and not field.text.is_empty():
+		_notify_web_clear.call_deferred(weakref(field))
+
+func _notify_web_clear(ref: WeakRef) -> void:
+	var field := ref.get_ref() as LineEdit
+	if field != null and field.text.is_empty():
+		field.text_changed.emit("")
 
 func _request_fit() -> void:
 	if _pending_fit: return

@@ -41,12 +41,12 @@ static func _receive_image(bytes: PackedByteArray, key: String) -> void:
 		received_images.pop_front()
 
 static func read_file(key: String, receiver: Callable) -> void:
-	if OS.has_feature("web"):
-		_request.call_deferred(key,receiver)
-	else:
-		var path := "res://champion_art/"+key
-		var bytes := FileAccess.get_file_as_bytes(path) if FileAccess.file_exists(path) else PackedByteArray()
-		if receiver.is_valid(): receiver.call(bytes)
+	var path := "res://champion_art/" + key
+	if OS.has_feature("web") and not FileAccess.file_exists(path):
+		_request.call_deferred(key, receiver)
+		return
+	var bytes := FileAccess.get_file_as_bytes(path) if FileAccess.file_exists(path) else PackedByteArray()
+	if receiver.is_valid(): receiver.call(bytes)
 
 static func _request(key: String, receiver: Callable) -> void:
 	if not receiver.is_valid(): return

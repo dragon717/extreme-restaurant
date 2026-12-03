@@ -195,7 +195,8 @@ func _show_detail(i: int) -> void:
 	members.add_theme_constant_override("separation",10)
 	rows.add_child(members)
 	for id in bond.members:
-		var person: Dictionary = Crew.PROFILES[id]
+		# A chapter can still feature a character who is outside this edition's hire pool.
+		var person: Dictionary = Crew.PROFILES.get(id, Crew.ORIGINAL.get(id))
 		var portrait := TextureRect.new()
 		var path := str(person.get("portrait_icon",person.badge))
 		portrait.texture = load(path)
@@ -210,6 +211,8 @@ func _show_detail(i: int) -> void:
 		members.add_child(member)
 		member.add_child(portrait)
 		member.add_child(Style.text(("✓ " if id in duty else "○ ")+tr(person.name),13,Style.GREEN if id in duty else Style.MUTED))
+		if not Crew.PROFILES.has(id):
+			member.add_child(Style.text(tr("本版不可招募"),12,Style.MUTED))
 	detail_layer.add_child(detail)
 	detail.reset_size()
 	var anchor := badges[i].get_global_rect()

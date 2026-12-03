@@ -15,10 +15,15 @@ import signal
 import subprocess
 import sys
 
-archive = Path("峡谷餐厅-Godot原版-十英雄.zip")
-if not archive.is_file():
-    raise SystemExit("请将启动文件与「峡谷餐厅-Godot原版-十英雄.zip」放在同一目录。")
-port = int(os.environ.get("CANYON_H5_PORT", "17624"))
+packages = {
+    "峡谷餐厅-Godot原版-十英雄.zip": 17625 if Path.cwd().name == "压缩版" else 17624,
+    "峡谷餐厅-离线JavaScript.zip": 17627,
+}
+archives = [Path(name) for name in packages if Path(name).is_file()]
+if len(archives) != 1:
+    raise SystemExit("请将启动文件与对应的峡谷餐厅游戏 ZIP 放在同一目录，每个目录保留一个试玩包。")
+archive = archives[0]
+port = int(os.environ.get("CANYON_H5_PORT", packages[archive.name]))
 url = f"http://127.0.0.1:{port}"
 game = url + "/canyon-tavern/"
 fingerprint = sha256()

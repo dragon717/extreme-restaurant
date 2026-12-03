@@ -55,7 +55,8 @@ def build():
         if html.count(loader) != 1:
             raise ValueError("Unknown Godot script loader")
         html = html.replace(loader, '<script src="index.canyon-audio.js"></script>\n' + loader)
-        index.write_text(html.replace(marker, 'GODOT_CONFIG.args.push("--", "--ten-heroes");\n' + marker), encoding="utf-8")
+        config = 'GODOT_CONFIG.experimentalVK = true;\nGODOT_CONFIG.args.push("--", "--ten-heroes");\n'
+        index.write_text(html.replace(marker, config + marker), encoding="utf-8")
         archive = stage / ARCHIVE
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as package:
             # Some uploaders require a directory entry even when every file is nested.

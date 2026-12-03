@@ -5717,3 +5717,6 @@ msgstr "Blowing sand"
 
 msgid "天气预设的沙尘浓度越界："
 msgstr "Weather preset dust level is out of range: "
+
+msgid "本版不可招募"
+msgstr "Unavailable in this edition"
