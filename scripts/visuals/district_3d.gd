@@ -1558,12 +1558,6 @@ func open_gallery_coffer() -> void:
 	motion.tween_interval(.78)
 	motion.tween_property(lid,"rotation:x",0.,.48)
 
-func _tree(mesh: Geometry, point: Vector2, scale_factor: float) -> void:
-	mesh.block(point, scale_factor * .50, Vector3(.14, scale_factor, .16), TIMBER)
-	for i in range(4):
-		var shift := Vector2.from_angle(i * TAU / 4.0) * scale_factor * .18
-		mesh.crown(point + shift, scale_factor * (.67 + i * .03), scale_factor * .43, Color("426a53").lightened(float(i) * .063))
-
 class Geometry:
 	var surface := SurfaceTool.new()
 	var count := 0
@@ -1592,59 +1586,23 @@ class Geometry:
 		_quad(c, d, h, g, Vector3.BACK, color.darkened(.04))
 		_quad(d, a, e, h, Vector3.LEFT, color)
 
-	func roof(area: Rect2, base: float, rise: float, color: Color) -> void:
-		var a := Vector3(area.position.x, base, area.position.y * DEPTH)
-		var b := Vector3(area.end.x, base, area.position.y * DEPTH)
-		var c := Vector3(area.end.x, base, area.end.y * DEPTH)
-		var d := Vector3(area.position.x, base, area.end.y * DEPTH)
-		var r := Vector3(a.x, base + rise, area.get_center().y * DEPTH)
-		var s := Vector3(b.x, base + rise, r.z)
-		_quad(a, b, s, r, Vector3(0, area.size.y * DEPTH * .5, -rise).normalized(), color.lightened(.09))
-		_quad(r, s, c, d, Vector3(0, area.size.y * DEPTH * .5, rise).normalized(), color)
-		_tri(d, a, r, Vector3.LEFT, color.darkened(.21))
-		_tri(b, c, s, Vector3.RIGHT, color.darkened(.27))
-		for n in range(1, 7):
-			var edge := float(n) / 7.0
-			var front := lerpf(area.position.y, area.get_center().y, edge)
-			var back := lerpf(area.end.y, area.get_center().y, edge)
-			for z in [front, back]:
-				block(Vector2(area.get_center().x, z), base + rise * edge, Vector3(area.size.x, .035, .032), color.lightened(.15))
-
-	func crown(at: Vector2, height: float, radius: float, color: Color) -> void:
-		for i in range(6):
-			var a2 := at + Vector2.from_angle(i * TAU / 6.0) * radius
-			var b2 := at + Vector2.from_angle((i + 1) * TAU / 6.0) * radius
-			var a := Vector3(a2.x, height, a2.y * DEPTH)
-			var b := Vector3(b2.x, height, b2.y * DEPTH)
-			var top := Vector3(at.x, height + radius * 1.4, at.y * DEPTH)
-			var bottom := Vector3(at.x, height - radius * .62, at.y * DEPTH)
-			_tri(a, top, b, (b - a).cross(top - a).normalized(), color.lightened(float(i % 3) * .08))
-			_tri(b, bottom, a, (a - b).cross(bottom - b).normalized(), color.darkened(.15))
-
 	func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, normal: Vector3, color: Color) -> void:
-		_face([a, b, c, d], normal, color)
-
-	func _tri(a: Vector3, b: Vector3, c: Vector3, normal: Vector3, color: Color) -> void:
-		_face([a, b, c], normal, color)
-
-	func _face(points: Array[Vector3], normal: Vector3, color: Color) -> void:
 		var axis := Vector3.FORWARD if absf(normal.x) > .75 else Vector3.RIGHT
 		var tangent := (axis - normal * axis.dot(normal)).normalized()
 		var bitangent := normal.cross(tangent)
 		surface.set_normal(normal)
 		surface.set_tangent(Plane(tangent.x, tangent.y, tangent.z, 1.0))
 		surface.set_color(color)
-		for point in points:
+		for point: Vector3 in [a, b, c, d]:
 			surface.set_uv(Vector2(point.dot(tangent), point.dot(bitangent)) * .29)
 			surface.add_vertex(point)
 		surface.add_index(count)
 		surface.add_index(count + 1)
 		surface.add_index(count + 2)
-		if points.size() == 4:
-			surface.add_index(count)
-			surface.add_index(count + 2)
-			surface.add_index(count + 3)
-		count += points.size()
+		surface.add_index(count)
+		surface.add_index(count + 2)
+		surface.add_index(count + 3)
+		count += 4
 
 	func finish(parent: Node3D, material: Material) -> void:
 		if count == 0: return

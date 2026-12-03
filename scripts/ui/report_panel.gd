@@ -17,7 +17,6 @@ const DIAGNOSTIC_TEXT = {
 	"queue": {"label": "排队未入座率", "hint": "这批客人未能入座。查看入口队列，检查餐桌是否周转得过来。", "facilities": []}
 }
 
-const CARD_BORDER = Color("4c6567")
 const NO_SAMPLE = "—"
 
 var earned_goals: Array[Control] = []
