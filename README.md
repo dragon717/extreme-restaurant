@@ -33,6 +33,8 @@
 
 ## 十英雄 H5 试玩
 
+Mac 双击项目根目录的「一键启动H5.command」，会在 `http://127.0.0.1:17625/canyon-tavern/` 打开移动压缩版。再次双击会关闭占用该端口的监听进程，使用当前 ZIP 重启。首次从源码运行且缺少试玩包时，会先用 Godot 和 uv 构建。终端运行时可设置 `CANYON_H5_PORT` 选择端口，传入 `--no-open` 可只启动服务。
+
 运行 `python3 tools/build_godot_h5.py` 从当前 Godot 工程导出两章及全部场景。原始画质包和 Mac 启动器位于 `build/release/TapTap/`。双击「启动TapTap-H5试玩.command」即可进入峡谷。现有十位英雄可以组成编队，首发五位，其余可在英雄酒馆招募。
 
 运行 `uv run tools/compress_godot_h5.py` 可从同一 ZIP 生成移动端压缩版，需要 FFmpeg。产物位于同目录的「压缩版」。两份 ZIP 都需要支持 WebAssembly 和 WebGL 2 的浏览器。两版可并排试玩，压缩版的启动命令如下。
@@ -40,6 +42,8 @@
 ```sh
 CANYON_H5_PORT=17625 "build/release/TapTap/压缩版/启动TapTap-H5试玩.command"
 ```
+
+SAO 投稿使用单个 UTF-8 HTML，限 20 MiB。生成原画质十英雄 ZIP 后运行 `uv run tools/build_platform_web.py --sao`，文件位于 `build/release/SAO/峡谷餐厅-十英雄.html`。游戏在 SAO 隔离页面里从包内读取模型、贴图与声音。该页面禁用 IndexedDB，营业进度仅在当前页面会话中保留。
 
 ### 不支持 WebAssembly 的 H5 容器
 

@@ -3,6 +3,7 @@
 # dependencies = ["Pillow>=10", "fonttools[woff]>=4.50", "zstandard>=0.22"]
 # ///
 """Export the full itch.io game and a self-contained ten-hero HTML edition."""
+import argparse
 import base64
 import gzip
 import io
@@ -104,11 +105,13 @@ def write_standalone(site, output, embedded, decoder):
         code = json.dumps((site / ("index." + part)).read_text(encoding="utf-8"))
         engine = engine.replace(old, 'return URL.createObjectURL(new Blob([' + code + '], {type:"text/javascript"}));')
     html = (site / "index.html").read_text(encoding="utf-8")
+    audio_tag = '<script src="index.canyon-audio.js"></script>'
+    if audio_tag in html:
+        audio = (site / "index.canyon-audio.js").read_text(encoding="utf-8")
+        html = html.replace(audio_tag, "<script>" + audio + "</script>")
     for match in sorted(set(re.findall(r'(?:href|src)="(index[^"]*\.png)"', html))):
         data = base64.b64encode((site / match).read_bytes()).decode()
         html = html.replace('"' + match + '"', '"data:image/png;base64,' + data + '"')
-    # An absolute base also works inside an opaque srcdoc iframe and over file://.
-    html = html.replace("<head>", '<head><base href="https://canyon.invalid/">', 1)
     html = re.sub(r'("index.pck"\s*:\s*)\d+', lambda m: m.group(1) + str(embedded["index.pck"].stat().st_size), html)
     html = insert_loader(html, decoder + "\n" + (ROOT / "tools/web/standalone.js").read_text(encoding="utf-8"))
     # A literal closing tag inside a JS string must not end the embedding script.
@@ -127,7 +130,32 @@ def write_standalone(site, output, embedded, decoder):
         raise ValueError(f"SAO HTML exceeds 20 MiB: {output.stat().st_size} bytes")
 
 
+def sao():
+    from build_godot_h5 import ARCHIVE, FOLDER, OUTPUT
+    destination = OUT / "SAO"
+    destination.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=destination) as temp:
+        stage = Path(temp)
+        site = stage / FOLDER
+        with zipfile.ZipFile(OUTPUT / ARCHIVE) as package:
+            for item in package.infolist():
+                path = Path(item.filename)
+                if path.parent == Path(FOLDER) and path.name.startswith("index."):
+                    package.extract(item, stage)
+        if '--ten-heroes' not in (site / "index.html").read_text(encoding="utf-8"):
+            raise ValueError("Expected the Godot export with five starters and tavern recruitment")
+        target = stage / "峡谷餐厅-十英雄.html"
+        compact(site, target)
+        target.replace(destination / target.name)
+        print(destination / target.name, (destination / target.name).stat().st_size, flush=True)
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sao", action="store_true", help="Build the SAO single file from the ten-hero release")
+    if parser.parse_args().sao:
+        sao()
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT.parent / ".gdignore").touch()
     with tempfile.TemporaryDirectory(dir=OUT) as temp:
